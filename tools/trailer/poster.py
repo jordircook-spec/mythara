@@ -1,4 +1,5 @@
-"""The two pictures people tap to watch: a moment of each film with a play sign. poster.py <seconds>   (writes docs/readme/trailer-phone.jpg and trailer-pc.jpg)"""
+"""The two pictures people tap to watch: a moment of each film with a play sign. poster.py <seconds>   (writes docs/readme/trailer-phone.jpg and trailer-pc.jpg,
+and the same two without the sign for the watch page, whose player brings its own)"""
 import subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -6,7 +7,7 @@ at = sys.argv[1] if len(sys.argv) > 1 else '84.6'
 for shape, wide, r, y in (('phone', 540, 58, .66), ('pc', 1280, 62, .70)):
     out = f'docs/readme/trailer-{shape}.jpg'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', at, '-i', f'promo/mythara-trailer-{shape}.mp4', '-frames:v', '1', '-vf', f'scale={wide}:-2', '-q:v', '2', out], check=True)
-    a = Image.open(out).convert('RGB'); w, h = a.size; cx, cy = w // 2, int(h * y); k = 4; q = r * k
+    a = Image.open(out).convert('RGB'); a.save(f'tools/trailer/{shape}.jpg', quality=88); w, h = a.size; cx, cy = w // 2, int(h * y); k = 4; q = r * k
     def cut(draw):
         m = Image.new('L', (q * 2, q * 2)); draw(ImageDraw.Draw(m)); return m.resize((r * 2, r * 2), Image.LANCZOS)
     dim = Image.new('L', (w, h)); ImageDraw.Draw(dim).ellipse((cx - r - 6, cy - r - 2, cx + r + 6, cy + r + 10), fill=150)

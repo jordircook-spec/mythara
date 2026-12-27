@@ -9,7 +9,7 @@ if [ -f promo/mythara-trailer-phone.mp4 ] && [ -f promo/mythara-trailer-pc.mp4 ]
   mkdir -p dist/trailer
   cp tools/trailer/watch.html dist/trailer/index.html
   cp promo/mythara-trailer-*.mp4 dist/trailer/
-  cp docs/readme/trailer-phone.jpg dist/trailer/phone.jpg; cp docs/readme/trailer-pc.jpg dist/trailer/pc.jpg
+  cp tools/trailer/phone.jpg tools/trailer/pc.jpg dist/trailer/
 fi
 if git remote get-url origin >/dev/null 2>&1; then
   git fetch -q --no-tags origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages 2>/dev/null || true
