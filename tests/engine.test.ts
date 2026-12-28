@@ -245,20 +245,46 @@ describe('quests', () => {
       let guard = 0
       while (g.questState(q.id) === 'active' && guard++ < 60) {
         const o = g.objective(q.id)!
+        // only what a player can do: the quest page has a button for talking, answering and handing over, and for nothing else
         if (o.do === 'act') g.count_('act', o.activity ?? '', o.n, o.skill)
         else if (o.do === 'kill') g.count_('kill', o.monster ?? MONSTERS.find((m) => m.family === o.family)!.id, o.n)
         else if (o.do === 'dungeon') g.count_('dungeon', o.dungeon, o.n)
-        else if (o.do === 'survey') { g.s.survey[o.region] = 1e6; g.completeStep(q.id) }
+        else if (o.do === 'survey') { const at = g.s.quests[q.id].step; expect(g.start({ kind: 'skill', id: `cartography.${o.region}` }).ok).toBe(true); for (let i = 0; i < 90 && g.s.quests[q.id].step === at; i++) g.advance(HOUR / 12); g.stop(); if (g.s.quests[q.id].step === at) break }
+        else if (o.do === 'level') g.addXp(o.skill, xpFor(o.level) - g.s.xp[o.skill] + 1)
         else if (o.do === 'bring') { g.putBack(o.item, o.n); g.completeStep(q.id) }
         else if (o.do === 'choice') g.completeStep(q.id, o.options.findIndex((x) => x.right !== false))
         else if (o.do === 'puzzle') { expect(g.completeStep(q.id, 0, [...o.answer].reverse()).ok).toBe(false); g.completeStep(q.id, 0, o.answer) }
-        else g.completeStep(q.id)
+        else { expect(o.do).toBe('talk'); g.completeStep(q.id) }
       }
       if (g.questState(q.id) !== 'done') stuck.push(q.id)
     }
     expect(stuck).toEqual([])
     expect(QUESTS.filter((q) => !(q.id in g.s.questsDone)).map((q) => q.id)).toEqual([])
     expect(g.s.season.titles).toContain('the Ninth Warden')
+  })
+  it('notice a level or a survey reached during the step, on the spot', () => {
+    for (const q of QUESTS) for (const [step, o] of q.steps.entries()) if (o.do === 'level' || o.do === 'survey') {
+      const g = maxed()
+      if (o.do === 'level') { g.s.xp[o.skill] = xpFor(o.level) - 1; g.dirty() }
+      delete g.s.questsDone[q.id]
+      g.s.quests[q.id] = { step, n: 0, flags: [] }
+      g.check()
+      expect(g.s.quests[q.id].step).toBe(step)
+      if (o.do === 'level') g.addXp(o.skill, 5)
+      else { g.start({ kind: 'skill', id: `cartography.${o.region}` }); for (let i = 0; i < 90 && g.surveyPct(o.region) < o.pct; i++) g.advance(HOUR / 12) }
+      expect(`${q.id} ${g.s.quests[q.id].step}`).toBe(`${q.id} ${step + 1}`)
+    }
+  })
+  it('free a save that was stuck on a finished survey, and say so', () => {
+    const g = fresh()
+    g.s.questsDone.main_1 = 1
+    g.s.quests.side_map = { step: 1, n: 0, flags: [] }
+    g.s.survey.hearthmere = 60
+    const back = new Game(repair(JSON.parse(JSON.stringify(g.s))))
+    expect(back.away(HOUR).ready).toContain('Blank Spaces: the next step is ready')
+    expect(back.objective('side_map')!.do).toBe('talk')
+    expect(back.completeStep('side_map').ok).toBe(true)
+    expect(back.questState('side_map')).toBe('done')
   })
 })
 describe('shops, house and farm', () => {

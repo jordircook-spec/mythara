@@ -123,6 +123,7 @@ export class Game {
       if (after >= TOP_LEVEL) this.give(LEGEND[skill], 1)
       this.dirty()
       this.checkUnlocks()
+      this.settleAll()
       if (skill === 'hitpoints') this.s.hp = Math.min(this.maxHp(), this.s.hp + 10 * (after - before))
     }
     return n
@@ -830,6 +831,7 @@ export class Game {
       this.emit({ type: 'secret', region, id: x.id })
       this.dirty()
     }
+    this.settleAll()
   }
   /** a letter turns up once you know a place well enough to look where its writer stopped */
   letters() {
@@ -1098,11 +1100,15 @@ export class Game {
     const q = this.s.quests[id]
     q.step++
     q.n = 0
-    if (q.step >= QUEST[id].steps.length) this.finishQuest(id)
+    const end = q.step >= QUEST[id].steps.length, news = `${QUEST[id].name}: the next step is ready`
+    if (this.tally) this.tally.ready = [...this.tally.ready.filter((x) => x !== news), end ? `Quest finished: ${QUEST[id].name}` : news]
+    if (end) this.finishQuest(id)
     else { this.emit({ type: 'quest', id, what: 'step' }); this.settle(id) }
     this.touch()
   }
-  /** steps that are already satisfied (a level you have, a place already surveyed) pass by themselves */
+  /** Levels and surveys pass by themselves, whether they were met before the step began or during it.
+   *  Called when a step begins, when a level or a survey moves, and every few seconds, which also frees saves from before this was so. */
+  private settleAll() { for (const id of Object.keys(this.s.quests)) this.settle(id) }
   private settle(id: string) { const o = this.objective(id); if (o && (o.do === 'level' || o.do === 'survey') && this.questReady(id)) this.advanceQuest(id) }
   private finishQuest(id: string) {
     const q = QUEST[id], r = q.reward
@@ -1225,6 +1231,7 @@ export class Game {
   }
   check() {
     this.letters()
+    this.settleAll()
     for (const a of ACHIEVEMENTS) {
       if (a.id in this.s.achieved || this.measure(a.stat) < a.goal) continue
       this.s.achieved[a.id] = this.s.clock

@@ -59,6 +59,7 @@ export function AwayReport({ t }: { t: Tally }) {
         {t.achievements.length > 0 && <><h3>Achievements</h3><p>{t.achievements.map((a) => ACHIEVEMENT[a]?.name).join(', ')}</p></>}
         {!!t.stars && <p class="good"><Art k="items/star_fragment" s={30} /> {t.stars} star{t.stars > 1 ? 's' : ''} fell while you were gone. <button type="button" class="link" onClick={() => { app.away = null; go('sky') }}>Put {t.stars > 1 ? 'them' : 'it'} back</button></p>}
         {t.mastery > 0 && <p>{fmt(t.mastery)} mastery levels gained.</p>}
+        {t.secrets.map((x) => <p key={x} class="good"><Icon n="check" s={16} /> Discovered: {x}</p>)}
         {t.ready.map((r) => <p key={r} class="good"><Icon n="check" s={16} /> {r}</p>)}
         {t.deaths > 0 && <p class="no">You were defeated {t.deaths === 1 ? 'once' : `${t.deaths} times`}.</p>}
         {t.stop && <p class="lockline">{t.stop}</p>}
