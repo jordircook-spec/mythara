@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en-GB">
 <meta charset="utf-8">
-<title>Mythara: The Forgotten Kingdoms – trailer</title>
+<title>Starmend: The Forgotten Kingdoms – trailer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="The trailer for Mythara: The Forgotten Kingdoms. Coming to iOS, Android and Steam. Play it free in your browser now.">
+<meta name="description" content="The trailer for Starmend: The Forgotten Kingdoms. Coming to iOS, Android and Steam. Play it free in your browser now.">
 <meta name="theme-color" content="#0f0d0b">
 <link rel="icon" href="../icon-64.png">
 <style>
@@ -16,7 +16,7 @@
   .play:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
   a { color: #e9c677 }
 </style>
-<h1>Mythara: The Forgotten Kingdoms</h1>
+<h1>Starmend: The Forgotten Kingdoms</h1>
 <video controls playsinline preload="metadata"></video>
 <a class="play" href="../">Play now, free</a>
 <p><a class="other" href="?pc"></a></p>
@@ -24,7 +24,7 @@
   // phones get the upright cut, everything wider gets the wide one, and ?pc or ?phone asks for either
   const ask = location.search.slice(1), phone = ask ? ask === 'phone' : innerWidth < innerHeight, v = document.querySelector('video'), a = document.querySelector('.other')
   v.poster = phone ? 'phone.jpg' : 'pc.jpg'
-  v.src = phone ? 'mythara-trailer-phone.mp4' : 'mythara-trailer-pc.mp4'
+  v.src = phone ? 'starmend-trailer-phone.mp4' : 'starmend-trailer-pc.mp4'
   a.href = phone ? '?pc' : '?phone'
   a.textContent = phone ? 'Watch the widescreen version' : 'Watch the phone version'
 </script>
