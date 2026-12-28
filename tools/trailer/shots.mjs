@@ -1,4 +1,4 @@
-/** Takes the README's pictures from the real game: node tools/trailer/shots.mjs <folder with saves>  (serve dist on $URL_ first) */
+/** Takes the README's pictures from the real game: node tools/trailer/shots.mjs <folder with saves> [one picture's name]  (serve dist on $URL_ first) */
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright')
@@ -15,7 +15,7 @@ const SHOTS = [
   ['7-sky', 'late', 'sky', [press('.btn', 'Put one back'), 2600]],
   ['8-plan', 'plan', 'bank', [press('.btn[title="Find anything"]'), 300, (p) => p.keyboard.type('celestial longs'), 400, press('.found .rowcard'), 400, press('.btn', 'Plan it'), 500]],
 ]
-await Promise.all(SHOTS.map(async ([name, save, at, steps, keep]) => {
+await Promise.all(SHOTS.filter(([n]) => !process.argv[3] || n === process.argv[3]).map(async ([name, save, at, steps, keep]) => {
   const c = await b.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
   if (save) await c.addInitScript((t) => { if (!localStorage.getItem('starmend.save')) localStorage.setItem('starmend.save', t) }, readFileSync(`${saves}/${save}.txt`, 'utf8'))
   const p = await c.newPage(); p.on('pageerror', (e) => { console.error(name, e.message); process.exitCode = 1 })
@@ -23,6 +23,7 @@ await Promise.all(SHOTS.map(async ([name, save, at, steps, keep]) => {
   if (!keep) await p.evaluate(() => document.querySelector('.away .btn')?.click())
   for (const s of steps) await (typeof s === 'number' ? p.waitForTimeout(s) : s(p))
   await p.waitForLoadState('networkidle'); await p.waitForTimeout(900)
+  await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime < 1e5).map((a) => a.finished.catch(() => {}))))  // nothing half-way through fading in
   await p.evaluate(() => { for (const t of document.querySelectorAll('.toasts')) t.style.display = 'none' })
   await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 88 }); await c.close()
 }))

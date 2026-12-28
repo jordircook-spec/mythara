@@ -328,7 +328,7 @@ function extras(t) {
     if (!c.el) continue
     if (c.count !== undefined) { const s = String(c.count); if (c.el.textContent.trim() !== s) c.el.textContent = s; if (c.glow !== undefined) c.el.style.textShadow = `0 0 ${30 + c.glow * 70}px rgba(255,190,80,${.25 + clamp(c.glow) * .6}),0 6px 20px #000c` }
     if (c.side) { const [a, b] = c.tight ? ['2.5%', '62.5%'] : ['4%', '55%']; c.el.style.left = c.side < 0 ? a : b; c.el.style.right = c.side < 0 ? b : a }
-    if (c.how === 'title') { const s = t - c.at, k = slam(clamp(s / .5)); c.el.style.letterSpacing = `${lerp(.3, .02, out(clamp(s / 2.2)))}em`; c.el.style.transform = `translateY(-50%) scale(${lerp(1.35, 1, k)})`; c.el.style.textShadow = `0 0 ${40 + hit(s, 0, 2) * 120}px rgba(255,190,90,${.35 + hit(s, 0, 2) * .6}),0 3px 0 #7a4f16,0 10px 40px #000` }
+    if (c.how === 'title') { const s = t - c.at, k = slam(clamp(s / .5)); c.el.style.letterSpacing = `${lerp(phone ? .08 : .13, .02, out(clamp(s / 2.2)))}em`; c.el.style.transform = `translateY(-50%) scale(${lerp(1.35, 1, k)})`; c.el.style.textShadow = `0 0 ${40 + hit(s, 0, 2) * 120}px rgba(255,190,90,${.35 + hit(s, 0, 2) * .6}),0 3px 0 #7a4f16,0 10px 40px #000` }
   }
 }
 let seekNo = 0
