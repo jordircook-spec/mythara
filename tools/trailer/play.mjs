@@ -17,7 +17,7 @@ export const CLIPS = {
   mine: { s: 2.2, save: 'late', at: 'skill-mining', down: phone ? 300 : 120, do: { 1: tap('.act .hit', phone ? 5 : 8) } },
   map: { s: 2.6, save: 'peak', at: 'world', do: { 8: glide(phone ? 520 : 420, 2300) } },
   plan: { s: 3, save: 'plan', at: 'bank', before: [tap('.btn[title="Find anything"], .finder', phone ? 0 : 0), type('celestial longs')], do: { 10: tap('.found .rowcard'), 28: word('Plan it'), 72: word('Do it all') } },
-  fight: { s: 3.7, save: 'late', at: 'combat-bosses', boss: 'Ignarok', skip: 8500, brace: 1 },
+  fight: { s: 3.7, save: 'late', at: 'combat-bosses', boss: 'Smoulderhorn', skip: 8500, brace: 1 },
   foe: { s: 3, save: 'late', at: 'combat-bosses', boss: 'Ymirra', skip: 3000 },
   log: { s: 2.4, save: 'peak', at: 'collections', do: { 4: glide(phone ? 900 : 620, 2300) } },
   legends: { s: 2.4, save: 'peak', at: 'collections-legends', down: phone ? 170 : 0, do: { 6: glide(phone ? 330 : 0, 1200), 44: tap('.capes .cell:not(.dim)', 2) } },
@@ -28,7 +28,7 @@ const sc = CLIPS[name]
 const b = await chromium.launch(), c = await b.newContext({ serviceWorkers: 'block', viewport: size, deviceScaleFactor: D, isMobile: phone, hasTouch: phone })
 const p = await c.newPage()
 p.on('pageerror', (e) => { console.error('PAGE', e.message); process.exitCode = 1 })
-await c.addInitScript((t) => { if (location.protocol.startsWith('http')) localStorage.setItem('mythara.save', t) }, readFileSync(`${out}/saves/${sc.save}.txt`, 'utf8'))
+await c.addInitScript((t) => { if (location.protocol.startsWith('http')) localStorage.setItem('starmend.save', t) }, readFileSync(`${out}/saves/${sc.save}.txt`, 'utf8'))
 await p.clock.install({ time: Date.now() })
 await p.goto(`${URL_}#${sc.at}`)
 await p.waitForTimeout(700)

@@ -220,7 +220,7 @@ function boss(at, to, id, k, o) {
     drift(t, 190, o.air, o.c, { from: 1, a: 1, size: .016 }); return { bloom: .42, ab: .004 + .022 * (h + roar), zoom: hit(t, 0, .16) * .1 + roar * .025, flash: [...o.c.map((x) => .5 + x * .5), hit(t, 0, .13) * .7], vig: 1 }
   })
   const x = phone ? {} : { side: o.left ? 1 : -1 }
-  say(at + .12, to - .1, b.name, { how: 'hit', cls: 'name', y: phone ? .735 : .4, px: Math.min(phone ? 170 : 150, (phone ? 1300 : 1060) / b.name.length), ...x })
+  say(at + .12, to - .1, b.name, { how: 'hit', cls: 'name', y: phone ? .735 : .4, px: Math.min(phone ? 170 : 150, (phone ? 1160 : 1060) / b.name.length), ...x })
   if (to - at > 2) say(at + .55, to - .15, b.line, { cls: 'small', y: phone ? .82 : .555, px: phone ? 52 : 46, ...x })
 }
 boss(40, 43, 'ymirra', 'frostveil', { c: ICE, air: 'snow', roar: 1 })
@@ -315,7 +315,7 @@ shot(82, 90, ['hearthmere'], (t) => {
   if (t < .55) { const u = inn(ramp(t, .05, .5)); streak([-22, 22, -45], [0, 9, -45], Math.max(0, u - .4), u, 50, .5, [1, .95, .85], 1.4) }
   burst([0, phone ? 1.6 : 1, -6], t - .5, 260, GOLD, { v: 6, size: .045, life: 2.6, up: .5, g: .25 }); drift(t, 150, 'embers', GOLD, { from: 1.4, a: g }); return { bloom: .5, vig: 1.1, ab: .003 + b * .03, exp: .82, flash: [1, .93, .8, hit(t, .5, .5) * (t > .5)], fade: 1 - ramp(t, 7.4, 8) }
 })
-say(82.5, 89.6, 'Mythara', { cls: 'title', y: phone ? .33 : .34, px: phone ? 162 : 270, how: 'title' })
+say(82.5, 89.6, 'Starmend', { cls: 'title', y: phone ? .33 : .34, px: phone ? 148 : 252, how: 'title' })
 say(83.3, 89.6, 'The Forgotten Kingdoms', { y: phone ? .405 : .52, px: phone ? 58 : 72, track: .04 })
 say(84.8, 89.6, phone ? 'Coming to iOS and Android' : 'Coming to Steam', { cls: 'gold', y: phone ? .62 : .7, px: phone ? 62 : 72 })
 say(85.8, 89.6, 'Play free in your browser now', { cls: 'small', y: phone ? .685 : .79, px: phone ? 54 : 46 })
@@ -346,5 +346,5 @@ export async function seek(t) {
 }
 /** which pictures a stretch of the film needs, for checking that they are all there */
 export const needs = [...new Set(shots.flatMap((s) => s.need))]
-await Promise.all([...document.querySelectorAll('x')]); await Promise.all(['700 40px Cinzel', '900 40px Cinzel', '500 40px Cinzel', '900 40px "Cinzel Decorative"', '700 40px "Cinzel Decorative"', '500 40px Alegreya'].map((f) => document.fonts.load(f, 'Mythara')))
+await Promise.all([...document.querySelectorAll('x')]); await Promise.all(['700 40px Cinzel', '900 40px Cinzel', '500 40px Cinzel', '900 40px "Cinzel Decorative"', '700 40px "Cinzel Decorative"', '500 40px Alegreya'].map((f) => document.fonts.load(f, 'Starmend')))
 Object.assign(window, { seek, film, shots, needs, END, facts }); window.ready = 1

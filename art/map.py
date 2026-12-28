@@ -1,4 +1,4 @@
-"""The map of Mythara: land grown from noise around the fifteen regions, then lit from the north-west like a relief model.
+"""The map of Starmend: land grown from noise around the fifteen regions, then lit from the north-west like a relief model.
 
     FORGE_CACHE=... python art/map.py [scale]
 """

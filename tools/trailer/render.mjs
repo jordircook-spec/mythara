@@ -9,7 +9,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 const { chromium } = createRequire(import.meta.url)('playwright')
 const [shape, art, work, mode, what, a0, b0] = process.argv.slice(2), FPS = 30, still = mode === 'stills'
-const roots = { mythara: fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, ''), art, work }
+const roots = { starmend: fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, ''), art, work }
 const type = { html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2' }
 const web = createServer((q, r) => {
   const [, a, ...x] = decodeURIComponent(q.url.split('?')[0]).split('/'), f = `${roots[a]}/${x.join('/')}`
@@ -21,7 +21,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })
 p.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('stand-in')) console.log(shape, m.text()) })
 p.on('pageerror', (e) => { console.error('PAGE', e.message); process.exitCode = 1 })
-await p.goto(`http://127.0.0.1:${web.address().port}/mythara/tools/trailer/film.html?shape=${shape}&art=/art&work=/work&scale=${k}${still ? '&draft=1' : ''}`)
+await p.goto(`http://127.0.0.1:${web.address().port}/starmend/tools/trailer/film.html?shape=${shape}&art=/art&work=/work&scale=${k}${still ? '&draft=1' : ''}`)
 await p.waitForFunction('window.ready', null, { timeout: 30000 })
 const take = async (t) => { await p.evaluate((t) => window.seek(t), t); return p.screenshot({ type: 'jpeg', quality: still ? 86 : 95 }) }
 if (still) {

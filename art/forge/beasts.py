@@ -1268,7 +1268,7 @@ def monsters():
     lm = lambda c, **k: skin(c, **k)
     D = {}
     A = D.__setitem__
-    # Hearthmere Vale
+    # Winnow Vale
     A('meadow_rat', P_(facing(lambda: beast(skin('#7a6a5a'), .72, .42, .95, .02, 'wolf', 'whip', '#ff5030', '#6a5a4a', hs=.95, leg=.7, fl=.05), .92), 0))
     A('thornback_boar', P_(facing(lambda: beast(skin('#5a4434'), .85, .62, 1.3, .02, 'boar', 'stub', '#ffb040', '#4a382a', '#8a7a5a', hs=1.25, leg=.85, fl=.08), .92), 0))
     A('goblin_scrapper', P_(lambda: goblin(hat='pot'), .3))
@@ -1301,7 +1301,7 @@ def monsters():
     A('nightblade', P_(lambda: bandit('#20202c', 'daggers', 'steel', '#ff3040', '#14141c', body_='voidhide'), .25))
     A('gallows_hound', P_(facing(lambda: beast(skin('#2c2624'), 1, .82, .85, .08, 'hound', 'whip', '#ff4020', '#2a2422', '#6a5a4a', hs=1.05), .92), 0))
     A('headless_rider', P_(lambda: headless(), .25))
-    # Stonewake Highlands
+    # Cairnbrow Highlands
     A('stone_troll', P_(lambda: brute('troll', '#7a7a78', '#4a4a4c', 1.45, 1.45, .55, .7, 'club', arml=1.2, hairc='#3a3a3c'), .3))
     A('hill_giant', P_(lambda: brute('giant', '#b08a6a', '#7a5a44', 1.35, 1.35, .6, .1, 'club', beard='#7a4a24', hairc='#6a3c1c', cloth='#6a5034', eye='#c0e0ff', S=.95), .25, -.06))
     A('orc_raider', P_(lambda: brute('orc', '#6c7850', '#3f4a30', 1.2, 1.2, 0, .25, 'axe', 'iron', ('iron', 1, False), hairc='#1c1a18'), .3))
@@ -1313,7 +1313,7 @@ def monsters():
     A('dune_mummy', P_(lambda: undead('#8a7a5a', '#ffd040', True, cloth='#b89a60'), .25))
     A('sun_priest', P_(lambda: cultist('#e0d0a8', '#ffb020', 3, 'sun', trim='#2a5fb0'), .25))
     A('sphinx_guard', P_(lambda: jackal(), .25))
-    # Frostveil Reach
+    # Hushwinter Reach
     A('frost_wolf', P_(facing(lambda: beast(skin('#b8ccdc'), 1.05, .85, 1.08, .1, 'wolf', 'bush', '#60d0ff', '#e0ecf8', hs=1.1), .92), 0))
     A('ice_troll', P_(lambda: brute('troll', '#8ab0c8', '#4a7090', 1.4, 1.4, .5, .7, 'club', arml=1.2, hairc='#e8f4ff', eye='#a0f0ff', cloth='#3a4a5a'), .3))
     A('frost_elemental', P_(lambda: elemental('frost'), .25))
@@ -1761,7 +1761,7 @@ def bosses():
     return D
 
 
-# ------------------------------------------------------------------ people of Mythara
+# ------------------------------------------------------------------ people of Starmend
 def npcs():
     D = {}
 

@@ -28,14 +28,16 @@ export interface SaveStore {
 export class LocalStore implements SaveStore {
   private memory: Record<string, string> = {}
   private ok: boolean
-  constructor(private prefix = 'mythara.') {
+  constructor(private prefix = 'starmend.') {
     try { localStorage.setItem(prefix + 'probe', '1'); localStorage.removeItem(prefix + 'probe'); this.ok = true; this.adopt(prefix) } catch { this.ok = false }
   }
-  /** the game had another name for its first days; bring those saves across once */
+  /** the game had other names before this one; bring those saves across once, the latest name first */
   private adopt(prefix: string) {
-    const old = Object.keys(localStorage).filter((k) => k.startsWith('eternia.'))
-    if (!old.length || localStorage.getItem(prefix + 'save')) return
-    for (const k of old) { const to = prefix + k.slice(8), v = localStorage.getItem(k)!; localStorage.setItem(to, v); if (localStorage.getItem(to) === v) localStorage.removeItem(k) }
+    for (const was of ['mythara.', 'eternia.']) {
+      const old = Object.keys(localStorage).filter((k) => k.startsWith(was))
+      if (!old.length || localStorage.getItem(prefix + 'save')) continue
+      for (const k of old) { const to = prefix + k.slice(was.length), v = localStorage.getItem(k)!; localStorage.setItem(to, v); if (localStorage.getItem(to) === v) localStorage.removeItem(k) }
+    }
   }
   read(slot: string) { try { return this.ok ? localStorage.getItem(this.prefix + slot) : this.memory[slot] ?? null } catch { return this.memory[slot] ?? null } }
   write(slot: string, data: string) { this.memory[slot] = data; if (!this.ok) return false; try { localStorage.setItem(this.prefix + slot, data); return true } catch { return false } }
@@ -134,14 +136,15 @@ export function exportSave(s: Save): string {
   const bytes = new TextEncoder().encode(pack(s))
   let bin = ''
   for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192))
-  return `MYTHARA1.${btoa(bin)}`
+  return `STARMEND1.${btoa(bin)}`
 }
 export function importSave(text: string): { save?: Save; error?: string } {
   const t = text.replace(/\s+/g, '')
-  // the second is from before the game was called Mythara; both are nine characters
-  if (!t.startsWith('MYTHARA1.') && !t.startsWith('ETERNIA1.')) return { error: 'That does not look like a Mythara save.' }
+  // the last two are from the names the game had before
+  const mark = ['STARMEND1.', 'MYTHARA1.', 'ETERNIA1.'].find((m) => t.startsWith(m))
+  if (!mark) return { error: 'That does not look like a Starmend save.' }
   try {
-    const s = unpack(new TextDecoder().decode(Uint8Array.from(atob(t.slice(9)), (c) => c.charCodeAt(0))))
+    const s = unpack(new TextDecoder().decode(Uint8Array.from(atob(t.slice(mark.length)), (c) => c.charCodeAt(0))))
     return s ? { save: s } : { error: 'The save is damaged or incomplete. Copy all of it and try again.' }
   } catch { return { error: 'The save is damaged or incomplete. Copy all of it and try again.' } }
 }

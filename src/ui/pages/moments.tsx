@@ -20,7 +20,7 @@ export function Begin({ done }: { done: () => void }) {
   return (
     <div class="begin" style={{ backgroundImage: artUrl('world/title') === 'none' ? artUrl('regions/hearthmere') : artUrl('world/title') }}>
       <form onSubmit={(e) => { e.preventDefault(); begin(name, look); done() }}>
-        <div class="wordmark"><h1>Mythara</h1><span>The Forgotten Kingdoms</span></div>
+        <div class="wordmark"><h1>Starmend</h1><span>The Forgotten Kingdoms</span></div>
         <p>The sky broke four hundred years ago, and people have been finding the pieces ever since. Last night, one landed in your barley.</p>
         <label class="field">Your name<input id="begin-name" value={name} maxLength={20} placeholder="Adventurer" autoComplete="off" onInput={(e) => setName(e.currentTarget.value)} /></label>
         <div class="heroes">{HEROES.map((h, i) => <button type="button" key={h} class={i === look ? 'on' : ''} aria-label={h} onClick={() => setLook(i)}><Art k={`people/hero_${i + 1}`} s={64} /></button>)}</div>

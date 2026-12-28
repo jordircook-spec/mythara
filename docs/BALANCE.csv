@@ -44,9 +44,9 @@ Moss Troll,monster,24,magic,110,32.7,0,1.07,Trout,29635
 Marrow Corsair,monster,24,melee,174,20.7,0,0.76,Trout,18856
 Marrow Corsair,monster,24,ranged,174,20.7,0,1.10,Trout,18916
 Marrow Corsair,monster,24,magic,184,19.6,0,1.09,Trout,29070
-Grubnash,boss,24,melee,28,128.6,0,10.79,Trout,15653
-Grubnash,boss,24,ranged,34,105.9,0,10.41,Trout,19092
-Grubnash,boss,24,magic,30,120.0,0,12.60,Trout,24032
+Snaggletine,boss,24,melee,28,128.6,0,10.79,Trout,15653
+Snaggletine,boss,24,ranged,34,105.9,0,10.41,Trout,19092
+Snaggletine,boss,24,magic,30,120.0,0,12.60,Trout,24032
 Mire Slime,monster,26,melee,100,36.0,0,1.18,Trout,17737
 Mire Slime,monster,26,ranged,134,26.9,0,1.33,Trout,23945
 Mire Slime,monster,26,magic,156,23.1,0,1.04,Trout,36418
@@ -69,8 +69,8 @@ Gallows Hound,monster,36,melee,162,22.2,0,1.00,Salmon,27885
 Gallows Hound,monster,36,ranged,190,18.9,0,1.02,Salmon,32846
 Gallows Hound,monster,36,magic,156,23.1,0,1.67,Salmon,38515
 Grave Ghoul,monster,37,melee,162,22.2,0,1.10,Salmon,28934
-Grave Ghoul,monster,37,ranged,196,18.4,0,1.05,Salmon,34844
-Grave Ghoul,monster,37,magic,156,23.1,0,1.71,Salmon,39782
+Grave Ghoul,monster,37,ranged,196,18.4,0,1.10,Salmon,34929
+Grave Ghoul,monster,37,magic,156,23.1,0,1.71,Salmon,39850
 Moor Bandit,monster,39,melee,150,24.0,0,0.56,Lobster,28617
 Moor Bandit,monster,39,ranged,216,16.7,0,0.53,Lobster,41202
 Moor Bandit,monster,39,magic,148,24.3,0,0.96,Lobster,40812
@@ -131,9 +131,9 @@ Jungle Panther,monster,60,magic,166,21.7,0,1.49,Swordfish,72802
 Ice Troll,monster,61,melee,98,36.7,0,0.43,Shark,63466
 Ice Troll,monster,61,ranged,130,27.7,0,0.45,Shark,80651
 Ice Troll,monster,61,magic,116,31.0,0,0.69,Shark,88679
-Cragmaw,boss,62,melee,14,257.1,0,9.00,Shark,47807
-Cragmaw,boss,62,ranged,24,150.0,0,4.92,Shark,65912
-Cragmaw,boss,62,magic,20,180.0,0,6.80,Shark,69947
+Grindlejaw,boss,62,melee,14,257.1,0,9.00,Shark,47807
+Grindlejaw,boss,62,ranged,24,150.0,0,4.92,Shark,65912
+Grindlejaw,boss,62,magic,20,180.0,0,6.80,Shark,69947
 Myconid,monster,63,melee,136,26.5,0,0.34,Shark,61369
 Myconid,monster,63,ranged,180,20.0,0,0.31,Shark,81427
 Myconid,monster,63,magic,156,23.1,0,0.54,Shark,86967
@@ -224,9 +224,9 @@ Storm Elemental,monster,89,magic,240,15.0,0,0.23,Elderfin,189429
 Seraph Husk,monster,89,melee,120,30.0,0,0.40,Elderfin,102396
 Seraph Husk,monster,89,ranged,212,17.0,0,0.29,Elderfin,172327
 Seraph Husk,monster,89,magic,180,20.0,0,0.32,Elderfin,165673
-Ignarok,boss,90,melee,22,163.6,0,5.82,Abyssmaw,87730
-Ignarok,boss,90,ranged,30,120.0,0,4.27,Abyssmaw,125862
-Ignarok,boss,90,magic,34,105.9,0,4.12,Abyssmaw,146418
+Smoulderhorn,boss,90,melee,22,163.6,0,5.82,Abyssmaw,87730
+Smoulderhorn,boss,90,ranged,30,120.0,0,4.27,Abyssmaw,125862
+Smoulderhorn,boss,90,magic,34,105.9,0,4.12,Abyssmaw,146418
 Sky Wyvern,monster,92,melee,136,26.5,0,0.88,Elderfin,128356
 Sky Wyvern,monster,92,ranged,216,16.7,0,0.48,Elderfin,203620
 Sky Wyvern,monster,92,magic,198,18.2,0,0.70,Elderfin,203042

@@ -290,14 +290,17 @@ describe('the change of name', () => {
     g.localStorage = box({ 'eternia.save': old, 'eternia.backup.0': old, other: 'x' })
     expect(new LocalStore().read('save')).toBe(old); expect(new LocalStore().read('backup.0')).toBe(old)
     expect(g.localStorage.getItem('eternia.save')).toBe(null); expect(g.localStorage.getItem('other')).toBe('x')
-    g.localStorage = box({ 'eternia.save': old, 'mythara.save': 'newer' })
+    g.localStorage = box({ 'eternia.save': 'oldest', 'mythara.save': old, 'mythara.backup.0': old })
+    expect(new LocalStore().read('save')).toBe(old); expect(new LocalStore().read('backup.0')).toBe(old); expect(g.localStorage.getItem('mythara.save')).toBe(null)
+    g.localStorage = box({ 'eternia.save': old, 'mythara.save': old, 'starmend.save': 'newer' })
     expect(new LocalStore().read('save')).toBe('newer')
     g.localStorage = was
   })
-  it('still reads codes written under the old name', () => {
+  it('still reads codes written under the old names', () => {
     const code = exportSave(maxed().s)
-    expect(code.startsWith('MYTHARA1.')).toBe(true)
-    expect(importSave(code.replace('MYTHARA1.', 'ETERNIA1.')).save?.name).toBe('Test')
+    expect(code.startsWith('STARMEND1.')).toBe(true)
+    for (const mark of ['STARMEND1.', 'MYTHARA1.', 'ETERNIA1.']) expect(importSave(code.replace('STARMEND1.', mark)).save?.name).toBe('Test')
+    expect(importSave(code.replace('STARMEND1.', 'SOMETHING1.')).error).toBeTruthy()
   })
 })
 describe('best gear', () => {

@@ -13,7 +13,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const SKILLS = 'woodcutting mining fishing foraging hunter archaeology farming thieving cartography firemaking cooking smithing fletching crafting herblore runecrafting construction attack strength defence hitpoints ranged magic prayer slayer'.split(' ')
 const PAGES = ['home', 'sky', 'sky-letters', 'skills', 'combat', 'combat-bosses', 'combat-spells', 'combat-prayers', 'quests', 'inventory', 'equipment', 'bank', 'shops', 'shops-upgrades', 'shops-hale', 'world', 'region-hearthmere', 'region-gallowmoor', 'region-rift', 'dungeons', 'dungeons-expeditions', 'season', 'achievements', 'collections', 'collections-items', 'collections-bosses', 'collections-relics', 'collections-legends', 'pets', 'character', 'character-talents', 'character-house', 'options', ...SKILLS.map((s) => `skill-${s}`)]
 const only = process.argv[2] ? new RegExp(process.argv[2]) : /./
-const dir = mkdtempSync(join(tmpdir(), 'mythara-'))
+const dir = mkdtempSync(join(tmpdir(), 'starmend-'))
 execFileSync('npx', ['tsx', 'tools/saves.ts', dir])
 const save = readFileSync(join(dir, `${process.env.SAVE ?? 'mid'}.txt`), 'utf8')
 const server = await preview({ preview: { port: 4199, strictPort: false }, logLevel: 'silent' })
@@ -29,7 +29,7 @@ const sign = () => {
 }
 async function crawl(page, size) {
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: size, isMobile: size.width < 800, hasTouch: size.width < 800, reducedMotion: 'reduce' })
-  await context.addInitScript((t) => { if (location.protocol.startsWith('http')) localStorage.setItem('mythara.save', t) }, save)
+  await context.addInitScript((t) => { if (location.protocol.startsWith('http')) localStorage.setItem('starmend.save', t) }, save)
   const p = await context.newPage()
   const errs = []
   p.on('pageerror', (e) => errs.push(e.message))

@@ -44,7 +44,7 @@ for (const [id, name, lv, s, region, desc] of WATERS)
 
 const FORAGE: [string, string, number, number, string, string, string][] = [
   ['berries', 'Hedgerows', 1, 3, 'hearthmere', 'Mind the thorns.', 'potato_seed'], ['flax', 'Flax Fields', 9, 3, 'hearthmere', 'Blue for a week, useful all year.', 'wheat_seed'], ['mushroom', 'Fallen Logs', 19, 4.2, 'whisperwood', 'If it is red with white spots, leave it for someone you dislike.', 'dawnleaf_seed'], ['honeycomb', 'Wild Hives', 30, 5.4, 'whisperwood', 'Move slowly. Hum.', 'silverthyme_seed'],
-  ['silk_cocoon', 'Silk Hollow', 41, 6.6, 'gallowmoor', 'The moths left long ago. Probably.', 'emberwort_seed'], ['glowcap', 'Glowcap Terraces', 54, 8.4, 'gloomdeep', 'The only garden in Mythara that lights itself.', 'frostsage_seed'], ['moonpetal', 'Moonlit Clearings', 67, 10.2, 'verdant', 'They open when you look away.', 'nightbloom_seed'], ['starbloom', 'Hanging Meadows', 80, 12.6, 'skyreach', 'Reach up. Then further up.', 'dragonmoss_seed'], ['voidlotus', 'Edge of the Tear', 92, 15.6, 'rift', 'Do not step where the reflections are.', 'soulvine_seed'],
+  ['silk_cocoon', 'Silk Hollow', 41, 6.6, 'gallowmoor', 'The moths left long ago. Probably.', 'emberwort_seed'], ['glowcap', 'Glowcap Terraces', 54, 8.4, 'gloomdeep', 'The only garden in the kingdoms that lights itself.', 'frostsage_seed'], ['moonpetal', 'Moonlit Clearings', 67, 10.2, 'verdant', 'They open when you look away.', 'nightbloom_seed'], ['starbloom', 'Hanging Meadows', 80, 12.6, 'skyreach', 'Reach up. Then further up.', 'dragonmoss_seed'], ['voidlotus', 'Edge of the Tear', 92, 15.6, 'rift', 'Do not step where the reflections are.', 'soulvine_seed'],
 ]
 FORAGE.forEach(([id, name, lv, s, region, desc, seed], i) =>
   act('foraging', id, name, lv, s, { region, desc, outputs: [[id, 1, lv < 20 ? 3 : 2]], special: 'seeds', drops: [d(seed, 26, 1, 2), ...(id === 'honeycomb' ? [d('pumpkin_seed', 30, 1, 3)] : []), ...(i < 7 ? [d(['oak_sapling', 'apple_sapling', 'willow_sapling', 'maple_sapling', 'sunfruit_sapling', 'yew_sapling', 'magic_sapling'][i], 160, 1, 1, true)] : [d('starfruit_sapling', 190)])] }))
@@ -84,7 +84,7 @@ for (const [id, name, lv, s, region, desc, icon, gold, drops] of MARKS)
 
 // ---------------------------------------------------------------- cartography
 export const SURVEYS: [string, string, number, number][] = [
-  ['hearthmere', 'Hearthmere Vale', 1, 6], ['whisperwood', 'Whisperwood', 6, 7], ['copperfang', 'Copperfang Hills', 12, 7], ['coast', 'Saltmarrow Coast', 18, 8], ['barrows', 'The Drowned Barrows', 26, 8], ['gallowmoor', 'Gallowmoor', 34, 9], ['highlands', 'Stonewake Highlands', 41, 9], ['sunscar', 'Sunscar Expanse', 48, 10], ['frostveil', 'Frostveil Reach', 55, 10],
+  ['hearthmere', 'Winnow Vale', 1, 6], ['whisperwood', 'Whisperwood', 6, 7], ['copperfang', 'Copperfang Hills', 12, 7], ['coast', 'Saltmarrow Coast', 18, 8], ['barrows', 'The Drowned Barrows', 26, 8], ['gallowmoor', 'Gallowmoor', 34, 9], ['highlands', 'Cairnbrow Highlands', 41, 9], ['sunscar', 'Sunscar Expanse', 48, 10], ['frostveil', 'Hushwinter Reach', 55, 10],
   ['verdant', 'The Verdant Maw', 61, 11], ['gloomdeep', 'Gloomdeep', 67, 11], ['cinderforge', 'Cinderforge Caldera', 73, 12], ['shattered', 'The Shattered City', 80, 12], ['skyreach', 'Skyreach Isles', 87, 13], ['rift', 'The Abyssal Rift', 94, 14],
 ]
 for (const [id, name, lv, s] of SURVEYS)

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { preview } from 'vite'
 const { chromium } = createRequire(import.meta.url)('playwright')
-const dir = mkdtempSync(join(tmpdir(), 'mythara-'))
+const dir = mkdtempSync(join(tmpdir(), 'starmend-'))
 execFileSync('npx', ['tsx', 'tools/saves.ts', dir])
 const saves = Object.fromEntries(['early', 'mid', 'late'].map((n) => [n, readFileSync(join(dir, `${n}.txt`), 'utf8')]))
 const server = await preview({ preview: { port: 4299, strictPort: false }, logLevel: 'silent' })
@@ -25,7 +25,7 @@ async function device(acc, local) {
   await c.exposeFunction('__set', async (x) => { if (acc.down) throw new Error('offline'); acc.row = x; acc.writes++ })
   await c.addInitScript((local) => {
     if (!location.protocol.startsWith('http')) return
-    if (local && !localStorage.getItem('mythara.save') && !localStorage.getItem('t')) localStorage.setItem('mythara.save', local)
+    if (local && !localStorage.getItem('starmend.save') && !localStorage.getItem('t')) localStorage.setItem('starmend.save', local)
     localStorage.setItem('t', '1')
     window.claude = { use: async (n) => n === 'user' ? { id: async () => 'u1' } : { doc: () => ({ get: async () => { const r = await window.__get(); return { exists: !!r, data: () => r, metadata: { fromCache: false } } }, set: (x) => window.__set(x) }) } }
   }, local)
@@ -78,7 +78,7 @@ for (const n of ['early', 'mid', 'late']) { const d = await device(account(), sa
   const b = await device(acc, saves.early); check('offline: the game still plays', (await b.open()) === totals.early)
   acc.down = false; await b.p.evaluate(() => dispatchEvent(new Event('pagehide'))); await b.p.waitForTimeout(200)
   check('and the unread account copy is left alone', acc.row === row)
-  acc.row = { ...row, text: 'MYTHARA1:nonsense' }; await b.open(); check('a copy that does not open is left alone', acc.row.text === 'MYTHARA1:nonsense')
+  acc.row = { ...row, text: 'STARMEND1:nonsense' }; await b.open(); check('a copy that does not open is left alone', acc.row.text === 'STARMEND1:nonsense')
   await b.close()
 }
 await browser.close(); await server.close()

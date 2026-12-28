@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The rendered parts and the score, joined: join.sh <phone|pc> <work folder>
 set -euo pipefail
-shape=$1; work=$2; out=promo/mythara-trailer-$shape.mp4; mkdir -p promo docs/readme
+shape=$1; work=$2; out=promo/starmend-trailer-$shape.mp4; mkdir -p promo docs/readme
 for f in "$work/$shape"-[0-9]*.mp4; do echo "file '$f'"; done > "$work/$shape.txt"
 # loud enough for a phone's speaker, with nothing over the limit
 ffmpeg -y -loglevel error -f concat -safe 0 -i "$work/$shape.txt" -i "$work/score.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf "${CRF:-21}" -maxrate 4200k -bufsize 9M -pix_fmt yuv420p \

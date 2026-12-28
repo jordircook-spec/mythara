@@ -7,7 +7,7 @@ const b = await chromium.launch()
 const press = (s, text) => (p) => p.locator(s, text ? { hasText: text } : {}).first().evaluate((e) => e.click())
 const SHOTS = [
   ['1-skills', 'mid', 'skill-mining', [press('.act .hit', 'Mithril'), 5200]],
-  ['2-combat', 'late', 'combat-bosses', [press('.foe', 'Ignarok'), 300, press('.sheet .btn.gold'), 9000]],
+  ['2-combat', 'late', 'combat-bosses', [press('.foe', 'Smoulderhorn'), 300, press('.sheet .btn.gold'), 9000]],
   ['3-world', 'late', 'world', []],
   ['4-bank', 'late', 'bank', []],
   ['5-quest', null, 'home', [(p) => p.fill('#begin-name', 'Wren'), press('.heroes button:nth-child(2)'), press('.begin .huge'), 400, press('.quest'), 300]],
@@ -17,7 +17,7 @@ const SHOTS = [
 ]
 await Promise.all(SHOTS.map(async ([name, save, at, steps, keep]) => {
   const c = await b.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
-  if (save) await c.addInitScript((t) => { if (!localStorage.getItem('mythara.save')) localStorage.setItem('mythara.save', t) }, readFileSync(`${saves}/${save}.txt`, 'utf8'))
+  if (save) await c.addInitScript((t) => { if (!localStorage.getItem('starmend.save')) localStorage.setItem('starmend.save', t) }, readFileSync(`${saves}/${save}.txt`, 'utf8'))
   const p = await c.newPage(); p.on('pageerror', (e) => { console.error(name, e.message); process.exitCode = 1 })
   await p.goto(`${url}#${at}`); await p.waitForTimeout(1500)
   if (!keep) await p.evaluate(() => document.querySelector('.away .btn')?.click())

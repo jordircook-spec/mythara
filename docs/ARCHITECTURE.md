@@ -43,6 +43,8 @@ Add a row; no other code changes.
 
 `npm run validate` then checks every reference, that every item can be obtained and has a use, that nothing is locked behind itself, and that every picture exists. The "where to find it" lists in the game are derived from the same tables (`registry.ts`), so they cannot go out of date.
 
+An `id` is permanent and never shown: saves and picture files are filed under it. A `name` can be changed at any time, which is why some of the two no longer match (`hearthmere` is Winnow Vale, `ignarok` is Smoulderhorn).
+
 ## Pictures
 
 `art/forge` models every item, creature and place in code and renders it with Blender; `emblems.py` and `map.py` paint the rest. `pack.py` puts small pictures on shared sheets and writes `src/ui/art.json`, the manifest the interface looks pictures up in. To replace one with a painting, drop a PNG of the same name in the cache and pack again.

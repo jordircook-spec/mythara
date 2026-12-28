@@ -65,7 +65,7 @@ export function Satchel() {
 }
 export function FoodSheet({ slot }: { slot: number }) {
   const g = useGame(), list = g.s.order.filter((id) => ITEMS[id].heal).sort((a, b) => ITEMS[b].heal! - ITEMS[a].heal!)
-  return <Sheet title={`Food slot ${slot + 1}`} icon="items/hunters_pie">{g.s.food[slot] && <Btn onClick={() => { g.setFood(slot, null); close() }}>Put it back in the bank</Btn>}<div class="list">{list.map((id) => <button type="button" class="rowcard" key={id} onClick={() => { if (act(g.setFood(slot, id), 'eat')) close() }}><Art k={ITEMS[id].icon} s={44} /><span><b>{ITEMS[id].name}</b><small>Heals {fmt(g.healOf(id))}{ITEMS[id].buff ? `. ${ITEMS[id].buff!.text}` : ''}</small></span><i>{fmt(g.count(id))}</i></button>)}{!list.length && <p class="dim">No food in the bank. Cook some, or buy bread in Hearthmere.</p>}</div></Sheet>
+  return <Sheet title={`Food slot ${slot + 1}`} icon="items/hunters_pie">{g.s.food[slot] && <Btn onClick={() => { g.setFood(slot, null); close() }}>Put it back in the bank</Btn>}<div class="list">{list.map((id) => <button type="button" class="rowcard" key={id} onClick={() => { if (act(g.setFood(slot, id), 'eat')) close() }}><Art k={ITEMS[id].icon} s={44} /><span><b>{ITEMS[id].name}</b><small>Heals {fmt(g.healOf(id))}{ITEMS[id].buff ? `. ${ITEMS[id].buff!.text}` : ''}</small></span><i>{fmt(g.count(id))}</i></button>)}{!list.length && <p class="dim">No food in the bank. Cook some, or buy bread in Winnow.</p>}</div></Sheet>
 }
 
 // ---------------------------------------------------------------- equipment

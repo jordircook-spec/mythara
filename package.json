@@ -1,9 +1,9 @@
 {
-  "name": "mythara",
+  "name": "starmend",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Mythara: The Forgotten Kingdoms: an idle fantasy RPG that keeps playing while you are away.",
+  "description": "Starmend: The Forgotten Kingdoms: an idle fantasy RPG that keeps playing while you are away.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

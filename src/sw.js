@@ -1,11 +1,11 @@
 /** Lets the game open with no signal once it has been opened once. Written into the build by vite.config.ts, which fills in the two lists.
  *  The page itself is always asked for fresh when there is a connection, so nobody is stuck on an old version. */
 const VERSION = '__VERSION__', CORE = __CORE__, REST = __REST__
-const NAME = `mythara-${VERSION}`
+const NAME = `starmend-${VERSION}`
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(NAME).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())))
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('mythara-') && k !== NAME) await caches.delete(k)
+  for (const k of await caches.keys()) if (/^(starmend|mythara)-/.test(k) && k !== NAME) await caches.delete(k)
   await self.clients.claim()
 })()))
 // the pictures come afterwards, a few at a time, so they never hold up the game

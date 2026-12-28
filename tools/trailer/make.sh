@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes the film, start to finish: promo/mythara-trailer-phone.mp4 and -pc.mp4.
+# Makes the film, start to finish: promo/starmend-trailer-phone.mp4 and -pc.mp4.
 #   npm run build && PYTHON=<python with bpy, numpy, scipy, opencv> tools/trailer/make.sh [work folder]
 # Everything is kept in the work folder and only missing parts are made, so it can be stopped and started again.
 #   art/film.py   film-sized pictures of the places, people and things, with how far away and which way every point is

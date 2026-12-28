@@ -14,7 +14,7 @@ export function World() {
   const g = app.g, s = g.s
   return (
     <>
-      <Head region="skyreach" icon="items/treasure_map_2" title="Mythara" sub={`${Object.keys(s.regions).length} of ${REGIONS.length} regions open. ${s.stats.secrets ?? 0} of ${REGIONS.length * 3} hidden places found.`} />
+      <Head region="skyreach" icon="items/treasure_map_2" title="The Kingdoms" sub={`${Object.keys(s.regions).length} of ${REGIONS.length} regions open. ${s.stats.secrets ?? 0} of ${REGIONS.length * 3} hidden places found.`} />
       <div class={`map ${hasArt('world/map') ? '' : 'plainmap'}`} style={{ backgroundImage: artUrl('world/map') }}>
         {REGIONS.map((r) => <button type="button" key={r.id} class={`pin ${s.regions[r.id] ? '' : 'shut'}`} style={{ left: `${r.at[0]}%`, top: `${r.at[1]}%`, '--c': r.colour }} onClick={() => go('region', r.id)} aria-label={r.name}><i style={{ backgroundImage: artUrl(`regions/${r.id}`) }}>{!s.regions[r.id] && <Icon n="lock" s={18} />}</i><span>{r.name}</span></button>)}
       </div>

@@ -50,7 +50,7 @@ Release 1. Counts come from `npm run validate`.
 
 ## Not built yet
 
-- **The iOS, Android and Steam apps.** Mythara is coming to all three, but today it runs in the browser. The game is one folder of files with no server, so the phone apps can wrap it with Capacitor and the Steam one with a small desktop shell. Each needs a developer account with its store, icons and store pictures, saves kept in the device's own storage, and testing on real devices.
+- **The iOS, Android and Steam apps.** Starmend is coming to all three, but today it runs in the browser. The game is one folder of files with no server, so the phone apps can wrap it with Capacitor and the Steam one with a small desktop shell. Each needs a developer account with its store, icons and store pictures, saves kept in the device's own storage, and testing on real devices.
 - The other 17 skills: Rune Extraction, Treasure Hunting, Monster Tracking, Tailoring, Leatherworking, Jewellery, Enchanting, Alchemy, Brewing, Engineering, Summoning, Tactics, Sailing, Dungeoneering, Necromancy, Divination, Beastmastery. They are not shown in the game. Some of their work lives in other skills for now: tailoring and jewellery in Crafting, treasure maps in Cartography.
 - The rest of the monsters, bosses, quests and spells in the table.
 - Accounts, a server, guilds, trading, a market and leaderboards. The engine runs outside a browser and is ready for a server to use, but none of that exists.

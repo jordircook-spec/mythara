@@ -61,7 +61,7 @@ export async function card(): Promise<HTMLCanvasElement> {
   let n = s.sky.lit
   SKY.forEach((x, i) => { const ox = 66 + i * 80, oy = 1200, k = 0.66, lit = Math.max(0, Math.min(n, x.stars.length)); n -= x.stars.length; c.strokeStyle = '#bcd0ff'; c.lineWidth = 1.5; c.globalAlpha = 0.65; for (const [a, b] of x.lines) if (a < lit && b < lit) { c.beginPath(); c.moveTo(ox + x.stars[a][0] * k, oy + x.stars[a][1] * k); c.lineTo(ox + x.stars[b][0] * k, oy + x.stars[b][1] * k); c.stroke() } x.stars.forEach(([a, b], j) => { c.globalAlpha = j < lit ? 1 : 0.22; c.fillStyle = '#e8efff'; c.beginPath(); c.arc(ox + a * k, oy + b * k, j < lit ? 3 : 1.6, 0, 7); c.fill() }) })
   c.globalAlpha = 1
-  text('MYTHARA', 60, 1320, serif(40), '#e0b65c', 'left'); text('The Forgotten Kingdoms', 282, 1318, sans(28), '#a99b86', 'left')
+  text('STARMEND', 60, 1320, serif(40), '#e0b65c', 'left'); text('The Forgotten Kingdoms', 76 + c.measureText('STARMEND').width, 1318, sans(28), '#a99b86', 'left')
   text(at.done === SKY.length ? 'The sky is whole' : `${Math.min(SKY_STARS, s.sky.lit)} of ${SKY_STARS} stars mended`, 1020, 1318, sans(28), '#a99b86', 'right')
   return cv
 }
@@ -69,9 +69,9 @@ export function Boast() {
   const g = useGame()
   const [src, set] = useState(''), [bad, setBad] = useState(false)
   useEffect(() => { let on = true; card().then((c) => { if (on) set(c.toDataURL('image/png')) }).catch(() => { if (on) setBad(true) }); return () => { on = false } }, [])
-  const file = async () => new File([await (await fetch(src)).blob()], `mythara-${g.s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'hero'}.png`, { type: 'image/png' })
+  const file = async () => new File([await (await fetch(src)).blob()], `starmend-${g.s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'hero'}.png`, { type: 'image/png' })
   const can = typeof navigator.canShare === 'function'
   const share = async () => { try { const f = await file(); if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else save() } catch (e) { if ((e as Error).name !== 'AbortError') save() } }
-  const save = () => { const a = document.createElement('a'); a.href = src; a.download = 'mythara-hero.png'; a.click(); toast({ tone: 'good', text: 'Card saved', key: 'card' }) }
+  const save = () => { const a = document.createElement('a'); a.href = src; a.download = 'starmend-hero.png'; a.click(); toast({ tone: 'good', text: 'Card saved', key: 'card' }) }
   return <Sheet title="Your card" icon="items/scroll" foot={src ? <>{can && <Btn kind="gold" onClick={share}>Share</Btn>}<Btn kind={can ? '' : 'gold'} onClick={save}>Save the picture</Btn></> : undefined}>{src ? <img class="boast" src={src} alt={`${g.s.name}, total level ${g.total()}`} /> : bad ? <p class="no">The card could not be drawn in this browser.</p> : <p class="dim">Painting it…</p>}<p class="dim">On a phone you can also press and hold the picture to save it.</p></Sheet>
 }

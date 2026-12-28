@@ -100,7 +100,7 @@ function QueueSheet() {
 }
 function More() {
   useGame()
-  return <Sheet title="Mythara" icon="items/last_lantern"><div class="tiles">{NAV.map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={52} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div></Sheet>
+  return <Sheet title="Starmend" icon="items/last_lantern"><div class="tiles">{NAV.map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={52} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div></Sheet>
 }
 const SkillRow = ({ k }: { k: SkillId }) => { const p = progress(app.g.s.xp[k]); const t = app.g.s.task; const on = t?.kind === 'skill' && ACTIVITY[t.id].skill === k; return <button type="button" class={`sk ${app.page === 'skill' && app.arg === k ? 'on' : ''} ${on ? 'busy' : ''}`} onClick={() => go('skill', k)}><Art k={`skills/${k}`} s={26} /><span>{SKILL[k].name}</span><b>{p.level}</b></button> }
 
@@ -108,7 +108,7 @@ function Side() {
   const g = app.g
   return (
     <nav class="side" aria-label="Main">
-      <button type="button" class="logo" onClick={() => go('home')}>Mythara<span>The Forgotten Kingdoms</span></button>
+      <button type="button" class="logo" onClick={() => go('home')}>Starmend<span>The Forgotten Kingdoms</span></button>
       <button type="button" class="me" onClick={() => go('character')}><Portrait s={46} /><span><b>{g.s.name}</b><small>Total {fmt(g.total())} · Combat {g.combatLevel()}</small><Gold n={g.s.gold} s={16} /></span></button>
       <button type="button" class="finder" onClick={openFinder}><Icon n="search" s={18} /><span>Find anything</span><kbd>/</kbd></button>
       <div class="links">
@@ -142,7 +142,7 @@ function Toasts() {
 export function App() {
   const g = useGame()
   const [, set] = useState(0)
-  if (app.otherTab) return <div class="block"><Art k="items/meridian_shard" s={96} /><h1>Playing somewhere else</h1><p>{app.otherTab === 'device' ? 'Another device has been playing this save. Two at once would overwrite each other, so this one has stepped aside.' : 'Mythara is open in another tab. Two at once would overwrite each other, so this one has stepped aside.'}</p><Btn kind="gold" onClick={() => location.reload()}>Play here instead</Btn></div>
+  if (app.otherTab) return <div class="block"><Art k="items/meridian_shard" s={96} /><h1>Playing somewhere else</h1><p>{app.otherTab === 'device' ? 'Another device has been playing this save. Two at once would overwrite each other, so this one has stepped aside.' : 'Starmend is open in another tab. Two at once would overwrite each other, so this one has stepped aside.'}</p><Btn kind="gold" onClick={() => location.reload()}>Play here instead</Btn></div>
   if (app.clash) return <Clash />
   if (app.fresh) return <><Begin done={() => set((x) => x + 1)} /><Toasts /></>
   const page = EXTRA[app.page] ?? (NAV.find((n) => n.id === app.page) ?? NAV[0]).page

@@ -383,7 +383,7 @@ export function start() {
   addEventListener('pagehide', () => saveNow())
   // two tabs would fight over one save: the newest one plays, the other waits
   try {
-    const ch = new BroadcastChannel('mythara'), me = Math.random()
+    const ch = new BroadcastChannel('starmend'), me = Math.random()
     ch.postMessage(me)
     ch.onmessage = (e) => { if (e.data !== me) { if (!app.otherTab) saveNow(); app.otherTab = true; bump() } }
   } catch { /* old browser: nothing to coordinate */ }

@@ -1,6 +1,6 @@
-# Mythara: The Forgotten Kingdoms
+# Starmend: The Forgotten Kingdoms
 
-**An idle fantasy RPG that keeps going when you put it down.** Train skills, forge gear, fight bosses and hunt rare drops across a world that broke four hundred years ago.
+**An idle fantasy RPG that keeps going when you put it down.** Four hundred years ago the sky broke. Train skills, forge gear, fight bosses and hunt rare drops, then put the stars back one at a time.
 
 <p align="center">
   <a href="https://jordircook-spec.github.io/mythara/"><img src="docs/readme/play-now.png" width="300" alt="Play now"></a>
@@ -14,18 +14,18 @@
   <a href="https://jordircook-spec.github.io/mythara/trailer/?phone"><img src="docs/readme/trailer-phone.jpg" width="21%" alt="Play the iPhone and Android trailer"></a>
 </p>
 
-The video files: [PC](promo/mythara-trailer-pc.mp4) and [iPhone and Android](promo/mythara-trailer-phone.mp4).
+The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](promo/starmend-trailer-phone.mp4).
 
 <p>
   <img src="docs/readme/1-skills.jpg" width="24%" alt="Mining, with every vein showing its own mastery">
   <img src="docs/readme/2-combat.jpg" width="24%" alt="Fighting a boss">
-  <img src="docs/readme/3-world.jpg" width="24%" alt="The map of Mythara">
+  <img src="docs/readme/3-world.jpg" width="24%" alt="The map of the forgotten kingdoms">
   <img src="docs/readme/7-sky.jpg" width="24%" alt="A constellation being put back, star by star">
 </p>
 <p>
   <img src="docs/readme/8-plan.jpg" width="24%" alt="A plan: every step to a Celestial Longsword, worked out">
   <img src="docs/readme/4-bank.jpg" width="24%" alt="A full bank">
-  <img src="docs/readme/5-quest.jpg" width="24%" alt="A quest from Elder Maren">
+  <img src="docs/readme/5-quest.jpg" width="24%" alt="A quest from Elder Ottoline">
   <img src="docs/readme/6-away.jpg" width="24%" alt="What your hero did while you were away">
 </p>
 
@@ -48,7 +48,7 @@ The video files: [PC](promo/mythara-trailer-pc.mp4) and [iPhone and Android](pro
 - **A home.** Ten rooms to build, each making something else a little better, and a talent tree in three paths.
 - **Nothing to buy.** No adverts, no purchases, no streaks to lose. Daily tasks and the season track are free, and missing a day costs nothing.
 
-All names, places, creatures and pictures are original.
+The names, places, creatures and pictures were all made for this game.
 
 **Not open source.** You are welcome to look around, but the game, its code and its art may not be copied, re-uploaded or sold. See [LICENSE](LICENSE).
 

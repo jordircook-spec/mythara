@@ -161,7 +161,7 @@ function Farm() {
     <>
       <div class="tools">{ready.length > 0 && <Btn kind="gold" onClick={() => { for (const p of ready) g.harvest(p.id); bump() }}>Harvest all ({ready.length})</Btn>}<span class="dim">Crops grow in real time, whatever else you do.</span></div>
       {(Object.keys(KIND) as Crop['kind'][]).map((k) => <Panel key={k} title={KIND[k]}><div class="plots">{PLOTS.filter((p) => p.kind === k).map((p) => <Plot key={p.id} p={p} />)}</div></Panel>)}
-      {(g.level('hunter') > 0) && <p class="dim centre">Compost is made with Herblore, or bought in Hearthmere. It means bigger harvests and less sickness.</p>}
+      {(g.level('hunter') > 0) && <p class="dim centre">Compost is made with Herblore, or bought in Winnow. It means bigger harvests and less sickness.</p>}
     </>
   )
 }
