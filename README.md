@@ -81,6 +81,7 @@ npm run test:moments   # checks the big cards can be seen on phones, tablets and
 npm run test:hiscores  # the Hi Scores rules, against a real database (needs PostgreSQL)
 npm run test:scores    # the Hi Scores pages, in a real browser
 npm run test:phone     # the iPhone version, with a pretend App Store
+npm run test:desktop   # the Steam version, in its own window
 npm run validate       # checks every table for broken references and missing pictures
 npm run balance        # plays fights with the real engine and prints the results
 ```
@@ -93,4 +94,4 @@ Needs Node 22 or newer (24 for the iPhone app). The browser tests need Playwrigh
 
 ## More
 
-[Where things stand](DEVELOPMENT_STATUS.md) · [How it is built](docs/ARCHITECTURE.md) · [Balance](docs/BALANCE.md) with [every fight measured](docs/BALANCE.csv) · [Hi Scores](docs/HISCORES.md) · [The iPhone app](docs/IPHONE.md) · [Privacy](https://jordircook-spec.github.io/mythara/privacy.html)
+[Where things stand](DEVELOPMENT_STATUS.md) · [How it is built](docs/ARCHITECTURE.md) · [Balance](docs/BALANCE.md) with [every fight measured](docs/BALANCE.csv) · [Hi Scores](docs/HISCORES.md) · [The iPhone app](docs/IPHONE.md) · [The Steam version](docs/STEAM.md) · [Privacy](https://jordircook-spec.github.io/mythara/privacy.html)
