@@ -3,8 +3,8 @@ and the same two without the sign for the watch page, whose player brings its ow
 import subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter
 
-at = sys.argv[1] if len(sys.argv) > 1 else '77.6'
-for shape, wide, r, y in (('phone', 540, 58, .66), ('pc', 1280, 62, .70)):
+at = sys.argv[1] if len(sys.argv) > 1 else '55.85'
+for shape, wide, r, y in (('phone', 540, 58, .80), ('pc', 1280, 62, .80)):
     out = f'docs/readme/trailer-{shape}.jpg'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', at, '-i', f'promo/starmend-trailer-{shape}.mp4', '-frames:v', '1', '-vf', f'scale={wide}:-2', '-q:v', '2', out], check=True)
     a = Image.open(out).convert('RGB'); a.save(f'tools/trailer/{shape}.jpg', quality=88); w, h = a.size; cx, cy = w // 2, int(h * y); k = 4; q = r * k
