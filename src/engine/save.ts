@@ -19,6 +19,7 @@ import { PRAYER, SPELL } from '../data/magic'
 import { QUEST } from '../data/quests'
 import { SKILL_IDS } from '../data/skills'
 import { DUNGEON, EXPEDITION, REGION, UPGRADE } from '../data/world'
+import { OIL_MAX } from './game'
 import { hash } from './rng'
 import { newSave, SAVE_VERSION, type Save } from './state'
 import { TOP_LEVEL, xpFor } from './xp'
@@ -47,6 +48,17 @@ export class LocalStore implements SaveStore {
   read(slot: string) { try { return this.ok ? localStorage.getItem(this.prefix + slot) : this.memory[slot] ?? null } catch { return this.memory[slot] ?? null } }
   write(slot: string, data: string) { this.memory[slot] = data; if (!this.ok) return false; try { localStorage.setItem(this.prefix + slot, data); return true } catch { return false } }
   remove(slot: string) { delete this.memory[slot]; try { localStorage.removeItem(this.prefix + slot) } catch { /* nothing stored */ } }
+  works() { return this.ok }
+}
+
+/** The apps keep saves in the device's own storage. Everything is read once on opening; after that, writes go through at once and in order. */
+export class HeldStore implements SaveStore {
+  private ok = true
+  constructor(private have: Record<string, string>, private put: (slot: string, data: string | null) => unknown) {}
+  private go(slot: string, data: string | null) { try { Promise.resolve(this.put(slot, data)).then((r) => { this.ok = r !== false }, () => { this.ok = false }) } catch { this.ok = false } }
+  read(slot: string) { return this.have[slot] ?? null }
+  write(slot: string, data: string) { this.have[slot] = data; this.go(slot, data); return this.ok }
+  remove(slot: string) { delete this.have[slot]; this.go(slot, null) }
   works() { return this.ok }
 }
 
@@ -83,6 +95,7 @@ export function repair(raw: unknown): Save {
   s.bank = {}
   for (const [k, v] of Object.entries(counts(r.bank, item))) if (Math.floor(v) > 0) s.bank[k] = Math.floor(v)
   s.order = [...new Set([...(Array.isArray(r.order) ? (r.order as string[]) : []), ...Object.keys(s.bank)])].filter((id) => id in s.bank)
+  s.oil = num(r.oil, 0, OIL_MAX, 0)
   s.gold = Math.floor(num(r.gold, 0, 1e15, 0))
   s.clock = num(r.clock, 0, 1e14, 0)
   s.last = num(r.last, 0, 1e14, Date.now())

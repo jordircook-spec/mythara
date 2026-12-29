@@ -203,5 +203,6 @@ export const COSMETICS: Cosmetic[] = [
 ]
 export const FRAMES: Record<string, { name: string; colours: [string, string, string] }> = {
   plain: { name: 'Traveller’s Frame', colours: ['#8a6a3a', '#d8b878', '#4a3418'] }, iron: { name: 'Iron Frame', colours: ['#6a7078', '#c8d0d8', '#30343a'] }, verdant: { name: 'Verdant Frame', colours: ['#3f7a3a', '#a8e070', '#1c3a1c'] }, frost: { name: 'Frost Frame', colours: ['#4a8ac0', '#d0f0ff', '#1c3a5a'] }, void: { name: 'Void Frame', colours: ['#5a28a0', '#d090ff', '#200c3a'] },
+  starlit: { name: 'Starlit Frame', colours: ['#3f62c8', '#eaf4ff', '#142050'] }, cinder: { name: 'Cinder Frame', colours: ['#a01c10', '#ff9a40', '#2a0806'] }, rime: { name: 'Rime Frame', colours: ['#86b8dc', '#ffffff', '#2c4c70'] }, lamplit: { name: 'Lamplit Frame', colours: ['#c8842a', '#ffe7a0', '#4a2808'] },
   ember: { name: 'Ember Frame', colours: ['#b0481c', '#ffc060', '#4a1808'] }, phoenix: { name: 'Phoenix Frame', colours: ['#d06a18', '#fff0a0', '#7a1808'] },
 }

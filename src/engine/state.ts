@@ -113,6 +113,8 @@ export interface Save {
   auto: { special: boolean; retreat: boolean; repeat: boolean; potion: boolean; meal: boolean; contract: boolean }
   buffs: Buff[]
   hearth: { pct: number; left: number }
+  /** lamp oil: milliseconds of extra experience left. Only the phone app has a way to pour any. */
+  oil: number
   task: Task | null
   queue: Task[]
   fight: Fight | null
@@ -143,7 +145,7 @@ export interface Save {
   season: { id: string; xp: number; claimed: number[]; tokens: number; frames: string[]; banners: string[]; titles: string[] }
   shop: { day: string; bought: Record<string, number> }
   trades: { item: string; n: number; gold: number; at: number }[]
-  settings: { sound: number; music: number; motion: boolean; numbers: 'short' | 'full'; confirmSell: boolean; big: boolean; toasts: boolean }
+  settings: { sound: number; music: number; motion: boolean; numbers: 'short' | 'full'; confirmSell: boolean; big: boolean; toasts: boolean; /** the phone app: vibrate, and send a reminder when something is ready */ buzz: boolean; remind: boolean }
   seen: Record<string, 1>
   /** time towards the next falling star, stars found but not yet put back, stars back in the sky, and when one was last seen falling */
   sky: { t: number; found: number; lit: number; fell: number }
@@ -181,7 +183,7 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
     auto: { special: true, retreat: true, repeat: true, potion: false, meal: false, contract: false }, buffs: [], hearth: { pct: 0, left: 0 }, task: null, queue: [], fight: null, plots: {}, expeditions: [], survey: {}, secrets: {}, flags: {}, regions: { hearthmere: 1 },
     upgrades: {}, rooms: {}, trophies: [], talents: {}, stars: 0, pets: {}, petOut: [], quests: {}, questsDone: {}, contract: null, contractsRow: 0, log: { travellers_cloak: 1, meridian_shard: 1, shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 },
     kills: {}, best: {}, achieved: {}, stats: {}, daily: { day: '', tasks: [], week: '', weekly: [] }, season: { id: 'embers', xp: 0, claimed: [], tokens: 0, frames: ['plain'], banners: ['hearthmere'], titles: [] }, shop: { day: '', bought: {} }, trades: [],
-    settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true }, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, page: '', plan: null,
+    settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, page: '', plan: null,
     table: { sockets: {}, ranks: {} }, harbour: { name: 'Unsinkable II', ship: {}, out: null, been: {}, curios: {}, log: [] }, fair: { goes: {}, best: {}, medals: {} }, guilds: { rep: {}, done: {}, jobs: {} },
     road: { works: {}, given: {}, sent: 0 }, almanac: { key: '', tasks: [], stamps: {} }, hunt: { best: 0, week: '', top: 0, paid: 0, from: 1 },
   }
