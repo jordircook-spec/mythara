@@ -1,8 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Hi Scores set-up</title>
-<style>body{margin:0;background:#10140f;color:#f0e8d0;font:18px/1.5 -apple-system,system-ui,sans-serif;padding:24px 20px 60px;max-width:560px;margin:auto}h1{font-size:26px;margin:0 0 6px}p{margin:0 0 18px;color:#cfc6ab}button{width:100%;padding:20px;font:700 22px -apple-system,system-ui,sans-serif;border:0;border-radius:14px;background:#e0b040;color:#1a1408}ol{padding-left:26px;margin:26px 0}li{margin:0 0 12px}b{color:#ffe09a}textarea{width:100%;height:120px;box-sizing:border-box;margin-top:10px;background:#0a0d09;color:#9aa58a;border:1px solid #33402c;border-radius:10px;font:12px ui-monospace,monospace;padding:10px}</style></head><body>
-<h1>Hi Scores set-up</h1><p>This copies the text that builds the score tables.</p>
-<button id="c" type="button">Copy</button>
-<ol><li>Tap <b>Copy</b> above.</li><li>Go back to <b>Supabase</b>.</li><li>Tap <b>&#9776;</b> (top right), then <b>SQL Editor</b>.</li><li>Tap in the empty box, hold, and tap <b>Paste</b>.</li><li>Tap <b>Run</b>.</li></ol>
+<style>body{margin:0;background:#10140f;color:#f0e8d0;font:18px/1.5 -apple-system,system-ui,sans-serif;padding:24px 20px 60px;max-width:560px;margin:auto}h1{font-size:26px;margin:0 0 6px}p{margin:0 0 18px;color:#cfc6ab}h2{font-size:20px;margin:30px 0 10px;color:#ffe09a}.b{display:block;text-align:center;text-decoration:none;box-sizing:border-box}button,.b{width:100%;padding:20px;font:700 22px -apple-system,system-ui,sans-serif;border:0;border-radius:14px;background:#e0b040;color:#1a1408}ol{padding-left:26px;margin:26px 0}li{margin:0 0 12px}b{color:#ffe09a}textarea{width:100%;height:120px;box-sizing:border-box;margin-top:10px;background:#0a0d09;color:#9aa58a;border:1px solid #33402c;border-radius:10px;font:12px ui-monospace,monospace;padding:10px}</style></head><body>
+<h1>Hi Scores set-up</h1><p>Do these three in order.</p>
+<h2>1. Copy the text</h2><button id="c" type="button">Copy</button>
+<h2>2. Paste it into Supabase</h2><a class="b" href="https://supabase.com/dashboard/project/pcogllsgqunzhyeafifl/sql/new" target="_blank" rel="noopener">Open Supabase</a>
+<ol><li>Hold your finger in the big empty box and tap <b>Paste</b>.</li><li>Tap the green <b>Run</b> button.</li><li>If a warning pops up, tap the button to run it anyway.</li><li>Wait for <b>Success</b>.</li></ol>
+<h2>3. Get the key</h2><a class="b" href="https://supabase.com/dashboard/project/pcogllsgqunzhyeafifl/settings/api-keys" target="_blank" rel="noopener">Open the keys</a>
+<ol><li>Copy the one that starts with <b>sb_publishable_</b></li><li>Paste it to Claude.</li></ol>
+<p>Never share the one that starts with sb_secret_.</p>
 <label for="t">What gets copied</label><textarea id="t" readonly>-- Starmend: the Hi Scores.
 --
 -- Paste the whole of this file into the SQL Editor of a Supabase project and press Run.
