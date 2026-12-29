@@ -20,10 +20,18 @@ concurrency:
 jobs:
   try:
     if: github.event_name == 'push' || inputs.send == 'no'
-    runs-on: macos-latest
-    timeout-minutes: 50
+    # GitHub is sometimes short of one kind of Mac, so more than one is asked
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-latest, xcode: /Applications/Xcode.app }
+          - { mac: macos-26-intel, xcode: /Applications/Xcode.app }
+          - { mac: macos-15, xcode: /Applications/Xcode_26.3.app }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
     permissions: { contents: write }
-    env: { TRY: '1' }
+    env: { TRY: '1', DEVELOPER_DIR: '${{ matrix.xcode }}/Contents/Developer' }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -51,12 +59,12 @@ jobs:
           for f in device simulator; do [ -f $f.log ] && { grep -E "error|warning: .*tarmend|BUILD" $f.log | sort -u | head -60; tail -40 $f.log; } > seen/$f.txt || true; done
           for f in shots/*.png; do [ -f "$f" ] && sips -s format jpeg -Z 1500 "$f" --out "seen/$(basename "$f" .png).jpg" > /dev/null || true; done
           echo "run ${{ github.run_id }} of ${{ github.sha }}" > seen/run.txt
-          cd seen; git init -q -b seen-on-iphone; git add -A
+          cd seen; git init -q -b seen; git add -A
           git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "What the last build looked like"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" seen-on-iphone
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "seen:seen-on-${{ matrix.mac }}"
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: shots, path: shots, retention-days: 14 }
+        with: { name: 'shots-${{ matrix.mac }}', path: shots, retention-days: 14 }
   send:
     if: github.event_name == 'workflow_dispatch' && inputs.send != 'no'
     runs-on: macos-latest
