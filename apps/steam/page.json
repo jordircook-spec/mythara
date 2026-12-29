@@ -1,0 +1,22 @@
+{
+  "name": "Starmend: The Forgotten Kingdoms",
+  "short": "A big, unhurried fantasy adventure that keeps going when you put it down. Learn 37 skills, bring down 21 bosses, finish 161 quests and raise nine ruined kingdoms, one great work at a time. Your hero works while you are away.",
+  "about": [
+    "The sky broke four hundred years ago, and people have been finding the pieces ever since. Last night, one landed in your barley.",
+    "Choose what your hero does, leave them to it, and come back to what they have made, caught, mined and fought. Play in the corner of your screen while you do something else, or sit down for an evening and plan a boss.",
+    "37 SKILLS, ALL OF THEM USEFUL. Everything you gather feeds something else. Every skill runs from 1 to 99, then on to 200, where a legendary weapon waits.",
+    "112 CREATURES AND 21 BOSSES. Weapons, spells, prayers, potions and supper. Tactics carry on without you.",
+    "161 QUESTS, written by hand, full of odd people with odd problems.",
+    "NINE KINGDOMS TO RAISE from ruins, and see change on the map.",
+    "A harbour with your own ship, a fairground with eight games, guilds, dungeons, a night sky to mend, pets, a house, and Hi Scores.",
+    "MADE FOR YEARS, NOT WEEKS. Laurels past level 200, a hunt with no top, and a calendar that comes round again. No streaks to lose and nothing to miss.",
+    "PAID FOR ONCE. No adverts and nothing more to buy. Play without the internet: only the Hi Scores need it."
+  ],
+  "price": 4.99,
+  "genres": ["RPG", "Simulation", "Casual"],
+  "tags": ["Idler", "RPG", "Incremental", "Fantasy", "Crafting", "Singleplayer", "Relaxing", "Loot", "Adventure", "Offline", "Text-Based", "2D"],
+  "features": ["Single-player", "Steam Cloud"],
+  "cloud": { "root": "WinAppDataRoaming", "folder": "Starmend/saves", "pattern": "*.sav", "bytes": 20000000, "files": 20 },
+  "needs": { "system": "Windows 10 64-bit", "memory": "4 GB", "graphics": "Anything from the last ten years", "space": "500 MB" },
+  "ai": "The game’s code, pictures, music and writing were made with the help of AI tools, directed and checked by the developer. Pictures are rendered from 3D models made for this game. Nothing is generated while you play."
+}

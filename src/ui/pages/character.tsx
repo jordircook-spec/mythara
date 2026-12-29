@@ -7,9 +7,12 @@ import type { Talent } from '../../engine/types'
 import { dur, fmt, full } from '../format'
 import { Art, artUrl, Btn, Cell, Gold, Head, Icon, Need, Panel, Sheet, Tabs, skillName } from '../kit'
 import { Boast } from '../boast'
+import { shell } from '../shell'
 import { act, app, bump, close, go, open, saveNow, useGame } from '../store'
 
-export const HEROES = ['The Shepherd', 'The Ranger', 'The Scholar', 'The Sellsword', 'The Sailor', 'The Pilgrim', 'The Smith', 'The Stranger']
+export const HEROES = ['The Shepherd', 'The Ranger', 'The Scholar', 'The Sellsword', 'The Sailor', 'The Pilgrim', 'The Smith', 'The Stranger', 'The Starcaller', 'The Emberknight', 'The Frostwarden', 'The Lamplighter']
+/** the first eight are everybody's; the others belong to the phone app */
+export const FREE = 8
 /** you, in the frame you have chosen */
 export function Portrait({ s, plain, of }: { s: number | string; plain?: boolean; of?: { name: string; look: { skin: number; frame: string } } }) {
   const l = of?.look ?? app.g.s.look, f = FRAMES[l.frame] ?? FRAMES.plain
@@ -40,10 +43,10 @@ function Look() {
   const g = useGame(), l = g.s.look
   const [name, setName] = useState(g.s.name)
   const titles = ['', ...new Set([...g.s.season.titles, ...Object.keys(g.s.achieved).map((a) => ACHIEVEMENT[a]?.title).filter((x): x is string => !!x)])]
-  const banners = [...new Set(['hearthmere', ...g.s.season.banners])], frames = [...new Set(['plain', ...g.s.season.frames])]
+  const banners = [...new Set(['hearthmere', ...g.s.season.banners])], frames = [...new Set(['plain', ...g.s.season.frames, ...shell.frames(), l.frame])], mine = [...new Set([...HEROES.keys()].filter((i) => i < FREE).concat(shell.heroes(), l.skin % HEROES.length))]
   return <Sheet title="How you look" foot={<Btn kind="gold" onClick={() => { g.s.name = name.trim().slice(0, 20) || g.s.name; saveNow(); close() }}>Done</Btn>}>
     <label class="field">Name<input id="hero-name" value={name} maxLength={20} onInput={(e) => setName(e.currentTarget.value)} /></label>
-    <h3>Who you are</h3><div class="heroes">{HEROES.map((h, i) => <button type="button" key={h} class={l.skin % HEROES.length === i ? 'on' : ''} onClick={() => { l.skin = i; bump() }}><Art k={`people/hero_${i + 1}`} s={84} /><small>{h}</small></button>)}</div>
+    <h3>Who you are</h3><div class="heroes">{mine.map((i) => <button type="button" key={i} class={l.skin % HEROES.length === i ? 'on' : ''} onClick={() => { l.skin = i; bump() }}><Art k={`people/hero_${i + 1}`} s={84} /><small>{HEROES[i]}</small></button>)}</div>
     <h3>Frame</h3><div class="heroes">{frames.map((f) => <button type="button" key={f} class={l.frame === f ? 'on' : ''} onClick={() => { l.frame = f; bump() }}><span class="frame" style={{ width: 60, height: 60, '--a': FRAMES[f].colours[0], '--b': FRAMES[f].colours[1], '--c': FRAMES[f].colours[2] }} /><small>{FRAMES[f].name}</small></button>)}</div>
     <h3>Banner</h3><div class="heroes">{banners.map((b) => <button type="button" key={b} class={l.banner === b ? 'on' : ''} onClick={() => { l.banner = b; bump() }}><span class="thumb" style={{ backgroundImage: artUrl(bannerOf(b)) }} /><small>{b === 'hearth' ? 'Hearthlight' : REGION[b]?.name}</small></button>)}</div>
     <h3>Title</h3><div class="row chips">{titles.map((x) => <button type="button" key={x} class={l.title === x ? 'on' : ''} onClick={() => { l.title = x; bump() }}>{x || 'None'}</button>)}</div>

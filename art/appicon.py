@@ -1,4 +1,4 @@
-"""The app icon: the Meridian Shard in a gilded ring. FORGE_CACHE=... python art/appicon.py  (after the items are rendered)"""
+"""The app icon and the phone app's opening screen: the Meridian Shard in a gilded ring. FORGE_CACHE=... python art/appicon.py  (after the items are rendered)"""
 import os
 import numpy as np
 from PIL import Image, ImageFilter
@@ -26,3 +26,12 @@ at = ((N - gem.width) // 2, (N - gem.height) // 2)
 glow = Image.new('RGBA', im.size); glow.paste((150, 225, 255, 150), at, gem.getchannel('A')); im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(46)))
 im.alpha_composite(gem, at)
 for name, n in (('icon-512.png', 512), ('icon-180.png', 180), ('icon-64.png', 64)): im.convert('RGB').resize((n, n), Image.LANCZOS).save(os.path.join(OUT, name), optimize=True)
+
+# the iPhone app: one large icon with no see-through parts, and a plain dark opening screen with the shard in the middle
+PHONE = os.path.join(os.path.dirname(__file__), '..', 'apps', 'ios', 'App', 'App', 'Assets.xcassets')
+if os.path.isdir(PHONE):
+    im.convert('RGB').save(os.path.join(PHONE, 'AppIcon.appiconset', 'AppIcon-512@2x.png'), optimize=True)
+    M = 1366; sky = Image.new('RGBA', (M, M), '#0f0d0b')
+    small = gem.resize((round(gem.width * .3), round(gem.height * .3)), Image.LANCZOS); at = ((M - small.width) // 2, (M - small.height) // 2)
+    glow = Image.new('RGBA', sky.size); glow.paste((150, 225, 255, 120), at, small.getchannel('A')); sky.alpha_composite(glow.filter(ImageFilter.GaussianBlur(30))); sky.alpha_composite(small, at)
+    sky.convert('RGB').save(os.path.join(PHONE, 'Splash.imageset', 'splash.png'), optimize=True)

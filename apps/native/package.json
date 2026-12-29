@@ -1,0 +1,7 @@
+{
+  "name": "starmend-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Starmend's own small plug-in for the iPhone app: the App Store, and adverts the player asks for.",
+  "capacitor": { "ios": { "src": "ios" } }
+}

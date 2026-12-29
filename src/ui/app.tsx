@@ -39,6 +39,7 @@ import { Scores, scoresOn } from './pages/scores'
 import { jobReady } from '../engine/places'
 import { pageReady } from '../engine/road'
 import { openFinder, setPages } from './find'
+import { shell } from './shell'
 import { ITEMS } from '../data/items'
 
 type Group = 'you' | 'world' | 'record'
@@ -69,6 +70,7 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
   { id: 'achievements', name: 'Achievements', icon: 'items/talent_star', group: 'record', page: () => <Achievements /> },
   { id: 'collections', name: 'Collections', icon: 'items/tome_of_storms', group: 'record', page: () => <Collections key={app.arg} /> },
   { id: 'bestiary', name: 'Bestiary', icon: 'items/tome_of_wards', group: 'record', page: () => <Bestiary /> },
+  { id: 'lamp', name: 'The Lamp', icon: 'items/last_lantern', group: 'you', page: () => shell.lamp!(), on: () => !!shell.lamp },
   { id: 'options', name: 'Settings', icon: 'items/ancient_cog', group: 'record', page: () => <Options /> },
 ]
 /** the pages this copy of the game has */

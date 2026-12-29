@@ -10,6 +10,8 @@ import { app, toast, useGame } from './store'
 import art from './art.json'
 import { fmt } from './format'
 import { Btn, Sheet } from './kit'
+import { HEROES } from './pages/character'
+import { shell } from './shell'
 
 const AT = art.at as Record<string, number>, GRID = art.grid
 const cache = new Map<string, Promise<HTMLImageElement>>()
@@ -40,7 +42,7 @@ export async function card(): Promise<HTMLCanvasElement> {
   const fr = FRAMES[s.look.frame] ?? FRAMES.plain, cx = W / 2, cy = 330, r = 210
   const halo = c.createRadialGradient(cx, cy, 60, cx, cy, 330); halo.addColorStop(0, `${fr.colours[1]}55`); halo.addColorStop(1, '#0000'); c.fillStyle = halo; c.fillRect(0, 0, W, 760)
   c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fillStyle = '#1a1613'; c.fill(); c.clip()
-  await pic(c, `people/hero_${(s.look.skin % 8) + 1}`, cx - r, cy - r, r * 2); c.restore()
+  await pic(c, `people/hero_${(s.look.skin % HEROES.length) + 1}`, cx - r, cy - r, r * 2); c.restore()
   const ring = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r); fr.colours.forEach((x, i) => ring.addColorStop(i / Math.max(1, fr.colours.length - 1), x)); c.lineWidth = 12; c.strokeStyle = ring; c.beginPath(); c.arc(cx, cy, r + 4, 0, 7); c.stroke()
   text(s.name, cx, 640, serif(74), '#f7dc94')
   text(s.look.title || (Object.keys(s.questsDone).length ? 'Shardbearer' : 'Newly arrived'), cx, 690, sans(36), '#d9cbb0')
@@ -70,8 +72,8 @@ export function Boast() {
   const [src, set] = useState(''), [bad, setBad] = useState(false)
   useEffect(() => { let on = true; card().then((c) => { if (on) set(c.toDataURL('image/png')) }).catch(() => { if (on) setBad(true) }); return () => { on = false } }, [])
   const file = async () => new File([await (await fetch(src)).blob()], `starmend-${g.s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'hero'}.png`, { type: 'image/png' })
-  const can = typeof navigator.canShare === 'function'
-  const share = async () => { try { const f = await file(); if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else save() } catch (e) { if ((e as Error).name !== 'AbortError') save() } }
+  const send = shell.share, can = !!send || typeof navigator.canShare === 'function'
+  const share = async () => { if (send) { await send(src, 'starmend-hero.png', `${g.s.name}, total level ${g.total()}`).catch(() => { /* closed without choosing */ }); return } try { const f = await file(); if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else save() } catch (e) { if ((e as Error).name !== 'AbortError') save() } }
   const save = () => { const a = document.createElement('a'); a.href = src; a.download = 'starmend-hero.png'; a.click(); toast({ tone: 'good', text: 'Card saved', key: 'card' }) }
-  return <Sheet title="Your card" icon="items/scroll" foot={src ? <>{can && <Btn kind="gold" onClick={share}>Share</Btn>}<Btn kind={can ? '' : 'gold'} onClick={save}>Save the picture</Btn></> : undefined}>{src ? <img class="boast" src={src} alt={`${g.s.name}, total level ${g.total()}`} /> : bad ? <p class="no">The card could not be drawn in this browser.</p> : <p class="dim">Painting it…</p>}<p class="dim">On a phone you can also press and hold the picture to save it.</p></Sheet>
+  return <Sheet title="Your card" icon="items/scroll" foot={src ? <>{can && <Btn kind="gold" onClick={share}>Share</Btn>}{!send && <Btn kind={can ? '' : 'gold'} onClick={save}>Save the picture</Btn>}</> : undefined}>{src ? <img class="boast" src={src} alt={`${g.s.name}, total level ${g.total()}`} /> : bad ? <p class="no">The card could not be drawn in this browser.</p> : <p class="dim">Painting it…</p>}<p class="dim">{send ? 'Share it with a friend, or choose Save Image to keep it.' : 'On a phone you can also press and hold the picture to save it.'}</p></Sheet>
 }

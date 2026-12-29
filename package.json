@@ -7,12 +7,17 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:phone": "tsc --noEmit && vite build --mode phone",
+    "ios": "npm run build:phone && cap sync ios",
     "preview": "vite preview",
     "test": "vitest run",
     "test:buttons": "vite build && node tests/buttons.mjs",
     "test:devices": "vite build && node tests/devices.mjs",
     "test:moments": "vite build && node tests/moments.mjs",
     "test:offline": "vite build && node tests/offline.mjs",
+    "test:phone": "vite build --mode phone-try && node tests/phone.mjs",
+    "build:desktop": "tsc --noEmit && vite build --mode desktop",
+    "test:desktop": "vite build --mode desktop && node tests/desktop.mjs",
     "test:hiscores": "node tests/hiscores.mjs",
     "test:scores": "vite build && node tests/scores.mjs",
     "typecheck": "tsc --noEmit",
@@ -20,12 +25,22 @@
     "balance": "tsx tools/balance.ts"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/share": "^9.0.3",
     "@fontsource/alegreya-sans": "^6.0.1",
     "@fontsource/cinzel": "^6.0.0",
     "@fontsource/cinzel-decorative": "^6.0.0",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "starmend-native": "file:apps/native"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",

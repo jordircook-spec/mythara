@@ -1,0 +1,28 @@
+{
+  "name": "starmend-desktop",
+  "productName": "Starmend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Starmend: The Forgotten Kingdoms, for Windows.",
+  "author": "Starmend",
+  "main": "main.cjs",
+  "scripts": {
+    "game": "cd ../.. && vite build --mode desktop",
+    "start": "electron .",
+    "pack": "electron-builder --win dir --publish never",
+    "pack:linux": "electron-builder --linux dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.starmendgame.desktop",
+    "productName": "Starmend",
+    "directories": { "output": "out", "buildResources": "." },
+    "files": ["main.cjs", "preload.cjs", "package.json", { "from": "../../dist-desktop", "to": "game" }],
+    "win": { "target": "dir", "icon": "../../public/icon-512.png", "signAndEditExecutable": true },
+    "linux": { "target": "dir", "icon": "../../public/icon-512.png", "category": "Game" },
+    "electronLanguages": ["en-GB", "en-US"]
+  }
+}

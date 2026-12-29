@@ -14,8 +14,11 @@ import { App } from './ui/app'
 import { keep } from './ui/offline'
 import { app, boot, start } from './ui/store'
 
-start()
-void boot().then(() => { if (!app.ready) return; })
+const go = () => { start(); void boot() }
+const none = () => { /* the game itself still opens */ }
+if (__PHONE__) void import('./shell/phone').then((m) => m.ready()).catch(none).then(go)
+else if (__DESK__) void import('./shell/desktop').then((m) => m.ready()).catch(none).then(go)
+else go()
 const root = document.getElementById('app')!
 const wait = setInterval(() => { if (!app.ready) return; clearInterval(wait); root.textContent = ''; render(<App />, root) }, 16)
 keep()

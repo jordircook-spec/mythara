@@ -4,8 +4,10 @@
 src/data/      the game's databases: plain, typed tables
 src/engine/    the rules: no screen, no browser, no clock of its own
 src/ui/        what you see: Preact components that read the engine
+src/shell/     what only the phone app has: device saves, reminders, vibration, the shop
 src/audio/     sounds, synthesised when they are needed
 art/           the forge that renders every picture (Blender + numpy)
+apps/          the iPhone project, its small Swift plug-in, and the App Store page's words
 server/        the Hi Scores database, one SQL file
 tools/         validation, balance simulation, sample characters, the trailers
 tests/         rules (vitest), and buttons, screen sizes and Hi Scores (Playwright)
@@ -52,6 +54,10 @@ An `id` is permanent and never shown: saves and picture files are filed under it
 ## Pictures
 
 `art/forge` models every item, creature and place in code and renders it with Blender; `emblems.py` and `map.py` paint the rest. `pack.py` puts small pictures on shared sheets and writes `src/ui/art.json`, the manifest the interface looks pictures up in. To replace one with a painting, drop a PNG of the same name in the cache and pack again.
+
+## Phone and browser
+
+`src/ui/shell.ts` says what this copy of the game can do. In a browser it can do nothing extra. A build with `--mode phone` loads `src/shell/phone.tsx` before the game starts, which fills in the rest. The browser build has none of that code, so it has nothing for sale and nothing that could show an advert. See [the iPhone app](IPHONE.md).
 
 ## Hi Scores
 

@@ -8,26 +8,30 @@ import { SKILL } from '../../data/skills'
 import type { GameEvent, Tally } from '../../engine/game'
 import type { SkillId } from '../../engine/types'
 import type { Save } from '../../engine/state'
+import { importSave } from '../../engine/save'
 import { levelFor, TOP_LEVEL } from '../../engine/xp'
 
 const levelAt = (xp: number) => levelFor(xp, TOP_LEVEL)
 import { dur, fmt } from '../format'
 import { Art, artUrl, Btn, Cell, Gold, hasArt, Icon, rar } from '../kit'
-import { app, begin, bump, go, heard, settle } from '../store'
-import { HEROES } from './character'
+import { shell } from '../shell'
+import { app, begin, bump, go, heard, loadInto, saveNow, settle, toast } from '../store'
+import { FREE, HEROES } from './character'
 import { light } from './kingdoms'
 
 export function Begin({ done }: { done: () => void }) {
-  const [name, setName] = useState(''), [look, setLook] = useState(0)
+  const [name, setName] = useState(''), [look, setLook] = useState(0), [code, setCode] = useState<string | null>(null), [err, setErr] = useState('')
+  const bring = () => { const r = importSave(code!.trim()); if (r.save) { loadInto(r.save); done(); toast({ tone: 'gold', text: `Welcome back, ${r.save.name}`, sub: 'Everything came with you' }) } else setErr(r.error ?? 'That is not a Starmend save') }
   return (
     <div class="begin" style={{ backgroundImage: artUrl('world/title') === 'none' ? artUrl('regions/hearthmere') : artUrl('world/title') }}>
       <form onSubmit={(e) => { e.preventDefault(); begin(name, look); done() }}>
         <div class="wordmark"><h1>Starmend</h1><span>The Forgotten Kingdoms</span></div>
         <p>The sky broke four hundred years ago, and people have been finding the pieces ever since. Last night, one landed in your barley.</p>
         <label class="field">Your name<input id="begin-name" value={name} maxLength={20} placeholder="Adventurer" autoComplete="off" onInput={(e) => setName(e.currentTarget.value)} /></label>
-        <div class="heroes">{HEROES.map((h, i) => <button type="button" key={h} class={i === look ? 'on' : ''} aria-label={h} onClick={() => setLook(i)}><Art k={`people/hero_${i + 1}`} s={64} /></button>)}</div>
+        <div class="heroes">{HEROES.slice(0, FREE).map((h, i) => <button type="button" key={h} class={i === look ? 'on' : ''} aria-label={h} onClick={() => setLook(i)}><Art k={`people/hero_${i + 1}`} s={64} /></button>)}</div>
         <button class="btn gold huge" type="submit">Begin</button>
         {app.cloud === 'checking' && <small role="status">Looking for a game saved to your account…</small>}
+        {code === null ? <button type="button" class="link" onClick={() => setCode('')}>I have a save code</button> : <div class="bring"><label class="field">Your save code<textarea id="begin-code" rows={3} value={code} placeholder="Paste a code that starts with STARMEND1" spellcheck={false} onInput={(e) => { setCode(e.currentTarget.value); setErr('') }} /></label>{err && <p class="no">{err}</p>}<Btn off={!code.trim()} onClick={bring}>Carry on from it</Btn></div>}
         <small>It keeps going when you close it. Up to 12 hours at first, longer later.</small>
       </form>
     </div>
@@ -44,7 +48,10 @@ export function Clash() {
 }
 export function AwayReport({ t }: { t: Tally }) {
   const s = app.g.s
-  const shut = () => { app.away = null; bump() }
+  // the phone app offers reminders once, the first time there was something to be reminded of
+  const offer = !!shell.remind && !s.settings.remind && !s.flags.asked_remind && (t.actions > 0 || Object.keys(t.kills).length > 0)
+  const shut = () => { app.away = null; if (offer) { s.flags.asked_remind = 1; saveNow() } bump() }
+  const remind = async () => { s.settings.remind = await shell.remind!(); s.flags.asked_remind = 1; toast(s.settings.remind ? { tone: 'good', text: 'You will get one quiet message', sub: 'Change your mind any time in Settings' } : { tone: 'plain', text: 'No reminders, then', sub: 'You can turn them on in Settings' }); app.away = null; saveNow(); bump() }
   const items = Object.entries(t.items).sort((a, b) => ITEMS[b[0]].value * b[1] - ITEMS[a[0]].value * a[1])
   const xp = (Object.entries(t.xp) as [SkillId, number][]).filter(([, n]) => n >= 1).sort((a, b) => b[1] - a[1])
   return (
@@ -67,7 +74,7 @@ export function AwayReport({ t }: { t: Tally }) {
         {t.stop && <p class="lockline">{t.stop}</p>}
         {!t.actions && !Object.keys(t.kills).length && <p class="dim">Nothing was underway. Pick something before you go next time, and it will carry on without you.</p>}
       </div>
-      <footer><Btn kind="gold huge" onClick={shut}>Carry on</Btn></footer>
+      <footer>{offer && <Btn onClick={remind}>Tell me next time it’s ready</Btn>}<Btn kind="gold huge" onClick={shut}>Carry on</Btn></footer>
     </div></div>
   )
 }

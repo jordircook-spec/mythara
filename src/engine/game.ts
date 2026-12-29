@@ -15,7 +15,7 @@ import { SKY, SKY_STARS, STAR_EVERY, STAR_FLIGHT, skyAt } from '../data/sky'
 import { LETTERS, LETTER_AT, LETTER_STARS } from '../data/letters'
 import { Rng, hash } from './rng'
 import type { Activity, Drop, Mods, Objective, Quest, Requirement, SkillId, Slot, Style } from './types'
-import { newSave, type Save, type Task, type DailyTask } from './state'
+import { newSave, type Save, type Task, type DailyTask, OIL_EACH, OIL_MAX, OIL_PCT } from './state'
 import { levelFor, masteryFor, masteryLevelFor, MAX_LEVEL, TOP_LEVEL } from './xp'
 import * as combat from './combat'
 import { dailyTasks, weeklyTasks } from './dailies'
@@ -115,7 +115,7 @@ export class Game {
     if (base <= 0) return 0
     const m = this.mods()
     const group = COMBAT_IDS.includes(skill) || skill === 'slayer' ? 'xp.combat' : GATHERING.includes(skill) ? 'xp.gathering' : 'xp.artisan'
-    let pct = (m['xp.all'] ?? 0) + (m[group] ?? 0) + (m[`xp.${skill}`] ?? 0) + this.hearthPct()
+    let pct = (m['xp.all'] ?? 0) + (m[group] ?? 0) + (m[`xp.${skill}`] ?? 0) + this.hearthPct() + this.oilPct()
     for (const k of bonusKeys) pct += m[k] ?? 0
     const n = base * (1 + pct / 100)
     const before = this.shown(skill), had = before >= TOP_LEVEL ? laurels(this, skill) : 0
@@ -201,6 +201,15 @@ export class Game {
   }
   mod(...keys: string[]) { const m = this.mods(); let t = 0; for (const k of keys) t += m[k] ?? 0; return t }
   activeSets() { return Object.keys(SETS).filter((k) => SETS[k].parts.every((p) => Object.values(this.s.equip).includes(p))) }
+  /** Lantern Keeper, bought in the phone app: the lamp never needs oil. Set by the app on opening and never written in the save. */
+  keeper = false
+  oilPct() { return this.keeper || this.s.oil > 0 ? OIL_PCT : 0 }
+  pourOil(): Ok {
+    if (this.s.oil > OIL_MAX - OIL_EACH / 2) return no('The lamp is full')
+    this.s.oil = Math.min(OIL_MAX, this.s.oil + OIL_EACH)
+    this.dirty()
+    return yes
+  }
   hearthPct() { return this.s.hearth.left > 0 ? this.s.hearth.pct + this.mod('hearth') : 0 }
   /** bonuses that only apply to one activity: mastery, and the best tool you own */
   masteryMods(a: Activity): Mods {
@@ -230,7 +239,7 @@ export class Game {
     const success = a.success ? Math.min(a.skill === 'thieving' ? 97 : 100, a.success[0] + a.success[1] * over + g(`success.${a.skill}`)) : 100
     const double = Math.min(80, g('double.all') + g(`double.${a.skill}`))
     const save = a.inputs ? Math.min(60, g('save.all') + g(`save.${a.skill}`)) : 0
-    const xpPct = g('xp.all') + g(GATHERING.includes(a.skill) ? 'xp.gathering' : COMBAT_IDS.includes(a.skill) ? 'xp.combat' : 'xp.artisan') + g(`xp.${a.skill}`) + this.hearthPct()
+    const xpPct = g('xp.all') + g(GATHERING.includes(a.skill) ? 'xp.gathering' : COMBAT_IDS.includes(a.skill) ? 'xp.combat' : 'xp.artisan') + g(`xp.${a.skill}`) + this.hearthPct() + this.oilPct()
     const xp = a.xp * (1 + xpPct / 100)
     return { ms, speed, success, double, save, xp, tool, xpHour: (xp * (success / 100) * HOUR) / (ms + (1 - success / 100) * (a.fail?.stunMs ?? 0)), rare: g('rare') }
   }
@@ -1307,6 +1316,8 @@ export class Game {
     this.stat('playMs', ms)
     for (const id of s.petOut) if (id in s.pets && s.task) s.pets[id] += (ms / 1000) * (1 + this.mod('pet.xp') / 100)
     if (s.hearth.left > 0) s.hearth.left = Math.max(0, s.hearth.left - ms)
+    // oil only burns while there is something to light
+    if (s.oil > 0 && s.task && !this.keeper) { s.oil = Math.max(0, s.oil - ms); if (!s.oil) this.dirty() }
     if (s.buffs.length) {
       let ended = false
       for (const b of s.buffs) b.left -= ms

@@ -15,8 +15,10 @@ const offline = (): Plugin => { let dist = 'dist'; return {
   },
 } }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [preact(), offline()],
-  build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200, modulePreload: false },
-})
+  // phone: the iPhone app. phone-try: the same, with a pretend App Store, for testing in a browser. desktop: the Steam version. Anything else has none of that code.
+  define: { __DESK__: mode === 'desktop', __PHONE__: mode.startsWith('phone'), __TRY__: mode === 'phone-try' },
+  plugins: [preact(), mode.startsWith('phone') || mode === 'desktop' ? null : offline()],
+  build: { outDir: mode === 'desktop' ? 'dist-desktop' : mode === 'phone' ? 'dist-phone' : mode === 'phone-try' ? 'dist-try' : 'dist', target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200, modulePreload: false },
+}))
