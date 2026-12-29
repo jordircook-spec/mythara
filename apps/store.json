@@ -4,5 +4,5 @@
   "version": "1.0.0",
   "products": { "keeper": "com.starmendgame.keeper", "looks": "com.starmendgame.looks", "tip": "com.starmendgame.tip" },
   "adverts": { "app": "ca-app-pub-3940256099942544~1458002511", "rewarded": "ca-app-pub-3940256099942544/1712485313" },
-  "links": { "privacy": "https://jordircook-spec.github.io/starmend/privacy.html", "help": "https://jordircook-spec.github.io/starmend/help.html" }
+  "links": { "play": "https://jordircook-spec.github.io/starmend/", "privacy": "https://jordircook-spec.github.io/starmend/privacy.html", "help": "https://jordircook-spec.github.io/starmend/help.html" }
 }

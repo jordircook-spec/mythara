@@ -32,6 +32,12 @@ final class ShopTests: XCTestCase {
         try await see("three prices", "['Lantern Keeper', 'Three more heroes', 'Leave a tip'].every((t) => /[0-9]/.test(button(t)?.textContent ?? ''))")
         print("PRICES:", try await js("return ['Lantern Keeper', 'Three more heroes', 'Leave a tip'].map((t) => button(t).textContent).join(' ')"))
 
+        // Apple asks for a picture of what is on sale, too (promo/app-store/lamp)
+        let picture = XCTAttachment(image: try await web.takeSnapshot(configuration: nil))
+        picture.name = "shop"
+        picture.lifetime = .keepAlways
+        add(picture)
+
         // paid once, kept for good
         try await press("Lantern Keeper")
         try await see("the lamp become the player's", "panel('Lantern Keeper').textContent.includes('Yours.')")

@@ -21,10 +21,11 @@
   ],
   "review": "No sign-in is needed. Everything can be reached from a new game. The Lamp is under More: it holds the optional rewarded advert, the two one-time purchases, the tip, and Restore. Hi Scores (under More) let a player show a chosen name; names are checked against a word list, any name can be reported from the player's page, names reported by several players are hidden until looked at, and players can delete themselves with Leave the Hi Scores.",
   "age": {
-    "Cartoon or fantasy violence": "Infrequent or mild",
-    "Everything else on the list": "None",
-    "Gambling, contests or loot boxes": "No",
-    "Made for kids": "No"
+    "A lot of": { "violenceCartoonOrFantasy": "FREQUENT", "gunsOrOtherWeapons": "FREQUENT" },
+    "A little": { "alcoholTobaccoOrDrugUseOrReferences": "INFREQUENT", "horrorOrFearThemes": "INFREQUENT", "contests": "INFREQUENT" },
+    "None": { "gamblingSimulated": "NONE", "medicalOrTreatmentInformation": "NONE", "profanityOrCrudeHumor": "NONE", "sexualContentGraphicAndNudity": "NONE", "sexualContentOrNudity": "NONE", "matureOrSuggestiveThemes": "NONE", "violenceRealistic": "NONE", "violenceRealisticProlongedGraphicOrSadistic": "NONE" },
+    "Yes": { "advertising": true, "userGeneratedContent": true },
+    "No": { "gambling": false, "lootBox": false, "messagingAndChat": false, "socialMedia": false, "datingAndRelationships": false, "sharedLocation": false, "unrestrictedWebAccess": false, "healthOrWellnessTopics": false, "parentalControls": false, "ageAssurance": false }
   },
   "privacy": {
     "Gameplay content (Hi Scores)": "Linked to the player, for how the app works, not for tracking",

@@ -1,6 +1,6 @@
 name: iPhone app
 # Builds the app and plays it on a pretend iPhone and iPad, on every change to it.
-# "Run workflow" can also send it to Apple, once the four secrets in docs/IPHONE.md are in place.
+# "Run workflow" can also fill in the App Store page and send the app to Apple, once the four secrets in docs/IPHONE.md are in place.
 on:
   push:
     branches: [main, app]
@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       send:
-        description: Send it to Apple?
+        description: What to do
         type: choice
-        options: ['no', 'for testing', 'for the App Store']
-        default: 'no'
+        options: ['only try it', 'fill in the store page', 'send it for testing', 'send it for the App Store']
+        default: 'only try it'
 permissions:
   contents: read
 concurrency:
@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   try:
-    if: github.event_name == 'push' || inputs.send == 'no'
+    if: github.event_name == 'push' || inputs.send == 'only try it'
     # GitHub is sometimes short of one kind of Mac, so more than one is asked
     strategy:
       fail-fast: false
@@ -74,8 +74,15 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: 'shots-${{ matrix.mac }}', path: shots, retention-days: 14 }
+  page:
+    if: inputs.send == 'fill in the store page'
+    runs-on: ubuntu-latest
+    env: { KEY: '${{ secrets.APPLE_KEY }}', KEY_ID: '${{ secrets.APPLE_KEY_ID }}', ISSUER: '${{ secrets.APPLE_ISSUER_ID }}', TEAM: '${{ secrets.APPLE_TEAM_ID }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - run: node apps/check.mjs "${{ inputs.send }}" && node apps/page.mjs
   send:
-    if: github.event_name == 'workflow_dispatch' && inputs.send != 'no'
+    if: startsWith(inputs.send, 'send it')
     runs-on: macos-latest
     timeout-minutes: 60
     env:

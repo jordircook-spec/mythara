@@ -11,12 +11,16 @@ The same game as the browser version, wrapped in a real app with [Capacitor](htt
 | `apps/native/` | our own small plug-in, in Swift: the App Store, and adverts the player asks for |
 | `apps/ios/` | the Xcode project |
 | `apps/store.json` | the app's name, version, product names, advert numbers and links |
-| `apps/page.json` | every word for the App Store page |
-| `.github/workflows/iphone.yml` | builds it on a Mac at GitHub on every change, and can send it to Apple |
+| `apps/page.json` | every word, price and answer for the App Store page |
+| `promo/app-store/` | the App Store pictures, made by `tools/store-shots.mjs` |
+| `apps/page.mjs` | puts all of that on the App Store page |
+| `apps/play.sh`, `apps/test.sh` | play the app on a pretend iPhone and iPad, buy things from a practice App Store, and watch a practice advert |
+| `.github/workflows/iphone.yml` | does all of it on a Mac at GitHub on every change, and can send the app to Apple |
 
 ```
 npm run test:phone      plays the phone version in a browser with a pretend App Store
 npm run ios             builds the game and puts it into the Xcode project
+node apps/page.mjs look says what would go on the App Store page
 ```
 
 Nobody working on it needs a Mac. The build at GitHub makes the app for a real phone, then plays it on a pretend iPhone and iPad and keeps the pictures.
@@ -46,10 +50,11 @@ What only the owner can do is marked **you**. It is done once, except for the la
    | `APPLE_ISSUER_ID` | the Issuer ID shown above the keys |
    | `APPLE_TEAM_ID` | the Team ID, on developer.apple.com under Membership details |
 
-5. **You:** in App Store Connect, press **+**, New App: iOS, the name from `apps/page.json`, English (UK), the bundle `com.starmendgame.app`, and any short code for SKU.
-6. In the app's page, add the three purchases and the words, prices and answers from `apps/page.json`, and the pictures.
+5. At GitHub: Actions, iPhone app, Run workflow, *fill in the store page*. The first time, it tells Apple the app's ID, and then says what to type in the next step.
+6. **You:** in App Store Connect, under Apps, press **+**, New App, and type that in. Apple only lets a person do this one. Then run step 5 again. It puts in the words, the pictures, the prices, the three purchases and the age answers, and adds you as the first tester. It is safe to run again whenever `apps/page.json` changes. It never submits anything.
 7. For adverts, **you:** make an [AdMob](https://admob.google.com) account, add the app and one *rewarded* advert, and turn on the European consent message under Privacy and messaging. The two numbers go in `apps/store.json`. They are not secret. With both left empty there are no adverts, and the oil is simply free.
-8. At GitHub: Actions, iPhone app, Run workflow, *for testing*. About half an hour later it is in TestFlight. Play it. Purchases made there cost nothing.
-9. Run it again, *for the App Store*. It refuses if the adverts are still Google's practice ones or a link is broken. Then, in App Store Connect, choose the build and press **Submit for Review**.
+8. Run it again, *send it for testing*. About half an hour later it is in the TestFlight app. Play it. Purchases made there cost nothing.
+9. Run it again, *send it for the App Store*. It refuses if the adverts are still Google's practice ones or a link is broken. When Apple says that the build has arrived, *fill in the store page* once more: it picks the newest build.
+10. **You:** on the app's page, answer App Privacy (the answers are in `apps/page.json`), put in the copyright line and your contact details for the person who checks it, tick the three purchases, and press **Submit for Review**. When it is approved, press **Release**.
 
-A new version is steps 8 and 9 again, with a higher number in `apps/store.json`.
+A new version is steps 8 to 10 again, with a higher number in `apps/store.json`.
