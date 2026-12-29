@@ -3,6 +3,16 @@
 set -euo pipefail
 app="$1"; save="$2"; out="$3"; id=com.starmendgame.app; mkdir -p "$out"; blank=''
 pick() { xcrun simctl list devices available | grep -E "$1" | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'; }
+# these Macs paint a page in squares, slowly: look again until two pictures in a row are as good as the same, and neither is nearly empty
+settle() {
+  local was=0 now
+  for _ in $(seq 30); do
+    sleep 4; xcrun simctl io "$1" screenshot "$2" 2> /dev/null; now=$(($(wc -c < "$2")))
+    [ "$now" -gt 600000 ] && [ $((now * 100)) -lt $((was * 102)) ] && [ $((now * 102)) -gt $((was * 100)) ] && return 0
+    was=$now
+  done
+  return 1
+}
 play() {
   local on="$1" name="$2" said; shift 2
   xcrun simctl boot "$on" 2>/dev/null || true; xcrun simctl bootstatus "$on" -b > /dev/null
@@ -18,7 +28,8 @@ PY
     # these Macs can be very slow: wait until the page says that it is up (src/shell/try.ts), not for so many seconds
     said=''; for _ in $(seq 45); do said="$(xcrun simctl spawn "$on" defaults read "${prefs%.plist}" CapacitorStorage.drawn 2> /dev/null || true)"; [ "${said%% *}" = "$page" ] && break; sleep 2; done
     [ "${said%% *}" = "$page" ] || blank="$blank $name-$page"
-    sleep 4; xcrun simctl io "$on" screenshot "$out/$name-$page.png" 2> /dev/null; echo "$(date -u +%H:%M:%S) $name $page: up after ${said#* } ms"
+    settle "$on" "$out/$name-$page.png" || blank="$blank $name-$page(half-painted)"
+    echo "$(date -u +%H:%M:%S) $name $page: up after ${said#* } ms"
   done
   sleep 20; xcrun simctl terminate "$on" "$id" || true; sleep 2
   python3 - "$prefs" "$out/$name.json" <<'PY'

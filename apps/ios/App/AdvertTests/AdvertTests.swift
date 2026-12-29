@@ -41,7 +41,7 @@ final class AdvertTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.webViews.staticTexts["The Kingdoms"].waitForExistence(timeout: 120), "the map is not there:\n\(app.debugDescription)")
         XCUIDevice.shared.orientation = .landscapeLeft
-        sleep(6)
+        sleep(25)
         keep(app, "side-world")
         XCUIDevice.shared.orientation = .portrait
         sleep(2)

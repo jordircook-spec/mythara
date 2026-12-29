@@ -62,12 +62,13 @@ Release 1. Counts come from `npm run validate`.
 - `npm run test:moments`: the big cards (a kingdom raised, a chest opened, a constellation mended) can be seen on five sizes of screen.
 - `npm run test:hiscores`: the Hi Scores database on this machine, cheats included. `npm run test:scores`: the Hi Scores pages in a real browser.
 - `npm run test:phone`: 33 checks of the iPhone version with a pretend App Store: saves, lamp oil, adverts closed early, purchases cancelled, approved by a parent and refunded, and moving a hero across from the browser.
+- `.github/workflows/iphone.yml`: on every change, a Mac at GitHub builds the real app, buys things and watches an advert in it, and takes pictures of eleven screens. What it saw is on the branches `seen-on-*`. GitHub's Macs are scarce, so it can take a few tries to get one.
 - `npm run test:desktop`: 12 checks of the Steam version in its own window: saves as files, everything included, and nothing on sale.
 - `npm run validate`: every reference, every item obtainable and useful, every picture present.
 
 ## Not built yet
 
-- **The iPhone app is written but has not run on an iPhone yet.** The game side of it passes its checks against a pretend App Store. The Apple side (buying, adverts, reminders, the share sheet) is waiting for a Mac at GitHub to build it and play it. After that it needs a developer account, its store page and testing on real phones: see [docs/IPHONE.md](docs/IPHONE.md).
+- **The iPhone app is built, and plays on a simulated iPhone and iPad. It has not been on a real one, and it is not in the App Store.** On a Mac at GitHub it buys all three things from a practice App Store, gets a refund, waits for a parent's approval, restores, and watches one of Google's practice adverts to the end. Reminders, vibration and the share sheet need a real phone to try. What is left needs the owner's Apple account: see [docs/IPHONE.md](docs/IPHONE.md).
 - **The Steam version is built, and plays itself through on Windows on every change.** It is not on Steam. That needs an account with Steam, its store page and a 30 day wait: see [docs/STEAM.md](docs/STEAM.md).
 - **Android.** Not started. It will come from the same project as the iPhone app.
 - Five more skills from the first plan (Necromancy, Divination, Summoning, Tactics, Beastmastery). They are not shown in the game.
@@ -78,7 +79,7 @@ Release 1. Counts come from `npm run validate`.
 
 ## Next
 
-1. The iPhone app: built and played on a Mac, then tested on real phones, then the App Store.
+1. The iPhone app: on real phones with TestFlight, then the App Store.
 2. The Steam page, then Steam.
 3. Android, from the same project as the iPhone app.
 4. More creatures, spells and quests, and the next long roads.

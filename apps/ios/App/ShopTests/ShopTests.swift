@@ -33,6 +33,9 @@ final class ShopTests: XCTestCase {
         print("PRICES:", try await js("return ['Lantern Keeper', 'Three more heroes', 'Leave a tip'].map((t) => button(t).textContent).join(' ')"))
 
         // Apple asks for a picture of what is on sale, too (promo/app-store/lamp)
+        try await see("no messages in the way", "!document.querySelector('.toasts')?.textContent")
+        _ = try await js("panel('Lantern Keeper').scrollIntoView(); return ''")
+        try await Task.sleep(nanoseconds: 1_500_000_000)
         let picture = XCTAttachment(image: try await web.takeSnapshot(configuration: nil))
         picture.name = "shop"
         picture.lifetime = .keepAlways
