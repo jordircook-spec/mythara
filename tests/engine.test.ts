@@ -3,8 +3,9 @@ import { ACTIVITIES, ACTIVITY } from '../src/data/activities'
 import { ITEMS } from '../src/data/items'
 import { MONSTERS } from '../src/data/monsters'
 import { QUESTS } from '../src/data/quests'
-import { MOD_KEYS, validate } from '../src/data/registry'
+import { MOD_KEYS, SOURCES, USES, validate } from '../src/data/registry'
 import { LETTERS } from '../src/data/letters'
+import art from '../src/ui/art.json'
 import { SKY, SKY_STARS, skyAt } from '../src/data/sky'
 import { plan } from '../src/engine/plan'
 import { SKILL_IDS } from '../src/data/skills'
@@ -500,5 +501,19 @@ describe('older saves', () => {
     h.start({ kind: 'skill', id: ACTIVITIES[0].id })
     h.advance(HOUR)
     expect(h.s.sky.found).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('a quest step', () => {
+  it('always has somewhere to send the player for what it asks', () => {
+    for (const q of QUESTS) for (const o of q.steps) if (o.do === 'bring') expect(SOURCES[o.item]?.some((x) => x.go), `${q.id} asks for ${o.item}`).toBeTruthy()
+  })
+  it('never points at a picture that does not exist', () => {
+    const drawn = JSON.stringify(art), missing = new Set<string>()
+    for (const all of [SOURCES, USES]) for (const list of Object.values(all)) for (const x of list) if (!drawn.includes(`"${x.icon}"`)) missing.add(String(x.icon))
+    expect([...missing]).toEqual([])
+  })
+  it('asks a beginner for nothing out of reach', () => {
+    for (const q of QUESTS) if (q.kind === 'Beginner') for (const o of q.steps) if (o.do === 'act' && o.activity) expect(ACTIVITY[o.activity].level, `${q.id}: ${o.text}`).toBeLessThanOrEqual(20)
   })
 })

@@ -39,20 +39,20 @@ for (const e of EXPEDITIONS) {
   for (const [i] of e.cost) add(USES, i, { text: `Expedition: ${e.name}`, icon: `regions/${e.region}`, go: ['dungeons', 'expeditions'] })
 }
 for (const s of SHOPS) {
-  for (const x of s.stock) { add(SOURCES, x.item, { text: `Sold at ${s.name}`, icon: 'items/coins', go: ['shops', s.id] }); if (x.currency && x.currency !== 'gold') add(USES, x.currency, { text: `Spend at ${s.name}`, icon: ITEMS[x.currency]?.icon, go: ['shops', s.id] }) }
-  for (const x of s.rotating?.pool ?? []) add(SOURCES, x.item, { text: `Sometimes at ${s.name}`, icon: 'items/coins', go: ['shops', s.id] })
+  for (const x of s.stock) { add(SOURCES, x.item, { text: `Sold at ${s.name}`, icon: 'items/gold', go: ['shops', s.id] }); if (x.currency && x.currency !== 'gold') add(USES, x.currency, { text: `Spend at ${s.name}`, icon: ITEMS[x.currency]?.icon, go: ['shops', s.id] }) }
+  for (const x of s.rotating?.pool ?? []) add(SOURCES, x.item, { text: `Sometimes at ${s.name}`, icon: 'items/gold', go: ['shops', s.id] })
 }
 for (const [id, o] of Object.entries(OPENABLES)) { const total = o.table.reduce((t, p) => t + p.w, 0); for (const p of o.table) add(SOURCES, p.item, { text: `Inside a ${ITEMS[id]?.name ?? id}`, icon: ITEMS[id]?.icon, go: ['item', id], odds: total / p.w / o.rolls, rare: p.rare }) }
 for (const q of QUESTS) for (const [i] of q.reward.items ?? []) add(SOURCES, i, { text: `Quest: ${q.name}`, icon: `people/${q.giver}`, go: ['quests', q.id] })
 for (const r of REGIONS) for (const x of r.secrets) for (const [i] of x.reward?.items ?? []) add(SOURCES, i, { text: `Hidden in ${r.name}`, icon: `regions/${r.id}`, go: ['region', r.id] })
-for (const t of TRACK) for (const [i] of t.items ?? []) add(SOURCES, i, { text: `Season tier ${t.tier}`, icon: 'items/candle', go: ['season'] })
+for (const t of TRACK) for (const [i] of t.items ?? []) add(SOURCES, i, { text: `Season tier ${t.tier}`, icon: 'items/season_token', go: ['season'] })
 for (const k in LEGEND) add(SOURCES, LEGEND[k as SkillId], { text: `Reach level 200 in ${SKILL[k as SkillId].name}`, icon: `skills/${k}`, go: ['skill', k] })
-for (const id of CAPES) { const k = id.slice(5); add(SOURCES, id, { text: k === 'eternity' ? 'Reach level 99 in every skill' : `Reach level 99 in ${SKILL[k as SkillId].name}`, icon: `skills/${k}`, go: k === 'eternity' ? ['skills'] : ['skill', k] }) }
+for (const id of CAPES) { const k = id.slice(5); add(SOURCES, id, { text: k === 'eternity' ? 'Reach level 99 in every skill' : `Reach level 99 in ${SKILL[k as SkillId].name}`, icon: k === 'eternity' ? ITEMS[id].icon : `skills/${k}`, go: k === 'eternity' ? ['skills'] : ['skill', k] }) }
 for (const s of SPELLS) for (const [i] of s.runes) add(USES, i, { text: `Cast ${s.name}`, icon: s.icon, go: ['combat', 'spells'] })
 for (const r of ROOMS) for (const t of r.tiers) for (const [i] of t.cost) add(USES, i, { text: `Build: ${r.name}`, icon: r.icon, go: ['character', 'house'] })
 for (const k of ['travellers_cloak']) add(SOURCES, k, { text: 'You woke up wearing it', icon: ITEMS[k].icon })
 add(SOURCES, 'meridian_shard', { text: 'It was in your hand when you woke', icon: ITEMS.meridian_shard.icon })
-add(SOURCES, 'season_token', { text: 'The Season of Embers track', icon: 'items/candle', go: ['season'] })
+add(SOURCES, 'season_token', { text: 'The Season of Embers track', icon: 'items/season_token', go: ['season'] })
 add(SOURCES, 'slayer_mark', { text: 'Finishing slayer contracts', icon: 'skills/slayer', go: ['skill', 'slayer'] })
 for (const s of ['compost', 'rich_compost']) add(USES, s, { text: 'Spread on a plot', icon: ITEMS[s].icon, go: ['skill', 'farming'] })
 

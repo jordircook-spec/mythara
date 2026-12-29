@@ -12,7 +12,7 @@ import { dur, fmt } from '../format'
 import { Art, Bar, Btn, Cell, Head, Icon, Panel } from '../kit'
 import { app, go, open, since } from '../store'
 import { ActivitySheet, SCENE } from './skill'
-import { QuestSheet, stepText } from './quests'
+import { QuestSheet, stepNeeds, stepText } from './quests'
 import { MonsterSheet } from './combat'
 
 /** what is close, so there is always one more thing */
@@ -37,7 +37,7 @@ export function Home() {
       {a && t ? <button type="button" class="doing" onClick={() => go('skill', a.skill)}><Art k={a.icon} s={84} /><span><b>{taskName(t)}</b><small>{SKILL[a.skill].name} {g.shown(a.skill)} · {fmt(g.rateNow().xpHour)} XP an hour · {fmt(t.done)} done</small><Bar cls="gold tall" f={() => { const x = app.g.s.task; return !x || x.stun || x.kind !== 'skill' ? 0 : (x.t + since()) / app.g.rateNow().ms }} label="Progress" /><Bar pct={progress(s.xp[a.skill]).pct} cls="xp" label="Level progress" /></span></button>
         : t ? <button type="button" class="doing" onClick={() => go('combat')}><Art k="items/steel_sword" s={84} /><span><b>{taskName(t)}</b><small>{fmt(s.fight?.kills ?? 0)} defeated so far</small></span></button>
           : <Panel title="Pick something to do"><p>Anything you start keeps going until it runs out, even with the game closed.</p><div class="starters">{(['woodcutting', 'mining', 'fishing', 'foraging'] as SkillId[]).map((k) => <button type="button" key={k} onClick={() => go('skill', k)}><Art k={`skills/${k}`} s={64} /><b>{SKILL[k].name}</b></button>)}</div></Panel>}
-      {q && <button type="button" class={`quest ${qp && g.questReady(q.id) ? 'ready' : ''}`} onClick={() => open(() => <QuestSheet q={q} />)}><Art k={NPC[q.giver].art} s={72} /><span><b>{q.name}</b><small>{qp && o ? stepText(o) : q.blurb}</small>{qp && qp[1] > 1 && <Bar pct={(qp[0] / qp[1]) * 100} cls="mini gold" />}</span><i>{qp ? (g.questReady(q.id) ? <em>Ready</em> : 'Quest') : <em>New</em>}</i></button>}
+      {q && <button type="button" class={`quest ${qp && g.questReady(q.id) ? 'ready' : ''}`} onClick={() => open(() => <QuestSheet q={q} />)}><Art k={NPC[q.giver].art} s={72} /><span><b>{q.name}</b><small>{qp && o ? stepNeeds(o) ? `${stepText(o)}. ${stepNeeds(o)}` : stepText(o) : q.blurb}</small>{qp && qp[1] > 1 && <Bar pct={(qp[0] / qp[1]) * 100} cls="mini gold" />}</span><i>{qp ? (g.questReady(q.id) ? <em>Ready</em> : 'Quest') : <em>New</em>}</i></button>}
       <div class="two">
         <div>
           {near.length > 0 && <Panel title="Nearly there"><div class="list">{near.map((n) => <button type="button" class="rowcard" key={n.text} onClick={n.go}><Art k={n.icon} s={42} /><span><b>{n.text}</b><small>{n.sub}</small><Bar pct={Math.min(100, n.pct)} cls="mini gold" /></span></button>)}</div></Panel>}

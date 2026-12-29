@@ -1,13 +1,15 @@
 import { useState } from 'preact/hooks'
-import { ACTIVITY } from '../../data/activities'
+import { ACTIVITIES, ACTIVITY } from '../../data/activities'
 import { ITEMS } from '../../data/items'
 import { PET } from '../../data/meta'
 import { FAMILIES, MONSTER } from '../../data/monsters'
 import { QUEST, QUESTS } from '../../data/quests'
+import { SOURCES } from '../../data/registry'
 import { SKILL } from '../../data/skills'
 import { DUNGEON, NPC, REGION } from '../../data/world'
 import type { Objective, Quest } from '../../engine/types'
 import { fmt } from '../format'
+import { ItemSheet } from '../item'
 import { Art, artUrl, Bar, Btn, Cell, Gold, Head, Icon, Lock, Panel, Sheet, Tabs } from '../kit'
 import { act, app, bump, close, go, open, useGame } from '../store'
 
@@ -25,6 +27,18 @@ export function stepText(o: Objective): string {
     case 'wear': return o.text
   }
 }
+/** the level a step quietly asks for, when the hero has not got it yet: the way in, or the easiest way to make or find what is wanted */
+export function stepNeeds(o: Objective): string {
+  const g = app.g
+  if (o.do === 'act' && o.activity) { const a = ACTIVITY[o.activity], n = g.level(a.skill); return a.level > n ? `Needs ${SKILL[a.skill].name} level ${a.level}. You are level ${n}.` : '' }
+  if (o.do === 'bring' && g.count(o.item) < o.n) {
+    const ways = ACTIVITIES.filter((a) => a.outputs?.some(([i]) => i === o.item))
+    if (!ways.length || ways.some((a) => a.level <= g.level(a.skill)) || SOURCES[o.item]?.some((x) => ['shops', 'monster', 'dungeons'].includes(x.go?.[0] ?? ''))) return ''
+    const a = ways.sort((x, y) => x.level - g.level(x.skill) - (y.level - g.level(y.skill)))[0]
+    return `${ITEMS[o.item].name} can be had with ${SKILL[a.skill].name} level ${a.level}. You are level ${g.level(a.skill)}.`
+  }
+  return ''
+}
 /** takes you to where the current step happens */
 export function goStep(o: Objective) {
   if (o.do === 'act') { if (o.activity) go('skill', ACTIVITY[o.activity].skill); else go('skill', o.skill) }
@@ -32,7 +46,7 @@ export function goStep(o: Objective) {
   else if (o.do === 'level') go('skill', o.skill)
   else if (o.do === 'survey') go('skill', 'cartography')
   else if (o.do === 'dungeon') go('dungeons')
-  else if (o.do === 'bring') go('bank')
+  else if (o.do === 'bring') open(() => <ItemSheet id={o.item} />)
 }
 type F = 'active' | 'open' | 'locked' | 'done'
 const LINE: Record<Quest['line'], string> = { main: 'The Meridian', side: 'Side stories', skill: 'Lessons', faction: 'Factions', hidden: 'Hidden', boss: 'Great hunts' }
@@ -56,7 +70,7 @@ function Row({ q }: { q: Quest }) {
   const g = app.g, st = g.questState(q.id), o = g.objective(q.id), ready = st === 'active' && g.questReady(q.id)
   const p = st === 'active' ? g.questProgress(q.id) : null
   return <button type="button" class={`quest ${st} ${ready ? 'ready' : ''}`} onClick={() => open(() => <QuestSheet q={q} />)}>
-    <Art k={NPC[q.giver].art} s={64} /><span><b>{q.name}</b><small>{st === 'active' && o ? stepText(o) : st === 'locked' ? `Needs ${g.lacks(q.req).join(', ')}` : q.blurb}</small>{p && p[1] > 1 && <Bar pct={(p[0] / p[1]) * 100} cls="mini gold" />}</span>
+    <Art k={NPC[q.giver].art} s={64} /><span><b>{q.name}</b><small>{st === 'active' && o ? stepNeeds(o) ? `${stepText(o)}. ${stepNeeds(o)}` : stepText(o) : st === 'locked' ? `Needs ${g.lacks(q.req).join(', ')}` : q.blurb}</small>{p && p[1] > 1 && <Bar pct={(p[0] / p[1]) * 100} cls="mini gold" />}</span>
     <i>{q.kind}{ready && <em>Ready</em>}{g.s.tracked === q.id && !ready && <em class="t">Followed</em>}</i></button>
 }
 export function Rewards({ q }: { q: Quest }) {
@@ -86,7 +100,7 @@ export function QuestSheet({ q }: { q: Quest }) {
         {o.do === 'talk' && <><p class="say" key={line}>{o.lines[line]}</p><Btn kind="gold" onClick={() => { if (line < o.lines.length - 1) { setLine(line + 1); act({ ok: true }) } else { next(); act(g.completeStep(q.id), 'rustle') } }}>{line < o.lines.length - 1 ? 'Go on' : 'Continue'}</Btn></>}
         {o.do === 'choice' && <><p class="say">{o.lines.join(' ')}</p><div class="list">{o.options.map((x, i) => <button type="button" class="choice" key={x.text} onClick={() => { if (x.right === false) { setSaid({ step: qs!.step, text: x.reply }); play_(); return } const at = qs!.step + 1; next(); act(g.completeStep(q.id, i), 'rune'); setSaid({ step: at, text: x.reply }) }}>{x.text}</button>)}</div></>}
         {o.do === 'puzzle' && <><p class="say">{o.text}</p><div class="answer">{Array.from({ length: o.answer.length }, (_, i) => <span key={i}>{picked[i] !== undefined ? o.options[picked[i]] : ''}</span>)}</div><div class="row chips">{o.options.map((x, i) => <button type="button" key={x} class={picked.includes(i) ? 'on' : ''} onClick={() => { const p = picked.length >= o.answer.length ? [i] : [...picked, i]; setPicked(p); if (p.length === o.answer.length) { const at = qs!.step + 1; if (act(g.completeStep(q.id, 0, p), 'quest')) { next(); setSaid({ step: at, text: 'Something gives way.' }) } else setTimeout(() => setPicked([]), 500) } }}>{x}</button>)}</div>{hint ? <p class="dim">{o.hint}</p> : <Btn kind="sm" onClick={() => setHint(true)}>Give me a hint</Btn>}</>}
-        {!['talk', 'choice', 'puzzle'].includes(o.do) && (() => { const [a, b] = g.questProgress(q.id); return <div class="task"><b>{stepText(o)}</b><Bar pct={(a / b) * 100} cls="gold tall">{fmt(a)} / {fmt(b)}</Bar><div class="row">{o.do === 'bring' ? <Btn kind="gold" off={a < b} onClick={() => { next(); act(g.completeStep(q.id), 'coins') }}>Hand over</Btn> : null}{!g.questReady(q.id) && <Btn onClick={() => goStep(o)}>Show me where</Btn>}</div></div> })()}
+        {!['talk', 'choice', 'puzzle'].includes(o.do) && (() => { const [a, b] = g.questProgress(q.id); return <div class="task"><b>{stepText(o)}</b><Bar pct={(a / b) * 100} cls="gold tall">{fmt(a)} / {fmt(b)}</Bar>{stepNeeds(o) && <Lock>{stepNeeds(o)}</Lock>}<div class="row">{o.do === 'bring' ? <Btn kind="gold" off={a < b} onClick={() => { next(); act(g.completeStep(q.id), 'coins') }}>Hand over</Btn> : null}{!g.questReady(q.id) && <Btn onClick={() => goStep(o)}>Show me where</Btn>}</div></div> })()}
       </>}
       {done.length > 0 && <ul class="steps">{done.map((x, i) => <li class="got" key={i}><Icon n="check" s={16} />{stepText(x)}</li>)}</ul>}
       <h3>{st === 'done' ? 'You were given' : 'Reward'}</h3><Rewards q={q} />
