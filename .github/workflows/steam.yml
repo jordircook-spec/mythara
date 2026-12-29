@@ -1,0 +1,38 @@
+name: Steam app
+# Builds the Windows version, plays it, and keeps the finished folder: the one that is uploaded to Steam.
+on:
+  push:
+    branches: [main, app]
+    paths: ['src/**', 'public/**', 'apps/steam/**', 'package-lock.json', 'vite.config.ts', 'tests/desktop.mjs', '.github/workflows/steam.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: steam-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: '**/package-lock.json' }
+      - run: npm ci
+      - run: npm ci
+        working-directory: apps/steam
+      - run: node node_modules/electron/install.js
+        working-directory: apps/steam
+      - run: npm run build:desktop
+      - run: npm run pack
+        working-directory: apps/steam
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Play the finished app
+        run: |
+          npm install --no-save playwright
+          node tests/desktop.mjs settings.png
+        env: { PACKED: 'apps/steam/out/win-unpacked/Starmend.exe', PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - uses: actions/upload-artifact@v5
+        with: { name: starmend-windows, path: apps/steam/out/win-unpacked, retention-days: 14 }
+      - uses: actions/upload-artifact@v5
+        with: { name: picture, path: settings.png, retention-days: 14 }

@@ -2,6 +2,8 @@ node_modules
 dist
 dist-phone
 dist-try
+dist-desktop
+apps/steam/out
 art/.cache
 __pycache__
 *.log
