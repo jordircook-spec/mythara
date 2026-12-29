@@ -80,11 +80,12 @@ npm run test:offline   # opens the game, takes the connection away, and opens it
 npm run test:moments   # checks the big cards can be seen on phones, tablets and computers
 npm run test:hiscores  # the Hi Scores rules, against a real database (needs PostgreSQL)
 npm run test:scores    # the Hi Scores pages, in a real browser
+npm run test:phone     # the iPhone version, with a pretend App Store
 npm run validate       # checks every table for broken references and missing pictures
 npm run balance        # plays fights with the real engine and prints the results
 ```
 
-Needs Node 22 or newer. The browser tests need Playwright and its Chromium.
+Needs Node 22 or newer (24 for the iPhone app). The browser tests need Playwright and its Chromium.
 
 ## Put it online
 
@@ -92,4 +93,4 @@ Needs Node 22 or newer. The browser tests need Playwright and its Chromium.
 
 ## More
 
-[Where things stand](DEVELOPMENT_STATUS.md) · [How it is built](docs/ARCHITECTURE.md) · [Balance](docs/BALANCE.md) with [every fight measured](docs/BALANCE.csv) · [Hi Scores](docs/HISCORES.md)
+[Where things stand](DEVELOPMENT_STATUS.md) · [How it is built](docs/ARCHITECTURE.md) · [Balance](docs/BALANCE.md) with [every fight measured](docs/BALANCE.csv) · [Hi Scores](docs/HISCORES.md) · [The iPhone app](docs/IPHONE.md) · [Privacy](https://jordircook-spec.github.io/mythara/privacy.html)
