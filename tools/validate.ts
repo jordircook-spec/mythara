@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { ACTIVITIES } from '../src/data/activities'
 import { ITEMS } from '../src/data/items'
 import { SPELLS, PRAYERS } from '../src/data/magic'
@@ -14,7 +14,10 @@ console.log(`skills ${SKILLS.length} · activities ${ACTIVITIES.length} · items
 for (const b of bad) console.log('✗', b)
 const art = JSON.parse(readFileSync('src/ui/art.json', 'utf8')) as { grid: number; sheets: string[]; at: Record<string, number>; big: Record<string, number[]> }
 const file = (k: string) => (k in art.at ? `public/art/${art.sheets[Math.floor(art.at[k] / art.grid ** 2)]}` : `public/art/${k}.webp`)
-const missing = artKeys().filter((k) => !(k in art.at || k in art.big) || !existsSync(file(k)))
-console.log(`pictures asked for: ${artKeys().length}, missing: ${missing.length}`)
-if (process.argv.includes('--art')) console.log(missing.join(' '))
-if (bad.length) process.exit(1)
+// the pictures behind page titles are named in the pages themselves
+const heads = readdirSync('src/ui/pages').flatMap((f) => [...readFileSync(`src/ui/pages/${f}`, 'utf8').matchAll(/<Head region="([^"]+)"/g)].map((m) => (m[1].includes('/') ? m[1] : `regions/${m[1]}`)))
+const asked = [...new Set([...artKeys(), ...heads])]
+const missing = asked.filter((k) => !(k in art.at || k in art.big) || !existsSync(file(k)))
+console.log(`pictures asked for: ${asked.length}, missing: ${missing.length}`)
+if (missing.length) console.log('✗ missing:', missing.join(' '))
+if (bad.length || missing.length) process.exit(1)

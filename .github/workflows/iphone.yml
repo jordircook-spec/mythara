@@ -1,0 +1,62 @@
+name: iPhone app
+# Builds the app and plays it on a pretend iPhone and iPad, on every change to it.
+# "Run workflow" can also send it to Apple, once the four secrets in docs/IPHONE.md are in place.
+on:
+  push:
+    branches: [main, app]
+    paths: ['src/**', 'public/**', 'apps/**', 'package-lock.json', 'vite.config.ts', 'capacitor.config.ts', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+    inputs:
+      send:
+        description: Send it to Apple?
+        type: choice
+        options: ['no', 'for testing', 'for the App Store']
+        default: 'no'
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  try:
+    if: github.event_name == 'push' || inputs.send == 'no'
+    runs-on: macos-26
+    timeout-minutes: 50
+    env: { TRY: '1' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx vite build --mode phone-try && npx cap sync ios && npx tsx tools/saves.ts saves
+      - name: Build for a real phone, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild -project apps/ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee device.log | grep -E "error:|BUILD" || { tail -60 device.log; exit 1; }
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project apps/ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee simulator.log | grep -E "error:|BUILD" || { tail -60 simulator.log; exit 1; }
+      - name: Play it
+        run: bash apps/play.sh build/Build/Products/Debug-iphonesimulator/App.app saves/mid.txt shots
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: shots, path: shots, retention-days: 14 }
+  send:
+    if: github.event_name == 'workflow_dispatch' && inputs.send != 'no'
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      KEY: ${{ secrets.APPLE_KEY }}
+      KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+      ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node apps/check.mjs "${{ inputs.send }}"
+      - run: npm run ios
+      - name: Sign it and send it to Apple
+        run: bash apps/send.sh "${{ github.run_number }}"

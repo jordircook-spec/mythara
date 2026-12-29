@@ -3,6 +3,8 @@ import type { SkillId, Slot, StatusId, Style } from './types'
 import { SKILL_IDS } from '../data/skills'
 import { xpFor } from './xp'
 
+/** lamp oil, in the phone app: what it gives, how long each pour lasts and how much the lamp holds */
+export const OIL_PCT = 10, OIL_EACH = 2 * 3_600_000, OIL_MAX = 4 * OIL_EACH
 export const SAVE_VERSION = 1
 
 export type Stance = 'accurate' | 'aggressive' | 'defensive' | 'balanced' | 'rapid' | 'longrange' | 'standard' | 'warding'

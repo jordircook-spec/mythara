@@ -14,7 +14,7 @@ const levelAt = (xp: number) => levelFor(xp, TOP_LEVEL)
 import { dur, fmt } from '../format'
 import { Art, artUrl, Btn, Cell, Gold, hasArt, Icon, rar } from '../kit'
 import { app, begin, bump, go, heard, settle } from '../store'
-import { HEROES } from './character'
+import { FREE, HEROES } from './character'
 import { light } from './kingdoms'
 
 export function Begin({ done }: { done: () => void }) {
@@ -25,7 +25,7 @@ export function Begin({ done }: { done: () => void }) {
         <div class="wordmark"><h1>Starmend</h1><span>The Forgotten Kingdoms</span></div>
         <p>The sky broke four hundred years ago, and people have been finding the pieces ever since. Last night, one landed in your barley.</p>
         <label class="field">Your name<input id="begin-name" value={name} maxLength={20} placeholder="Adventurer" autoComplete="off" onInput={(e) => setName(e.currentTarget.value)} /></label>
-        <div class="heroes">{HEROES.map((h, i) => <button type="button" key={h} class={i === look ? 'on' : ''} aria-label={h} onClick={() => setLook(i)}><Art k={`people/hero_${i + 1}`} s={64} /></button>)}</div>
+        <div class="heroes">{HEROES.slice(0, FREE).map((h, i) => <button type="button" key={h} class={i === look ? 'on' : ''} aria-label={h} onClick={() => setLook(i)}><Art k={`people/hero_${i + 1}`} s={64} /></button>)}</div>
         <button class="btn gold huge" type="submit">Begin</button>
         {app.cloud === 'checking' && <small role="status">Looking for a game saved to your account…</small>}
         <small>It keeps going when you close it. Up to 12 hours at first, longer later.</small>

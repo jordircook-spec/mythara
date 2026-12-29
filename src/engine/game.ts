@@ -15,7 +15,7 @@ import { SKY, SKY_STARS, STAR_EVERY, STAR_FLIGHT, skyAt } from '../data/sky'
 import { LETTERS, LETTER_AT, LETTER_STARS } from '../data/letters'
 import { Rng, hash } from './rng'
 import type { Activity, Drop, Mods, Objective, Quest, Requirement, SkillId, Slot, Style } from './types'
-import { newSave, type Save, type Task, type DailyTask } from './state'
+import { newSave, type Save, type Task, type DailyTask, OIL_EACH, OIL_MAX, OIL_PCT } from './state'
 import { levelFor, masteryFor, masteryLevelFor, MAX_LEVEL, TOP_LEVEL } from './xp'
 import * as combat from './combat'
 import { dailyTasks, weeklyTasks } from './dailies'
@@ -60,8 +60,6 @@ export const HOUR = 3_600_000
 export const BASE_OFFLINE_HOURS = 12
 export const SLOTS: Slot[] = ['weapon', 'shield', 'head', 'body', 'legs', 'gloves', 'boots', 'cape', 'amulet', 'ring', 'ammo']
 export const SELL = 0.5
-/** lamp oil: what it gives, how long each pour lasts and how much the lamp holds */
-export const OIL_PCT = 10, OIL_EACH = 2 * HOUR, OIL_MAX = 8 * HOUR
 const SETS: Record<string, { name: string; parts: string[]; mods: Mods; text: string }> = {}
 for (const m of METALS) SETS[m.id] = { name: m.name, parts: ['helm', 'platebody', 'platelegs', 'gauntlets', 'boots'].map((k) => `${m.id}_${k}`), mods: m.set, text: m.setText }
 for (const h of HIDES) SETS[h.id] = { name: h.name, parts: ['cowl', 'body', 'chaps', 'vambraces', 'boots'].map((k) => `${h.id}_${k}`), mods: h.set, text: h.setText }

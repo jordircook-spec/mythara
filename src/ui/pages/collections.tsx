@@ -56,7 +56,7 @@ export function Achievements() {
   const list = ACHIEVEMENTS.filter((a) => a.group === grp && !(a.hidden && !g.s.achieved[a.id])).map((a) => ({ a, n: g.s.achieved[a.id] ? a.goal : Math.min(a.goal, g.measure(a.stat)) })).filter((x) => !left || !g.s.achieved[x.a.id]).sort((x, y) => +!!g.s.achieved[x.a.id] - +!!g.s.achieved[y.a.id] || y.n / y.a.goal - x.n / x.a.goal)
   return (
     <>
-      <Head region="rooms/trophies" icon="items/talent_star" title="Achievements" sub={`${done} of ${ACHIEVEMENTS.length} earned, ${fmt(g.points())} of ${fmt(max)} points.`}><div class="xprow"><Bar pct={(done / ACHIEVEMENTS.length) * 100} cls="gold tall">{pct((done / ACHIEVEMENTS.length) * 100)}</Bar></div></Head>
+      <Head region="rooms/trophy" icon="items/talent_star" title="Achievements" sub={`${done} of ${ACHIEVEMENTS.length} earned, ${fmt(g.points())} of ${fmt(max)} points.`}><div class="xprow"><Bar pct={(done / ACHIEVEMENTS.length) * 100} cls="gold tall">{pct((done / ACHIEVEMENTS.length) * 100)}</Bar></div></Head>
       <Tabs items={G.map((x) => [x, x])} value={grp} set={setGrp} />
       <label class="check"><input id="only-left" type="checkbox" checked={left} onChange={(e) => setLeft(e.currentTarget.checked)} />Hide what I have earned</label>
       <div class="list two-up">{list.map(({ a, n }) => { const ok = !!g.s.achieved[a.id]; return <div key={a.id} class={`rowcard big ${ok ? 'on' : ''}`}><Art k={a.icon} s={50} cls={ok ? '' : 'faded'} /><span><b>{a.name}</b><small>{a.text}{a.title ? `. Title: ${a.title}` : ''}</small>{!ok && <Bar pct={(n / a.goal) * 100} cls="mini gold" />}</span><i>{ok ? `${a.points} pts` : `${fmt(n)}/${fmt(a.goal)}`}</i></div> })}</div>

@@ -19,9 +19,8 @@ import { PRAYER, SPELL } from '../data/magic'
 import { QUEST } from '../data/quests'
 import { SKILL_IDS } from '../data/skills'
 import { DUNGEON, EXPEDITION, REGION, UPGRADE } from '../data/world'
-import { OIL_MAX } from './game'
 import { hash } from './rng'
-import { newSave, SAVE_VERSION, type Save } from './state'
+import { newSave, OIL_MAX, SAVE_VERSION, type Save } from './state'
 import { TOP_LEVEL, xpFor } from './xp'
 
 export interface SaveStore {

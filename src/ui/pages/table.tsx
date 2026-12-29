@@ -13,7 +13,7 @@ export function Table() {
   const g = app.g, t = g.s.table, lv = g.level('enchanting'), pow = g.mod('sigil.power'), scale = (id: string) => P.rankOf(g, id) * (1 + pow / 100)
   return (
     <>
-      <Head region="rooms/altar" icon="skills/enchanting" title="The Enchanter’s Table" sub="Six places cut into the stone. Whatever you set in them works on you, wherever you are." />
+      <Head region="rooms/shrine" icon="skills/enchanting" title="The Enchanter’s Table" sub="Six places cut into the stone. Whatever you set in them works on you, wherever you are." />
       <Panel title="Set in the table" right={<small class="dim">Enchanting {lv}</small>}>
         <div class="sockets">{SOCKETS.map((k) => { const id = t.sockets[k.id], shut = lv < k.level; return <button type="button" key={k.id} class={`${k.kind} ${id ? 'set' : ''} ${shut ? 'shut' : ''}`} onClick={() => open(() => <Choose k={k} />)}>{id ? <Art k={ITEMS[id].icon} s={64} /> : <span class="hole">{shut ? <Icon n="lock" s={22} /> : <Icon n="plus" s={24} />}</span>}<b>{id ? ITEMS[id].name : `${KIND_NAME[k.kind]} place`}</b><small>{shut ? `Enchanting ${k.level}` : id ? KIND_NAME[k.kind] : 'Empty'}</small>{id && <Ranks n={P.rankOf(g, id)} />}</button> })}</div>
         <div class="mods-all">{SOCKETS.map((k) => t.sockets[k.id]).filter(Boolean).map((id) => <ModList key={id} mods={ITEMS[id].sigil!.mods} scale={scale(id)} />)}</div>

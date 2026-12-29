@@ -21,6 +21,7 @@ import { newSave, type Save } from '../engine/state'
 import { credit, serverTime } from '../engine/time'
 import type { Rarity } from '../engine/types'
 import { fmt, setShort } from './format'
+import { type Buzz, shell } from './shell'
 
 export interface Toast { id: number; tone: 'good' | 'bad' | 'plain' | 'gold'; text: string; icon?: string; sub?: string; rarity?: Rarity; big?: boolean; n?: number; key?: string }
 export interface Floater { id: number; on: 'foe' | 'me'; n: number; kind: string; x: number }
@@ -108,15 +109,19 @@ const note = (icon: string, text: string, tone?: string) => { app.feed = [{ id: 
 let acted = false
 /** runs a game action, and says why when it is refused */
 export function act(r: Ok, sound = 'tap'): boolean {
-  if (r.ok) { play(sound); acted = true }
-  else { play('bad'); toast({ tone: 'bad', text: r.why, key: r.why }) }
+  if (r.ok) { play(sound); shell.buzz('tap'); acted = true }
+  else { play('bad'); shell.buzz('bad'); toast({ tone: 'bad', text: r.why, key: r.why }) }
   bump()
   return r.ok
 }
 export const unlocksAt = (skill: string, level: number) => (BY_SKILL[skill] ?? []).filter((a) => a.level === level)
 
+/** what is worth feeling in the hand */
+const FELT: Partial<Record<GameEvent['type'], Buzz>> = { level: 'good', achievement: 'good', pet: 'big', secret: 'good', region: 'big', boss: 'big', constellation: 'big', letter: 'good', defeat: 'bad', work: 'big' }
 function hear(e: GameEvent) {
   const s = app.g.s
+  const felt = e.type === 'item' ? (e.rare ? 'big' : undefined) : e.type === 'quest' ? (e.what === 'done' ? 'big' : undefined) : FELT[e.type]
+  if (felt && !document.hidden) shell.buzz(felt)
   switch (e.type) {
     case 'level': {
       play('level')
@@ -184,6 +189,7 @@ let timer = 0, savedAt = 0, drawnAt = 0
 function use(save: Save) {
   app.g = new Game(save)
   app.g.on(hear)
+  shell.loaded(app.g)
   setShort(save.settings.numbers === 'short')
   setVolume(save.settings.sound, save.settings.music)
   document.documentElement.classList.toggle('still', !save.settings.motion)
@@ -341,6 +347,7 @@ export async function settle(which: 'here' | 'there') {
 
 // ---------------------------------------------------------------- starting
 export async function boot() {
+  if (shell.store) app.saver = new Saver(shell.store)
   const { save, recovered } = app.saver.load()
   app.recovered = recovered && !!save
   const hot = host()?.hot
