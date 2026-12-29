@@ -15,7 +15,7 @@ export function Options() {
   const backups = app.saver.backups()
   return (
     <>
-      <Head region="rooms/study" icon="items/ancient_cog" title="Settings" />
+      <Head region="rooms/workshop" icon="items/ancient_cog" title="Settings" />
       <Panel title="Sound and display">
         <label class="field">Sound<input id="set-sound" type="range" min={0} max={1} step={0.05} value={o.sound} onInput={(e) => { o.sound = +e.currentTarget.value; applySettings() }} onChange={saveNow} /></label>
         <label class="field">Music<input id="set-music" type="range" min={0} max={1} step={0.05} value={o.music} onInput={(e) => { o.music = +e.currentTarget.value; applySettings() }} onChange={saveNow} /></label>

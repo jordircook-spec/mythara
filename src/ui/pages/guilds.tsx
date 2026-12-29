@@ -30,7 +30,7 @@ export function Guilds() {
   const x = GUILD[id], n = P.rankNo(g, id), rep = P.rep(g, id), next = REP[n], from = REP[n - 1], pay = P.jobPay(g, id), two = P.doubled(g, id)
   return (
     <div style={{ '--c': x.colour }}>
-      <Head region="rooms/trophies" icon="items/guild_seal" title="The Guild Hall" sub="Four long tables, four opinions about how the fire should be laid." right={<button type="button" class="purse" onClick={() => go('shops', 'guildstore')} title="The Guild Stores"><span class="gold"><Art k="items/guild_seal" s={24} />{fmt(g.count('guild_seal'))}</span></button>} />
+      <Head region="rooms/trophy" icon="items/guild_seal" title="The Guild Hall" sub="Four long tables, four opinions about how the fire should be laid." right={<button type="button" class="purse" onClick={() => go('shops', 'guildstore')} title="The Guild Stores"><span class="gold"><Art k="items/guild_seal" s={24} />{fmt(g.count('guild_seal'))}</span></button>} />
       <div class="guildrow">{GUILDS.map((q) => { const r = (g.s.guilds.jobs[q.id] ?? []).filter((j) => P.jobDone(g, j) >= j.goal).length; return <button type="button" key={q.id} class={q.id === id ? 'on' : ''} style={{ '--c': q.colour }} onClick={() => setId(q.id)}><Art k={q.icon} s={44} /><b>{q.short}</b><small>{q.ranks[P.rankNo(g, q.id) - 1].name}</small>{r > 0 && <b class="dot">{r}</b>}</button> })}</div>
       <Panel cls="guild" title={x.name} right={<small class="dim">Rank {n} of {REP.length}</small>}>
         <div class="keeper guildkeep"><Art k={NPC[x.keeper].art} s={130} /><p class="say">{x.hello[Math.floor(rep / 10) % x.hello.length]}<small>{NPC[x.keeper].name}. Motto: “{x.motto}”</small></p></div>
