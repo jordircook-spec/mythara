@@ -105,6 +105,9 @@ export function repair(raw: unknown): Save {
   s.talents = counts(r.talents, (id) => id in TALENT)
   for (const id in s.talents) s.talents[id] = Math.min(TALENT[id].max, Math.floor(s.talents[id]))
   s.pets = counts(r.pets, (id) => id in PET)
+  const sc = obj(r.scores)
+  if (typeof sc.key === 'string' && typeof sc.name === 'string') s.scores = { key: sc.key.slice(0, 80), name: sc.name.slice(0, 16), friends: (Array.isArray(sc.friends) ? sc.friends : []).filter((x): x is string => typeof x === 'string').map((x) => x.slice(0, 16)).slice(0, 49), rank: num(sc.rank, 1, 1e9, 0) || undefined, all: num(sc.all, 1, 1e9, 0) || undefined }
+  else delete s.scores
   s.petOut = (Array.isArray(r.petOut) ? (r.petOut as string[]) : []).filter((id) => id in s.pets)
   s.prayers = (Array.isArray(r.prayers) ? (r.prayers as string[]) : []).filter((id) => id in PRAYER).slice(0, 3)
   if (!SPELL[s.spell]?.hit) s.spell = base.spell

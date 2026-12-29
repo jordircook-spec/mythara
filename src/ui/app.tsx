@@ -35,6 +35,7 @@ import { Kingdoms, kingdomsBadge } from './pages/kingdoms'
 import { Almanac } from './pages/almanac'
 import { Hunt } from './pages/hunt'
 import { Fair } from './pages/fair'
+import { Scores, scoresOn } from './pages/scores'
 import { jobReady } from '../engine/places'
 import { pageReady } from '../engine/road'
 import { openFinder, setPages } from './find'
@@ -42,7 +43,7 @@ import { ITEMS } from '../data/items'
 
 type Group = 'you' | 'world' | 'record'
 const GROUPS: [Group, string][] = [['you', 'You'], ['world', 'Out in the world'], ['record', 'What you have done']]
-export const NAV: { id: string; name: string; icon: string; group: Group; page: () => VNode }[] = [
+export const NAV: { id: string; name: string; icon: string; group: Group; page: () => VNode; on?: () => boolean }[] = [
   { id: 'home', name: 'Home', icon: 'items/last_lantern', group: 'you', page: () => <Home /> },
   { id: 'skills', name: 'Skills', icon: 'items/steel_pickaxe', group: 'you', page: () => <Skills /> },
   { id: 'combat', name: 'Combat', icon: 'items/steel_sword', group: 'you', page: () => <Combat key={['spells', 'prayers', 'bosses'].includes(app.arg) ? app.arg : 'fight'} /> },
@@ -64,12 +65,15 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
   { id: 'shops', name: 'Shops', icon: 'items/gold', group: 'world', page: () => <Shops key={app.arg} /> },
   { id: 'sky', name: 'The Sky', icon: 'items/star_fragment', group: 'world', page: () => <Sky key={app.arg} /> },
   { id: 'almanac', name: 'Almanac', icon: 'almanac/longest_day', group: 'world', page: () => <Almanac /> },
+  { id: 'scores', name: 'Hi Scores', icon: 'season/cup_1', group: 'record', page: () => <Scores key={app.arg} />, on: scoresOn },
   { id: 'achievements', name: 'Achievements', icon: 'items/talent_star', group: 'record', page: () => <Achievements /> },
   { id: 'collections', name: 'Collections', icon: 'items/tome_of_storms', group: 'record', page: () => <Collections key={app.arg} /> },
   { id: 'bestiary', name: 'Bestiary', icon: 'items/tome_of_wards', group: 'record', page: () => <Bestiary /> },
   { id: 'options', name: 'Settings', icon: 'items/ancient_cog', group: 'record', page: () => <Options /> },
 ]
-setPages(NAV)
+/** the pages this copy of the game has */
+const pages = () => NAV.filter((n) => !n.on || n.on())
+setPages(pages)
 const EXTRA: Record<string, () => VNode> = { skill: () => <SkillPage id={app.arg as SkillId} key={app.arg} />, region: () => <RegionPage id={app.arg} key={app.arg} /> }
 const BOTTOM = ['home', 'skills', 'combat', 'bank']
 
@@ -125,7 +129,7 @@ function QueueSheet() {
 }
 function More() {
   useGame()
-  return <Sheet title="Starmend" icon="items/last_lantern">{GROUPS.map(([k, t]) => <div key={k}><h3>{t}</h3><div class="tiles">{NAV.filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={48} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div></div>)}</Sheet>
+  return <Sheet title="Starmend" icon="items/last_lantern">{GROUPS.map(([k, t]) => <div key={k}><h3>{t}</h3><div class="tiles">{pages().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={48} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div></div>)}</Sheet>
 }
 const SkillRow = ({ k }: { k: SkillId }) => { const p = progress(app.g.s.xp[k]); const t = app.g.s.task; const on = t?.kind === 'skill' && ACTIVITY[t.id].skill === k; return <button type="button" class={`sk ${app.page === 'skill' && app.arg === k ? 'on' : ''} ${on ? 'busy' : ''}`} onClick={() => go('skill', k)}><Art k={`skills/${k}`} s={26} /><span>{SKILL[k].name}</span><b>{p.level}</b></button> }
 
@@ -137,7 +141,7 @@ function Side() {
       <button type="button" class="me" onClick={() => go('character')}><Portrait s={46} /><span><b>{g.s.name}</b><small>Total {fmt(g.total())} · Combat {g.combatLevel()}</small><Gold n={g.s.gold} s={16} /></span></button>
       <button type="button" class="finder" onClick={openFinder}><Icon n="search" s={18} /><span>Find anything</span><kbd>/</kbd></button>
       <div class="links">
-        {GROUPS.map(([k, t]) => <div key={k}>{k !== 'you' && <h3>{t}</h3>}{NAV.filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div>)}
+        {GROUPS.map(([k, t]) => <div key={k}>{k !== 'you' && <h3>{t}</h3>}{pages().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div>)}
         <h3>Combat</h3>{([...COMBAT_IDS, 'slayer'] as SkillId[]).map((k) => <SkillRow k={k} key={k} />)}
         <h3>Gathering</h3>{GATHERING.map((k) => <SkillRow k={k} key={k} />)}
         <h3>Making</h3>{ARTISAN.map((k) => <SkillRow k={k} key={k} />)}
@@ -170,7 +174,7 @@ export function App() {
   if (app.otherTab) return <div class="block"><Art k="items/meridian_shard" s={96} /><h1>Playing somewhere else</h1><p>{app.otherTab === 'device' ? 'Another device has been playing this save. Two at once would overwrite each other, so this one has stepped aside.' : 'Starmend is open in another tab. Two at once would overwrite each other, so this one has stepped aside.'}</p><Btn kind="gold" onClick={() => location.reload()}>Play here instead</Btn></div>
   if (app.clash) return <Clash />
   if (app.fresh) return <><Begin done={() => set((x) => x + 1)} /><Toasts /></>
-  const page = EXTRA[app.page] ?? (NAV.find((n) => n.id === app.page) ?? NAV[0]).page
+  const page = EXTRA[app.page] ?? (pages().find((n) => n.id === app.page) ?? NAV[0]).page
   const inTab = BOTTOM.includes(app.page) || (app.page === 'skill' && !['prayer', 'slayer'].includes(app.arg))
   return (
     <div class="shell">

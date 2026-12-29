@@ -1,3 +1,4 @@
+import { place, scoresOn } from './scores'
 import { ACTIVITIES, ACTIVITY, PLOTS } from '../../data/activities'
 import { ITEMS } from '../../data/items'
 import { VOYAGE } from '../../data/harbour'
@@ -57,6 +58,7 @@ export function Home() {
             {!s.harbour.out && (s.harbour.ship.hull ?? 0) > 0 && <button type="button" class="rowcard" onClick={() => go('harbour')}><Art k={`ships/ship_${s.harbour.ship.hull}`} s={42} /><span><b>{s.harbour.name} is in harbour</b><small>Bored. Send her somewhere</small></span></button>}
             {R.crateDays(g) > 0 && <button type="button" class="rowcard on" onClick={() => go('kingdoms')}><Art k="items/casket_2" s={42} /><span><b>Crates on the doorstep</b><small>From the kingdoms you put back</small></span></button>}
             {P.jobReady(g) > 0 && <button type="button" class="rowcard on" onClick={() => go('guilds')}><Art k="items/guild_seal" s={42} /><span><b>{P.jobReady(g)} guild {P.jobReady(g) === 1 ? 'request' : 'requests'} to hand in</b><small>The Guild Hall</small></span></button>}
+            {scoresOn() && s.scores?.rank && <button type="button" class="rowcard" onClick={() => go('scores')}><Art k="season/cup_1" s={42} /><span><b>You are {place(s.scores.rank)} on the Hi Scores</b><small>Of {fmt(s.scores.all ?? s.scores.rank)} players</small></span></button>}
             {s.contract && <button type="button" class="rowcard" onClick={() => go('skill', 'slayer')}><Art k="skills/slayer" s={42} /><span><b>Contract: {MONSTERS.find((m) => m.id === s.contract!.monster)!.name}</b><small>{s.contract.left} of {s.contract.n} to go</small></span></button>}
             {(g.s.sky.found > 0 || g.s.sky.lit > 0) && <button type="button" class={`rowcard ${s.sky.found ? 'on' : ''}`} onClick={() => go('sky')}><Art k="items/star_fragment" s={42} /><span><b>{s.sky.found ? `${fmt(s.sky.found)} star${s.sky.found > 1 ? 's' : ''} to put back` : 'The sky is healing'}</b><small>{sk.now ? `${sk.now.name}: ${sk.into} of ${sk.now.stars.length}` : 'Every constellation is whole'}</small></span></button>}
             {rise && <button type="button" class={`rowcard ${R.canRaise(g, rise.id).ok ? 'on' : ''}`} onClick={() => go('kingdoms', rise.id)}><Art k="items/meridian_shard" s={42} /><span><b>{rise.name}: {R.work(g, rise.id)!.name}</b><Bar pct={R.workPct(g, rise.id) * 100} cls="mini gold" /><small>{R.canRaise(g, rise.id).ok ? 'Everything is there. Raise it' : `${R.worksDone(g, rise.id)} of ${rise.works.length} raised`}</small></span></button>}

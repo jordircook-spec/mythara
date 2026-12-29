@@ -13,6 +13,7 @@
     "test:devices": "vite build && node tests/devices.mjs",
     "test:offline": "vite build && node tests/offline.mjs",
     "test:hiscores": "node tests/hiscores.mjs",
+    "test:scores": "vite build && node tests/scores.mjs",
     "typecheck": "tsc --noEmit",
     "validate": "tsx tools/validate.ts",
     "balance": "tsx tools/balance.ts"

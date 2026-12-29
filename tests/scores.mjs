@@ -1,0 +1,70 @@
+/** The Hi Scores page against a real database on this machine: joining, every board, friends, paging, names, leaving, and the scorekeeper being out.
+ *  npm run test:scores   (builds first; needs Postgres and Playwright's Chromium)
+ *  SHOTS=<folder> keeps pictures.
+ */
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { preview } from 'vite'
+import { postgres, rest } from './pg.mjs'
+const { chromium } = createRequire(import.meta.url)('playwright')
+
+const dir = mkdtempSync(join(tmpdir(), 'starmend-'))
+execFileSync('npx', ['tsx', 'tools/saves.ts', dir])
+const save = readFileSync(join(dir, 'mid.txt'), 'utf8')
+const [db, web, browser] = await Promise.all([postgres(), preview({ preview: { port: 4399, strictPort: false }, logLevel: 'silent' }), chromium.launch()])
+const api = await rest(db), url = web.resolvedUrls.local[0]
+let failed = 0
+const check = (name, ok, got) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ` (${JSON.stringify(got)})`}`); if (!ok) failed++ }
+// a hundred and twenty made-up players, in this test only
+const words = ['Bramble', 'Otter', 'Quill', 'Thimble', 'Badger', 'Juniper', 'Pewter', 'Moss', 'Tansy', 'Rook', 'Fennel', 'Cobble']
+await Promise.all(Array.from({ length: 4 }, async (_, w) => { for (let i = w; i < 120; i += 4) {
+  const key = `player-${i}-`.padEnd(40, 'x'), f = (120 - i) / 120
+  await db.rpc('join_hiscores', { key, name: `${words[i % 12]} ${words[(i * 5 + 3 + Math.floor(i / 12)) % 12]}${i > 40 ? i : ''}`.slice(0, 16) })
+  await db.rpc('post_scores', { key, sent: { xp: { mining: Math.round(9e6 * f ** 2), fishing: Math.round(4e6 * f), attack: 1000 * i }, more: { quests: 120 - i, bosses: i * 3, hunt: 40 - Math.floor(i / 4) }, look: { skin: i % 8, frame: 'plain', title: i % 5 ? '' : 'the Baron of Barley' } } })
+} }))
+const phone = async (local, on = true) => {
+  const c = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, deviceScaleFactor: process.env.SHOTS ? 2 : 1, reducedMotion: 'reduce' })
+  await c.addInitScript(([t, o]) => { if (!location.protocol.startsWith('http')) return; if (!localStorage.getItem('starmend.save')) localStorage.setItem('starmend.save', t); if (o) globalThis.starmendScores = o }, [local, on && { url: api.url, key: 'sb_publishable_test' }])
+  const p = await c.newPage()
+  p.on('pageerror', (e) => check(`no errors: ${e.message}`, false))
+  return { c, p }
+}
+const text = (p, s = '#main') => p.locator(s).innerText()
+const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: join(process.env.SHOTS, `${n}.png`) }) } }
+try {
+  { const { c, p } = await phone(save, false); await p.goto(`${url}#scores`); await p.waitForSelector('#main'); check('with nowhere to keep them there is no Hi Scores page', !/Hi Scores/.test(await text(p))); await c.close() }
+  const { c, p } = await phone(save)
+  await p.goto(`${url}#scores`); await p.waitForSelector('.podium')
+  check('anybody can look', (await p.locator('.board li').count()) === 47 && !(await p.locator('.mine').count()))
+  await shot(p, 'scores-look')
+  await p.fill('#score-name', 'Bramble Thimble'); await p.click('text=Join the Hi Scores'); await p.waitForSelector('.wrong')
+  check('a taken name says so', /already has that name/.test(await text(p, '.wrong')), await text(p, '.wrong'))
+  await p.fill('#score-name', 'Wren of Winnow'); await p.click('text=Join the Hi Scores'); await p.waitForSelector('.mine')
+  const mine = await text(p, '.mine'); check('joining gives a place at once', /1st|2nd|3rd|\dth/.test(mine) && /You of 121/.test(mine), mine)
+  await shot(p, 'scores-joined')
+  const total = await p.evaluate(() => document.querySelector('.who small').textContent.match(/[\d,]+/)[0])
+  check('the board and the hero agree on the total', (await text(p, '.mine .mark b')).replace(/,/g, '') === total.replace(/,/g, ''), [await text(p, '.mine .mark b'), total])
+  for (const t of ['This week', 'Skills', 'Deeds', 'Friends']) { await p.click(`.tabs >> text=${t}`); await p.waitForTimeout(350); check(`${t} opens`, !(await p.locator('.waiting').count()), await text(p)); check(`${t} does not scroll sideways`, await p.evaluate(() => { const m = document.getElementById('main'); return m.scrollWidth <= m.clientWidth + 1 })) }
+  await p.click('.tabs >> text=Skills'); await p.click('.skillpick [title=Mining]'); await p.waitForTimeout(300); await shot(p, 'scores-mining')
+  await p.click('text=Down 50'); await p.waitForFunction(() => document.querySelector('.board .rk')?.textContent === '51'); check('the next fifty follow on', true)
+  await p.click('text=Top'); await p.waitForSelector('.podium')
+  await p.click('.podium .p1'); await p.waitForSelector('.versus'); await shot(p, 'scores-rival')
+  const rival = (await text(p, '.sheet h2')).split('\n')[0]
+  await p.click('text=Follow as a friend'); await p.waitForSelector('text=Stop following')
+  await p.keyboard.press('Escape'); await p.click('.tabs >> text=Friends'); await p.waitForFunction(() => document.querySelectorAll('.board li').length === 2)
+  check('a friend is ranked against you', (await text(p, '.board')).includes(rival), rival); await shot(p, 'scores-friends')
+  await p.fill('#hero-find', 'nobody at all'); await p.click('.findhero >> text=Look'); await p.waitForSelector('text=Nobody of that name'); check('looking for nobody says so', true); await p.keyboard.press('Escape')
+  // kept in the save, and still there after a visit elsewhere
+  await p.goto('about:blank'); await p.goto(`${url}#home`); await p.waitForSelector('#main'); await p.waitForTimeout(300)
+  check('home knows your place', /on the Hi Scores/.test(await text(p)))
+  await p.goto(`${url}#scores`); await p.waitForSelector('.mine')
+  await p.click('[title="Your name and friends"]'); await p.waitForSelector('.sheet #score-name'); await shot(p, 'scores-mine'); await p.click('text=Leave the Hi Scores'); await p.click('text=Yes, take me off'); await p.waitForSelector('.joinup')
+  check('leaving takes the name down', (await db.rpc('read_hero', { name: 'Wren of Winnow' })) === null)
+  await api.stop(); await p.click('.tabs >> text=Deeds'); await p.waitForSelector('text=Try again'); check('when the scorekeeper is out, it says so', true); await shot(p, 'scores-out')
+  await c.close()
+} catch (e) { check(`finished: ${e.message.split('\n')[0]}`, false) } finally { await browser.close(); await web.close(); await api.stop().catch(() => {}); await db.stop() }
+console.log(failed ? `${failed} failed` : 'the Hi Scores page works')
+process.exit(failed ? 1 : 0)

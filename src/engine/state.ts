@@ -167,6 +167,8 @@ export interface Save {
   almanac: { key: string; tasks: { from: number; claimed?: 1 }[]; stamps: Record<string, number[]> }
   /** the best rank ever, and this week's best and highest mark paid */
   hunt: { best: number; week: string; top: number; paid: number; from: number }
+  /** only for somebody who has joined the Hi Scores: the key that proves it is them, the name they chose, and who they follow */
+  scores?: { key: string; name: string; friends: string[]; rank?: number; all?: number }
 }
 
 export function newSave(name: string, now: number, seed = (now ^ (Math.random() * 2 ** 31)) >>> 0): Save {

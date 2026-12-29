@@ -1,3 +1,4 @@
+import { leave } from '../../engine/online'
 import { useState } from 'preact/hooks'
 import { exportSave, importSave } from '../../engine/save'
 import type { Save } from '../../engine/state'
@@ -35,4 +36,4 @@ export function Options() {
   )
 }
 function Replace({ s }: { s: Save }) { const g = useGame(); return <Sheet title="Replace your character?" foot={<><Btn kind="red" onClick={() => { loadInto(s) }}>Replace</Btn><Btn onClick={close}>Keep what I have</Btn></>}><p>You are playing <b>{g.s.name}</b>, with {full(g.totalXp())} experience.</p><p>This would load <b>{s.name}</b>, with {full(Object.values(s.xp).reduce((x, y) => x + y, 0))} experience, instead.</p></Sheet> }
-function Wipe() { useGame(); const [t, setT] = useState(''); return <Sheet title="Delete everything?" foot={<><Btn kind="red" off={t.trim().toLowerCase() !== 'delete'} onClick={restart}>Delete</Btn><Btn onClick={close}>Keep my character</Btn></>}><p>Every level, item and quest goes, along with the backups. This cannot be undone.</p><label class="field">Type “delete” to be sure<input id="wipe" value={t} autoComplete="off" onInput={(e) => setT(e.currentTarget.value)} /></label></Sheet> }
+function Wipe() { useGame(); const [t, setT] = useState(''); return <Sheet title="Delete everything?" foot={<><Btn kind="red" off={t.trim().toLowerCase() !== 'delete'} onClick={() => { void leave(app.g).catch(() => { /* offline: the scores stay, but nobody can add to them */ }); restart() }}>Delete</Btn><Btn onClick={close}>Keep my character</Btn></>}><p>Every level, item and quest goes, along with the backups. This cannot be undone.{app.g.s.scores ? ' Your name comes off the Hi Scores too.' : ''}</p><label class="field">Type “delete” to be sure<input id="wipe" value={t} autoComplete="off" onInput={(e) => setT(e.currentTarget.value)} /></label></Sheet> }

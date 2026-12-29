@@ -16,6 +16,7 @@ import { KINGDOM } from '../data/road'
 import { REGION } from '../data/world'
 import { Game, type GameEvent, type Ok, type Tally } from '../engine/game'
 import { LocalStore, pack, Saver, unpack } from '../engine/save'
+import { post } from '../engine/online'
 import { newSave, type Save } from '../engine/state'
 import { credit, serverTime } from '../engine/time'
 import type { Rarity } from '../engine/types'
@@ -221,12 +222,16 @@ function tick() {
   if (now - savedAt > 15_000) saveNow()
   if (acted && now - app.cloudAt > 15_000 && now - cloudTried > 15_000) void cloudSave(true)
 }
+/** somebody on the Hi Scores is scored every ten minutes while they play */
+let scoredAt = 0
+function score(now: number) { if (!app.g.s.scores || now - scoredAt < 600_000 || host()) return; scoredAt = now; post(app.g).catch(() => { /* offline: next time */ }) }
 export function saveNow() {
   if (!app.g || app.otherTab || app.fresh) return
   savedAt = Date.now()
   const n = serverNow()
   if (n !== undefined) app.g.s.lastServer = n
   app.saver.save(app.g.s, savedAt)
+  score(savedAt)
   void cloudSave()
 }
 /** how far the current action has got, smooth between ticks */

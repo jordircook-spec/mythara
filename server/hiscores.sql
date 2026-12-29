@@ -15,10 +15,14 @@ create table if not exists public.hs_heroes (
   joined timestamptz not null default now(),
   renamed timestamptz not null default now(),
   posted timestamptz,
+  week date,                              -- the Monday this week's gains are counted from, and the experience held then
+  week_from numeric not null default 0,
   refused int not null default 0,         -- how often a score was turned down as impossible
   hidden boolean not null default false,  -- set this to true to take somebody off the boards
   trusted boolean not null default false  -- set this to true and reports about the name are ignored
 );
+alter table public.hs_heroes add column if not exists week date;
+alter table public.hs_heroes add column if not exists week_from numeric not null default 0;
 create table if not exists public.hs_scores (
   hero bigint not null references public.hs_heroes (id) on delete cascade,
   board text not null,
@@ -93,6 +97,12 @@ create or replace function public.hs_cap(board text) returns bigint language sql
   select case board when 'quests' then 2000 when 'works' then 500 when 'hunt' then 400 when 'points' then 100000 when 'log' then 5000 when 'bosses' then 2000000 when 'kills' then 100000000 when 'laurels' then 20000 when 'medals' then 100 end::bigint
 $$;
 
+-- 'week' and 'lastweek' are kept under the date of their Monday, so a new one starts empty by itself
+create or replace function public.hs_board(board text) returns text language sql stable set search_path = '' as $$
+  select case board when 'week' then 'week:' || pg_catalog.to_char(pg_catalog.date_trunc('week', pg_catalog.now() at time zone 'utc'), 'YYYY-MM-DD')
+    when 'lastweek' then 'week:' || pg_catalog.to_char(pg_catalog.date_trunc('week', pg_catalog.now() at time zone 'utc') - interval '7 days', 'YYYY-MM-DD') else board end
+$$;
+
 -- ---------------------------------------------------------------- what the game calls
 -- joins the boards, or changes the name once a day
 create or replace function public.join_hiscores(key text, name text) returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -120,8 +130,9 @@ create or replace function public.post_scores(key text, sent jsonb) returns json
 declare
   me public.hs_heroes%rowtype;
   top constant bigint := 40000000000;            -- no skill can hold more than this
-  an_hour constant bigint := 2500000;            -- far faster than the best hero can learn, everything counted
+  an_hour constant bigint := 2000000;            -- more than twice what the best hero in the game can learn
   hours numeric; was numeric; now_all numeric := 0; k text; v bigint; levels int := 0; b text;
+  monday date := pg_catalog.date_trunc('week', pg_catalog.now() at time zone 'utc')::date;
 begin
   select * into me from public.hs_heroes h where h.secret = public.hs_print(key) for update;
   if not found then return '{"ok":false,"why":"unknown"}'; end if;
@@ -148,6 +159,16 @@ begin
   end loop;
   insert into public.hs_scores (hero, board, score, tie, shown) values (me.id, 'overall', levels, now_all, not me.hidden)
   on conflict (hero, board) do update set score = excluded.score, tie = excluded.tie, at = pg_catalog.now() where (public.hs_scores.score, public.hs_scores.tie) < (excluded.score, excluded.tie);
+  -- this week: somebody who has just joined starts from what they have now
+  if me.week is distinct from monday then
+    me.week := monday; me.week_from := case when me.posted is null then now_all else was end;
+    delete from public.hs_scores s where s.hero = me.id and s.board like 'week:%' and s.board < 'week:' || pg_catalog.to_char(monday - 7, 'YYYY-MM-DD');
+  end if;
+  v := pg_catalog.floor(greatest(now_all - me.week_from, 0));
+  if v > 0 then
+    insert into public.hs_scores (hero, board, score, shown) values (me.id, public.hs_board('week'), v, not me.hidden)
+    on conflict (hero, board) do update set score = excluded.score, at = pg_catalog.now() where public.hs_scores.score < excluded.score;
+  end if;
   if pg_catalog.jsonb_typeof(sent -> 'more') = 'object' then
     for b in select pg_catalog.jsonb_object_keys(sent -> 'more') loop
       continue when public.hs_cap(b) is null;
@@ -157,7 +178,7 @@ begin
       on conflict (hero, board) do update set score = excluded.score, at = pg_catalog.now() where public.hs_scores.score < excluded.score;
     end loop;
   end if;
-  update public.hs_heroes h set posted = pg_catalog.now(), look = pg_catalog.jsonb_build_object(
+  update public.hs_heroes h set posted = pg_catalog.now(), week = me.week, week_from = me.week_from, look = pg_catalog.jsonb_build_object(
     'skin', least(greatest(coalesce((pg_catalog.substring(sent -> 'look' ->> 'skin', '^[0-9]{1,3}$'))::int, 1), 0), 99),
     'frame', coalesce(pg_catalog.substring(sent -> 'look' ->> 'frame', '^[a-z_0-9]{1,24}$'), 'plain'),
     'title', coalesce(pg_catalog.substring(sent -> 'look' ->> 'title', '^[A-Za-z0-9 ’'',.-]{1,40}$'), '')) where h.id = me.id;
@@ -169,20 +190,38 @@ create or replace function public.read_board(board text, start int default 1, ke
 declare
   me bigint := case when key is null then null else public.hs_who(key) end;
   first int := least(greatest(coalesce(start, 1), 1), 100000);
+  b text := public.hs_board(board);
+  mine public.hs_scores%rowtype;
 begin
+  if me is not null then select * into mine from public.hs_scores s where s.board = b and s.hero = me; end if;
   return pg_catalog.jsonb_build_object(
-    'all', (select pg_catalog.count(*) from public.hs_scores s where s.board = read_board.board and s.shown),
-    'me', (select pg_catalog.jsonb_build_object('rank', case when s.shown then public.hs_rank(s.board, me) end, 'score', s.score, 'tie', s.tie) from public.hs_scores s where s.board = read_board.board and s.hero = me),
+    'all', (select pg_catalog.count(*) from public.hs_scores s where s.board = b and s.shown),
+    'me', case when mine.hero is not null then pg_catalog.jsonb_build_object('rank', case when mine.shown then public.hs_rank(b, me) end, 'score', mine.score, 'tie', mine.tie,
+      -- the next hero to catch
+      'ahead', (select pg_catalog.jsonb_build_object('name', h.name, 'score', a.score, 'tie', a.tie) from (select * from public.hs_scores s where s.board = b and s.shown and (s.score, s.tie) > (mine.score, mine.tie) order by s.score, s.tie, s.at desc limit 1) a join public.hs_heroes h on h.id = a.hero)) end,
     'rows', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('rank', r.n, 'name', r.name, 'look', r.look, 'score', r.score, 'tie', r.tie, 'you', r.hero is not distinct from me) order by r.n) from (
       select first - 1 + pg_catalog.row_number() over (order by s.score desc, s.tie desc, s.at, s.hero) as n, s.hero, s.score, s.tie, h.name, h.look
-      from (select * from public.hs_scores x where x.board = read_board.board and x.shown order by x.score desc, x.tie desc, x.at, x.hero offset first - 1 limit 50) s
+      from (select * from public.hs_scores x where x.board = b and x.shown order by x.score desc, x.tie desc, x.at, x.hero offset first - 1 limit 50) s
       join public.hs_heroes h on h.id = s.hero) r), '[]'));
+end $$;
+
+-- the same board with only you and the names you ask for on it, up to fifty
+create or replace function public.read_friends(board text, names jsonb, key text default null) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  me bigint := case when key is null then null else public.hs_who(key) end;
+  b text := public.hs_board(board);
+begin
+  if pg_catalog.jsonb_typeof(names) is distinct from 'array' then names := '[]'; end if;
+  return pg_catalog.jsonb_build_object('rows', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('rank', r.n, 'name', r.name, 'look', r.look, 'score', r.score, 'tie', r.tie, 'you', r.id is not distinct from me) order by r.n) from (
+    select pg_catalog.row_number() over (order by coalesce(s.score, 0) desc, coalesce(s.tie, 0) desc, s.at, h.id) as n, h.id, h.name, h.look, coalesce(s.score, 0) as score, coalesce(s.tie, 0) as tie
+    from public.hs_heroes h left join public.hs_scores s on s.hero = h.id and s.board = b
+    where not h.hidden and (h.id = me or h.plain in (select public.hs_plain(x.value) from pg_catalog.jsonb_array_elements_text(names) with ordinality x (value, i) where x.i <= 50))) r), '[]'));
 end $$;
 
 -- everything one hero has scored, with their place on every board
 create or replace function public.read_hero(name text) returns jsonb language sql stable security definer set search_path = '' as $$
   select pg_catalog.jsonb_build_object('name', h.name, 'look', h.look, 'joined', h.joined, 'posted', h.posted,
-    'scores', (select pg_catalog.jsonb_object_agg(s.board, pg_catalog.jsonb_build_array(s.score, public.hs_rank(s.board, h.id), s.tie)) from public.hs_scores s where s.hero = h.id))
+    'scores', (select pg_catalog.jsonb_object_agg(case when s.board like 'week:%' then 'week' else s.board end, pg_catalog.jsonb_build_array(s.score, public.hs_rank(s.board, h.id), s.tie)) from public.hs_scores s where s.hero = h.id and (s.board not like 'week:%' or s.board = public.hs_board('week'))))
   from public.hs_heroes h where h.plain = public.hs_plain(read_hero.name) and not h.hidden
 $$;
 
@@ -219,5 +258,8 @@ create trigger hs_show after update of hidden on public.hs_heroes for each row w
 
 -- ---------------------------------------------------------------- who may call what
 revoke execute on all functions in schema public from public;
-revoke execute on function public.hs_plain(text), public.hs_name_wrong(text), public.hs_print(text), public.hs_who(text), public.hs_level(bigint), public.hs_rank(text, bigint), public.hs_skills(), public.hs_cap(text), public.hs_show() from anon, authenticated;
-grant execute on function public.join_hiscores(text, text), public.post_scores(text, jsonb), public.read_board(text, int, text), public.read_hero(text), public.report_name(text, text), public.leave_hiscores(text) to anon, authenticated;
+revoke execute on function public.hs_plain(text), public.hs_name_wrong(text), public.hs_print(text), public.hs_who(text), public.hs_level(bigint), public.hs_rank(text, bigint), public.hs_skills(), public.hs_cap(text), public.hs_board(text), public.hs_show() from anon, authenticated;
+grant execute on function public.join_hiscores(text, text), public.post_scores(text, jsonb), public.read_board(text, int, text), public.read_friends(text, jsonb, text), public.read_hero(text), public.report_name(text, text), public.leave_hiscores(text) to anon, authenticated;
+grant usage on schema public to anon, authenticated;
+-- tells the web address about the functions straight away
+notify pgrst, 'reload schema';

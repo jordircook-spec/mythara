@@ -11,9 +11,9 @@ import { act, app, bump, close, go, open, saveNow, useGame } from '../store'
 
 export const HEROES = ['The Shepherd', 'The Ranger', 'The Scholar', 'The Sellsword', 'The Sailor', 'The Pilgrim', 'The Smith', 'The Stranger']
 /** you, in the frame you have chosen */
-export function Portrait({ s, plain }: { s: number | string; plain?: boolean }) {
-  const l = app.g.s.look, f = FRAMES[l.frame] ?? FRAMES.plain
-  const art = <Art k={`people/hero_${(l.skin % HEROES.length) + 1}`} s={plain ? s : '100%'} cls="hero" alt={app.g.s.name} />
+export function Portrait({ s, plain, of }: { s: number | string; plain?: boolean; of?: { name: string; look: { skin: number; frame: string } } }) {
+  const l = of?.look ?? app.g.s.look, f = FRAMES[l.frame] ?? FRAMES.plain
+  const art = <Art k={`people/hero_${(l.skin % HEROES.length) + 1}`} s={plain ? s : '100%'} cls="hero" alt={of?.name ?? app.g.s.name} />
   return plain ? art : <span class="frame" style={{ width: s, height: s, '--a': f.colours[0], '--b': f.colours[1], '--c': f.colours[2] }}>{art}</span>
 }
 const bannerOf = (b: string) => (b === 'hearth' ? 'rooms/hearth' : REGION[b] ? `regions/${b}` : 'regions/hearthmere')

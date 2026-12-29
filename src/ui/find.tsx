@@ -17,13 +17,13 @@ import { ActivitySheet } from './pages/skill'
 
 interface Hit { key: string; name: string; what: string; icon: string; go: () => void; w: number }
 let index: Hit[] | null = null
-let pages: { id: string; name: string; icon: string }[] = []
+let pages: () => { id: string; name: string; icon: string }[] = () => []
 export const setPages = (p: typeof pages) => { pages = p }
 function build(): Hit[] {
   const out: Hit[] = []
   const add = (kind: string, id: string, name: string, what: string, icon: string, f: () => void, w: number) => out.push({ key: `${kind}/${id}`, name, what, icon, go: f, w })
   const sheet = (f: () => VNode) => () => open(f)
-  for (const p of pages) add('page', p.id, p.name, 'Page', p.icon, () => go(p.id), 6)
+  for (const p of pages()) add('page', p.id, p.name, 'Page', p.icon, () => go(p.id), 6)
   for (const s of SKILLS) add('skill', s.id, s.name, 'Skill', `skills/${s.id}`, () => go('skill', s.id), 5)
   for (const r of REGIONS) add('region', r.id, r.name, 'Region', `regions/${r.id}`, () => go('region', r.id), 4)
   for (const d of DUNGEONS) add('dungeon', d.id, d.name, `Dungeon, level ${d.level}`, 'items/crypt_key', () => go('dungeons'), 4)
@@ -65,7 +65,7 @@ export function Finder() {
     <Sheet title="Find anything" icon="items/treasure_map_1">
       <input id="find" ref={box} type="search" enterKeyHint="go" autoComplete="off" placeholder="An item, a monster, a place, a skill" value={q} onInput={(e) => { set(e.currentTarget.value); setAt(0) }} onKeyDown={key} aria-label="Find anything" />
       {q.trim() ? (list.length ? <div class="list found">{list.map((h, i) => <button type="button" class={`rowcard ${i === at ? 'on' : ''}`} key={h.key} onClick={h.go}><Art k={h.icon} s={38} /><span><b>{h.name}</b><small>{h.what}</small></span></button>)}</div> : <p class="dim">Nothing by that name. Try part of a word.</p>)
-        : <><p class="dim">Try “oak”, “boss”, “rune” or the name of anything you have heard about.</p><div class="tiles">{pages.map((p) => <button type="button" key={p.id} onClick={() => go(p.id)}><Art k={p.icon} s={44} /><span>{p.name}</span></button>)}</div></>}
+        : <><p class="dim">Try “oak”, “boss”, “rune” or the name of anything you have heard about.</p><div class="tiles">{pages().map((p) => <button type="button" key={p.id} onClick={() => go(p.id)}><Art k={p.icon} s={44} /><span>{p.name}</span></button>)}</div></>}
     </Sheet>
   )
 }

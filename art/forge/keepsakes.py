@@ -358,6 +358,26 @@ def f_glass():
     plate(disc(.26), .08, mat('#ffe8a0', 0, .05, trans=.3, coat=1, emit='#ffd860', emit_s=1.0, dirt=0), .02, 1)
 
 
+def champion(place):
+    """the cup for first, second or third, with a star on top and a wreath round the foot"""
+    c, w = (('#f2b430', '#fff2b8'), ('#c4ccd8', '#ffffff'), ('#c0703a', '#ffd0a0'))[place - 1]
+    m = mat(c, 1, .2, wear=w, coat=.4)
+    lathe(spline([(0, -.32), (.12, -.3), (.4, -.12), (.56, .2), (.6, .62), (.66, .7)], 40) + [(.6, .7), (.5, .2), (0, 0)], m, 64, smooth=50)
+    lathe([(0, -.98), (.42, -.98), (.42, -.9), (.3, -.84), (.1, -.62), (.08, -.44), (.16, -.36), (.1, -.3), (0, -.3)], m, 48, smooth=40)
+    lathe([(0, -1.26), (.5, -1.26), (.5, -1.02), (.46, -.98), (0, -.98)], mat('#3a2418', 0, .4, coat=.6), 48)
+    plate([(-.2, -.06), (.2, -.06), (.2, .06), (-.2, .06)], .02, m, .01, 1, loc=(0, -.505, -1.13))
+    for s in (-1, 1):
+        tube(spline([(s * .58, 0, .5), (s * .92, 0, .62), (s * .98, 0, .22), (s * .7, 0, -.06), (s * .46, 0, -.06)], 34), .055, m, 12)
+    plate(star(.3), .12, lit(w, 1.2) if place == 1 else mat(w, 1, .15), .03, 2, loc=(0, -.6, .3))
+    g = mat('#5aa040', 0, .45, sss=.2)
+    for s in (-1, 1):
+        P = spline([(s * .1, -.52, -1.24), (s * .74, -.5, -1.0), (s * 1.06, -.42, -.46), (s * 1.0, -.38, .06)], 9)
+        tube(P, .025, mat('#4a7030', 0, .7), 6)
+        for q, (x, y, z) in enumerate(P[1:]):
+            for k in (-1, 1):
+                plate(spline([(0, 0), (.09, .13), (0, .34), (-.09, .13)], 14, True), .02, g, .005, 1, loc=(x, y - .02 * k, z), rot=(.2 * k, s * (.95 - q * .12) + k * .62, 0))
+
+
 def icons(K):
     """K(key, build, **kw) with the full key"""
     for k, f, kw in (('gull_rock', gullfeather, {}), ('floating_market', scales, dict(rot=(0, 0, .3), tilt=.1)), ('st_nobody', match, dict(bloom=.9)), ('isle_of_bells', hook, dict(rot=(0, 0, .35), tilt=.05)), ('whalefall', whalesong, dict(rot=(0, 0, .4), tilt=.1)),
@@ -366,6 +386,8 @@ def icons(K):
     for k, f, kw in (('firstfoot', coal, dict(tilt=.2)), ('letters', letter, dict(rot=(0, .12, .25), tilt=.05)), ('lambing', bell_small, dict(tilt=.12)), ('fools_moon', spoon, dict(rot=(0, .5, .2))), ('green_crown', maycrown, dict(tilt=.55)), ('longest_day', lambda: jar('day'), dict(tilt=.15, bloom=.8)),
                      ('honeytide', thimble, dict(tilt=.2)), ('falling_stars', lambda: jar('star'), dict(tilt=.15, bloom=.8)), ('harvest_home', sheaf, dict(tilt=.08)), ('lantern_night', turnip, dict(rot=(0, 0, .15), tilt=.05)), ('the_quiet', stub, dict(tilt=.2, bloom=.8)), ('midwinter', sock, dict(rot=(0, 0, .3)))):
         K('almanac/' + k, f, **kw)
+    for q in (1, 2, 3):
+        K(f'season/cup_{q}', lambda q=q: champion(q), tilt=.12)
     big = dict(size=560, out=384)
     for k, f, kw in (('bell', f_bell, dict(rot=(0, 0, .25), tilt=.05)), ('ducks', f_ducks, dict(tilt=.35)), ('cups', f_cups, dict(tilt=.3)), ('cards', f_cards, dict(rot=(0, 0, .1))), ('tune', f_tune, dict(rot=(0, 0, .15), tilt=.05)), ('goblins', f_goblins, dict(tilt=.3)), ('eggs', f_eggs, dict(tilt=.15)), ('glass', f_glass, dict(rot=(0, 0, .2)))):
         K('fair/' + k, f, **big, **kw)
