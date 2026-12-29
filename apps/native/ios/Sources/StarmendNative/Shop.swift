@@ -22,7 +22,7 @@ public class ShopPlugin: CAPPlugin, CAPBridgedPlugin {
             for await update in Transaction.updates {
                 guard case .verified(let bought) = update else { continue }
                 await bought.finish()
-                self?.notifyListeners("changed", data: ["id": bought.productID])
+                self?.notifyListeners("changed", data: ["id": bought.productID, "gone": bought.revocationDate != nil])
             }
         }
     }
@@ -93,8 +93,11 @@ public class ShopPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    /// Everything paid for once and not refunded.
+    /// Everything paid for once and not refunded. The game asks for this on its way in, so anything Apple still thinks is on its way is signed for here.
     private static func owned() async -> [String] {
+        for await waiting in Transaction.unfinished {
+            if case .verified(let bought) = waiting { await bought.finish() }
+        }
         var ids: [String] = []
         for await entitlement in Transaction.currentEntitlements {
             if case .verified(let bought) = entitlement, bought.revocationDate == nil { ids.append(bought.productID) }

@@ -12,7 +12,7 @@ import { type Buzz, shell } from '../ui/shell'
 import { app, heard } from '../ui/store'
 import { Lamp } from './lamp'
 import { Shop } from './native'
-import { has, opening } from './shop'
+import { again, has, opening } from './shop'
 
 const PRE = 'starmend.'
 async function saves() {
@@ -68,7 +68,7 @@ export async function ready() {
   await opening()
   // the phone can put the app to sleep without telling the page
   void Phone.addListener('pause', () => { if (app.g && !app.fresh) shell.left(app.g) })
-  void Phone.addListener('resume', () => shell.back())
+  void Phone.addListener('resume', () => { shell.back(); void again() })
   shell.back()
   void rate()
   if (__TRY__) await (await import('./try')).tried()

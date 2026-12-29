@@ -12,7 +12,8 @@ export const has = (x: Thing) => owned.has(x)
 export const prices: Partial<Record<Thing, string>> = {}
 export const status = { busy: '' as '' | Thing | 'restore' | 'advert', asked: false }
 
-function own(ids: string[]) {
+function own(all: string[]) {
+  const ids = [...new Set(all)].filter((i) => i !== ID.tip)
   owned = new Set(ids.map((i) => NAME[i]).filter(Boolean))
   if (app.g) { app.g.keeper = has('keeper'); app.g.dirty() }
   void Preferences.set({ key: KEY, value: JSON.stringify(ids) }).catch(() => {})
@@ -22,9 +23,21 @@ function own(ids: string[]) {
 export async function opening() {
   try { owned = new Set((JSON.parse((await Preferences.get({ key: KEY })).value ?? '[]') as string[]).map((i) => NAME[i]).filter(Boolean)) } catch { /* nothing remembered */ }
   void Shop.owned().then((r) => own(r.ids)).catch(() => { /* no signal: the last answer stands */ })
-  void Shop.addListener('changed', () => { void Shop.owned().then((r) => own(r.ids)).catch(() => {}) })
+  void Shop.addListener('changed', (e) => void again(e))
+}
+const HERE: Record<Thing, string> = { keeper: 'Your lamp is always lit now, and never needs filling.', looks: 'Your new heroes are under Character.', tip: 'That was kind, and it helps.' }
+/** Asks what is owned now: when something was approved or refunded outside the game, on coming back to the game, and on opening The Lamp.
+ *  Word of one purchase can come a moment before Apple's own list has it, so the word counts. */
+export async function again(news?: { id: string; gone: boolean }) {
+  try {
+    const { ids } = await Shop.owned(), had = owned
+    own(!news ? ids : news.gone ? ids.filter((i) => i !== news.id) : [...ids, news.id])
+    const come = [...owned].filter((x) => !had.has(x)); if (news && !news.gone && NAME[news.id] === 'tip') come.push('tip')
+    if (app.g) for (const x of come) toast({ tone: 'gold', big: true, icon: 'items/last_lantern', text: 'Thank you', sub: HERE[x] })
+  } catch { /* no signal: the last answer stands */ }
 }
 export async function look() {
+  if (!status.busy) void again()
   try { for (const p of (await Shop.products({ ids: Object.values(ID) })).products) prices[NAME[p.id]] = p.price } catch { /* the page says so */ }
   status.asked = true
   bump()
@@ -38,7 +51,7 @@ const alone = async (what: typeof status.busy, f: () => Promise<void>) => {
 }
 export const buy = (x: Thing) => alone(x, async () => {
   const { state } = await Shop.buy({ id: ID[x] })
-  if (state === 'bought') { own([...new Set([...[...owned].map((o) => ID[o]), ...(x === 'tip' ? [] : [ID[x]]), ...(await Shop.owned().catch(() => ({ ids: [] as string[] }))).ids])]); toast({ tone: 'gold', big: true, icon: 'items/last_lantern', text: 'Thank you', sub: x === 'tip' ? 'That was kind, and it helps.' : 'It is yours, on every iPhone and iPad you sign in to.' }) }
+  if (state === 'bought') { own([...[...owned].map((o) => ID[o]), ID[x], ...(await Shop.owned().catch(() => ({ ids: [] as string[] }))).ids]); toast({ tone: 'gold', big: true, icon: 'items/last_lantern', text: 'Thank you', sub: x === 'tip' ? 'That was kind, and it helps.' : 'It is yours, on every iPhone and iPad you sign in to.' }) }
   else if (SAID[state]) toast({ tone: 'plain', text: SAID[state] })
 })
 export const restore = () => alone('restore', async () => { const { ids } = await Shop.restore(); own(ids); toast(ids.length ? { tone: 'good', text: 'Everything you bought is back' } : { tone: 'plain', text: 'Nothing has been bought with this Apple account' }) })

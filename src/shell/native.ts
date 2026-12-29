@@ -13,7 +13,7 @@ export interface ShopPlugin {
   /** Apple's own box asking for a rating */
   rate(): Promise<void>
   /** something changed outside the game: a purchase approved by a parent, or a refund */
-  addListener(event: 'changed', f: (e: { id: string }) => void): Promise<unknown>
+  addListener(event: 'changed', f: (e: { id: string; gone: boolean }) => void): Promise<unknown>
 }
 export type Watched = 'earned' | 'closed' | 'none' | 'refused'
 export interface AdvertPlugin {

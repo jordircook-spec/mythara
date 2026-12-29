@@ -61,7 +61,7 @@ Release 1. Counts come from `npm run validate`.
 - `npm run test:offline`: the game opens again, hero and pictures included, with the connection gone.
 - `npm run test:moments`: the big cards (a kingdom raised, a chest opened, a constellation mended) can be seen on five sizes of screen.
 - `npm run test:hiscores`: the Hi Scores database on this machine, cheats included. `npm run test:scores`: the Hi Scores pages in a real browser.
-- `npm run test:phone`: 30 checks of the iPhone version with a pretend App Store: saves, lamp oil, adverts closed early, purchases cancelled, waiting and refunded, and moving a hero across from the browser.
+- `npm run test:phone`: 33 checks of the iPhone version with a pretend App Store: saves, lamp oil, adverts closed early, purchases cancelled, approved by a parent and refunded, and moving a hero across from the browser.
 - `npm run test:desktop`: 12 checks of the Steam version in its own window: saves as files, everything included, and nothing on sale.
 - `npm run validate`: every reference, every item obtainable and useful, every picture present.
 

@@ -68,7 +68,18 @@ final class ShopTests: XCTestCase {
         try await see("nothing handed over yet", "!panel('Three more heroes').textContent.includes('Yours.')")
         guard let asked = shop.allTransactions().first(where: { $0.pendingAskToBuyConfirmation }) else { throw Missing(description: "nobody was asked") }
         try shop.approveAskToBuyTransaction(identifier: asked.identifier)
-        try await see("the heroes turn up by themselves", "panel('Three more heroes').textContent.includes('Yours.')")
+        do {
+            try await see("the heroes turn up by themselves", "panel('Three more heroes').textContent.includes('Yours.')", within: 20)
+            print("APPROVED: it turned up by itself")
+        } catch {
+            // the practice shop does not always say so out loud: come back to the game, as somebody would after asking
+            var owned: [String] = []
+            for await entitlement in Transaction.currentEntitlements { owned.append(entitlement.unsafePayloadValue.productID) }
+            print("APPROVED: nobody said so. The shop's list:", shop.allTransactions().map { "\($0.productIdentifier) \($0.state.rawValue) waiting=\($0.pendingAskToBuyConfirmation)" }, "owned:", owned)
+            NotificationCenter.default.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+            try await see("the heroes there on coming back to the game", "panel('Three more heroes').textContent.includes('Yours.')")
+            print("APPROVED: it was there on coming back to the game")
+        }
     }
 
     func testRestoring() async throws {

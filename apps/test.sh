@@ -20,7 +20,7 @@ run() {
   rm -rf "$data/$name.xcresult"
   xcodebuild test-without-building -project "$here/ios/App/App.xcodeproj" -scheme App -destination "id=$on" -derivedDataPath "$data" -only-testing:"$what" -resultBundlePath "$data/$name.xcresult" \
     -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600 < /dev/null > "$data/$name.log" 2>&1; ok=$?
-  { grep -E "Test (Case|Suite).*(passed|failed|skipped)|error:|PRICES|NO PRACTICE" "$data/$name.log" | sort -u; echo ----; tail -160 "$data/$name.log"; } | cut -c1-700 > "$out/$name.txt"
+  { grep -E "Test (Case|Suite).*(passed|failed|skipped)|error:|^PRICES|^APPROVED|NO PRACTICE" "$data/$name.log" | sort -u; echo ----; tail -160 "$data/$name.log"; } | cut -c1-700 > "$out/$name.txt"
   xcrun xcresulttool export attachments --path "$data/$name.xcresult" --output-path "$data/$name-seen" > /dev/null 2>&1 && python3 - "$data/$name-seen" "$out" <<'PY'
 import json, os, shutil, sys
 for t in json.load(open(sys.argv[1] + '/manifest.json')):
@@ -43,5 +43,5 @@ done < <(phones | head -4)
 # on the same phone, as it is already on
 read -r ios on <<< "${good:-$(phones | head -1)}"
 if run AdvertTests "$on" "advert-$ios" || run AdvertTests "$on" "advert-$ios"; then say "advert, iOS $ios: passed"; else say "advert, iOS $ios: failed"; bad=1; fi
-grep -hE "^(Test Case|PRICES)|error:" "$out"/shop-*.txt "$out"/advert-*.txt | cut -c1-500 | sort -u
+grep -hE "^(Test Case|PRICES|APPROVED)|error:" "$out"/shop-*.txt "$out"/advert-*.txt | cut -c1-500 | sort -u
 exit $bad

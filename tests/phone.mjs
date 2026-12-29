@@ -68,6 +68,18 @@ const JOBS = [
   () => visit({}, async ({ p, press }) => { await press('£2.99'); await p.waitForTimeout(500); await p.evaluate(() => { location.hash = 'character' }); await press('Change how you look'); await p.waitForTimeout(200); check('three more heroes means three more heroes', await p.locator('.sheet .heroes').first().locator('button').count() === 11) }),
   () => visit({ store: { buy: 'cancelled' } }, async ({ p, press, text }) => { await press('£4.99'); await p.waitForTimeout(400); check('changing your mind buys nothing', /£4\.99/.test(await text()) && /Watch an advert/.test(await text())) }),
   () => visit({ store: { buy: 'pending' } }, async ({ p, press, text, toast }) => { await press('£4.99'); await p.waitForTimeout(400); check('a purchase waiting for a parent gives nothing yet, and says so', /£4\.99/.test(await text()) && /approve/.test(await toast())) }),
+  () => visit({ store: { buy: 'pending' } }, async ({ p, press, text, toast }) => {
+    await press('£2.99'); await p.waitForTimeout(400)
+    await p.evaluate((id) => window.__try.news({ id, gone: false }), LOOKS); await p.waitForTimeout(300)  // Apple's own list does not have it yet
+    check('when the parent says yes, it turns up by itself, with thanks', !/£2\.99/.test(await text()) && /Yours\./.test(await text()) && /new heroes are under Character/.test(await toast()), await toast())
+    await p.evaluate((id) => window.__try.news({ id, gone: true }), LOOKS); await p.waitForTimeout(300)
+    check('and a refund puts it back in the shop', /£2\.99/.test(await text()))
+  }),
+  () => visit({ store: { buy: 'pending' } }, async ({ p, press, text, toast }) => {
+    await press('£4.99'); await p.waitForTimeout(400)
+    await p.evaluate((id) => { window.__try.owned = [id]; document.dispatchEvent(new Event('visibilitychange')) }, KEEP); await p.waitForTimeout(400)
+    check('a yes that nobody announced is found on coming back to the game', /never needs filling/.test(await text()) && /always lit now/.test(await toast()), await toast())
+  }),
   () => visit({ store: { buy: 'bought' } }, async ({ p, press, text, toast }) => { await press('£0.99'); await p.waitForTimeout(400); check('a tip is thanked and changes nothing', /Thank you/.test(await toast()) && /Watch an advert/.test(await text()) && /£0\.99/.test(await text())) }),
   () => visit({ kept: { owned: JSON.stringify([KEEP]) }, store: { owned: [] } }, async ({ p, text }) => { await p.waitForTimeout(300); check('a refund takes it back', /Watch an advert/.test(await text())) }),
   () => visit({ store: { owned: [KEEP, LOOKS] } }, async ({ p, press, text, toast }) => { await p.waitForTimeout(300); check('what was bought is there on a new phone', /never needs filling/.test(await text())); await press('Restore what I bought'); await p.waitForTimeout(400); check('and Restore says so', /is back/.test(await toast())) }),
