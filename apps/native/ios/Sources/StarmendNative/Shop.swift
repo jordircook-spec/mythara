@@ -11,7 +11,8 @@ public class ShopPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "buy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "owned", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "rate", returnType: CAPPluginReturnPromise)
     ]
     private var watching: Task<Void, Never>?
 
@@ -81,6 +82,14 @@ public class ShopPlugin: CAPPlugin, CAPBridgedPlugin {
             } catch {
                 call.reject("The App Store could not be reached", nil, error)
             }
+        }
+    }
+
+    /// Apple's own small box with the stars in it. Apple decides whether it is really shown.
+    @objc func rate(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            if let scene = self.bridge?.viewController?.view.window?.windowScene { AppStore.requestReview(in: scene) }
+            call.resolve()
         }
     }
 

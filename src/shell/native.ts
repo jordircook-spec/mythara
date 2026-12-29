@@ -10,6 +10,8 @@ export interface ShopPlugin {
   owned(): Promise<{ ids: string[] }>
   /** asks the App Store again, for a new phone */
   restore(): Promise<{ ids: string[] }>
+  /** Apple's own box asking for a rating */
+  rate(): Promise<void>
   /** something changed outside the game: a purchase approved by a parent, or a refund */
   addListener(event: 'changed', f: (e: { id: string }) => void): Promise<unknown>
 }

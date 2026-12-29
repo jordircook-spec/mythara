@@ -9,8 +9,9 @@ import { ahead } from '../engine/ahead'
 import type { Game } from '../engine/game'
 import { HeldStore } from '../engine/save'
 import { type Buzz, shell } from '../ui/shell'
-import { app } from '../ui/store'
+import { app, heard } from '../ui/store'
 import { Lamp } from './lamp'
+import { Shop } from './native'
 import { has, opening } from './shop'
 
 const PRE = 'starmend.'
@@ -39,6 +40,15 @@ async function leave(g: Game) {
 }
 async function quiet() { const { notifications } = await LocalNotifications.getPending(); if (notifications.length) await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) }) }
 
+/** asks for a rating once, ever, a moment after a quest is finished by somebody who has clearly settled in */
+async function rate() {
+  if ((await Preferences.get({ key: 'rated' })).value) return
+  heard.add(function ask(e) {
+    if (e.type !== 'quest' || e.what !== 'done' || Object.keys(app.g.s.questsDone).length < 12) return
+    heard.delete(ask); void Preferences.set({ key: 'rated', value: '1' }); setTimeout(() => void Shop.rate().catch(() => {}), 4000)
+  })
+}
+
 export async function ready() {
   Object.assign(shell, {
     where: 'phone', store: await saves(), lamp: () => <Lamp />, buzz,
@@ -60,5 +70,6 @@ export async function ready() {
   void Phone.addListener('pause', () => { if (app.g && !app.fresh) shell.left(app.g) })
   void Phone.addListener('resume', () => shell.back())
   shell.back()
+  void rate()
   if (__TRY__) await (await import('./try')).tried()
 }
