@@ -14,6 +14,10 @@ const SHOTS = [
   ['6-away', 'away', 'home', [], true],
   ['7-sky', 'late', 'sky', [press('.btn', 'Put one back'), 2600]],
   ['8-plan', 'plan', 'bank', [press('.btn[title="Find anything"]'), 300, (p) => p.keyboard.type('celestial longs'), 400, press('.found .rowcard'), 400, press('.btn', 'Plan it'), 500]],
+  ['9-kingdom', 'film', 'kingdoms-winnow', [press('.btn.gold', 'Raise it'), 1800]],
+  ['10-fair', 'late', 'fair', []],
+  ['11-harbour', 'late', 'harbour', []],
+  ['12-hunt', 'late', 'hunt', []],
 ]
 await Promise.all(SHOTS.filter(([n]) => !process.argv[3] || n === process.argv[3]).map(async ([name, save, at, steps, keep]) => {
   const c = await b.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })

@@ -1,265 +1,331 @@
 monster,kind,level,style,kills per hour,seconds per kill,deaths in 30 min,food per kill,food,xp per hour
-Meadow Rat,monster,1,melee,312,11.5,0,0.00,Shrimp,4328
-Meadow Rat,monster,1,ranged,664,5.4,0,0.00,Shrimp,8693
-Meadow Rat,monster,1,magic,684,5.3,0,0.00,Shrimp,17926
-Walking Scarecrow,monster,3,melee,168,21.4,0,0.00,Roast Meat,3897
-Walking Scarecrow,monster,3,ranged,308,11.7,0,0.00,Roast Meat,6654
-Walking Scarecrow,monster,3,magic,310,11.6,0,0.00,Roast Meat,12312
-Goblin Scrapper,monster,5,melee,126,28.6,0,0.00,Hearth Bread,4150
-Goblin Scrapper,monster,5,ranged,186,19.4,0,0.00,Hearth Bread,5726
-Goblin Scrapper,monster,5,magic,160,22.5,0,0.00,Hearth Bread,9499
-Thornback Boar,monster,8,melee,60,60.0,0,0.00,Hearth Bread,3558
-Thornback Boar,monster,8,ranged,62,58.1,0,0.00,Hearth Bread,3624
-Thornback Boar,monster,8,magic,58,62.1,0,0.00,Hearth Bread,6222
-Grey Wolf,monster,11,melee,74,48.6,0,0.00,Hearth Bread,4249
-Grey Wolf,monster,11,ranged,40,90.0,0,0.00,Hearth Bread,2575
-Grey Wolf,monster,11,magic,46,78.3,0,0.00,Hearth Bread,5192
-Cave Bat,monster,12,melee,266,13.5,0,0.23,Hearth Bread,10707
-Cave Bat,monster,12,ranged,430,8.4,0,0.19,Hearth Bread,16833
-Cave Bat,monster,12,magic,326,11.0,0,0.24,Hearth Bread,22753
-Woodland Spider,monster,14,melee,220,16.4,0,0.62,Hearth Bread,11841
-Woodland Spider,monster,14,ranged,280,12.9,0,0.56,Hearth Bread,15172
-Woodland Spider,monster,14,magic,260,13.8,0,0.65,Hearth Bread,24031
-Goblin Archer,monster,15,melee,206,17.5,0,0.42,Hearth Bread,12550
-Goblin Archer,monster,15,ranged,262,13.7,0,0.33,Hearth Bread,15836
-Goblin Archer,monster,15,magic,260,13.8,0,0.42,Hearth Bread,24635
-Thornling,monster,17,melee,140,25.7,0,0.77,Hearth Bread,11645
-Thornling,monster,17,ranged,192,18.8,0,0.64,Hearth Bread,16131
-Thornling,monster,17,magic,250,14.4,0,0.41,Hearth Bread,29838
-Copperback,monster,18,melee,144,25.0,0,0.53,Trout,13944
-Copperback,monster,18,ranged,182,19.8,0,0.55,Trout,17513
-Copperback,monster,18,magic,236,15.3,0,0.36,Trout,31572
-Reef Crab,monster,19,melee,132,27.3,0,0.70,Trout,13999
-Reef Crab,monster,19,ranged,172,20.9,0,0.66,Trout,18225
-Reef Crab,monster,19,magic,204,17.6,0,0.53,Trout,30345
-Goblin Hexer,monster,20,melee,208,17.3,0,0.47,Trout,15799
-Goblin Hexer,monster,20,ranged,224,16.1,0,0.39,Trout,17032
-Goblin Hexer,monster,20,magic,220,16.4,0,0.38,Trout,25818
-Goblin Brute,monster,23,melee,126,28.6,0,0.81,Trout,18429
-Goblin Brute,monster,23,ranged,136,26.5,0,1.07,Trout,19724
-Goblin Brute,monster,23,magic,130,27.7,0,1.26,Trout,27853
-Moss Troll,monster,24,melee,98,36.7,0,0.86,Trout,18544
-Moss Troll,monster,24,ranged,112,32.1,0,1.04,Trout,20791
-Moss Troll,monster,24,magic,110,32.7,0,1.07,Trout,29635
-Marrow Corsair,monster,24,melee,174,20.7,0,0.76,Trout,18856
-Marrow Corsair,monster,24,ranged,174,20.7,0,1.10,Trout,18916
-Marrow Corsair,monster,24,magic,184,19.6,0,1.09,Trout,29070
-Snaggletine,boss,24,melee,28,128.6,0,10.79,Trout,15653
-Snaggletine,boss,24,ranged,34,105.9,0,10.41,Trout,19092
-Snaggletine,boss,24,magic,30,120.0,0,12.60,Trout,24032
-Mire Slime,monster,26,melee,100,36.0,0,1.18,Trout,17737
-Mire Slime,monster,26,ranged,134,26.9,0,1.33,Trout,23945
-Mire Slime,monster,26,magic,156,23.1,0,1.04,Trout,36418
-Drowned Sailor,monster,28,melee,114,31.6,0,0.74,Salmon,17781
-Drowned Sailor,monster,28,ranged,152,23.7,0,0.82,Salmon,23464
-Drowned Sailor,monster,28,magic,206,17.5,0,0.60,Salmon,39839
-Barrow Skeleton,monster,30,melee,218,16.5,0,0.30,Salmon,30322
-Barrow Skeleton,monster,30,ranged,196,18.4,0,0.50,Salmon,27172
-Barrow Skeleton,monster,30,magic,180,20.0,0,0.71,Salmon,34106
-Vesska,boss,32,melee,26,138.5,0,8.62,Salmon,20854
-Vesska,boss,32,ranged,30,120.0,0,8.40,Salmon,23593
-Vesska,boss,32,magic,28,128.6,0,11.50,Salmon,30035
-Tide Siren,monster,33,melee,162,22.2,0,0.73,Salmon,23868
-Tide Siren,monster,33,ranged,242,14.9,0,0.40,Salmon,35887
-Tide Siren,monster,33,magic,188,19.1,0,0.46,Salmon,37296
-Skeleton Archer,monster,33,melee,188,19.1,0,0.51,Salmon,26165
-Skeleton Archer,monster,33,ranged,224,16.1,0,0.53,Salmon,31332
-Skeleton Archer,monster,33,magic,194,18.6,0,0.85,Salmon,37448
-Gallows Hound,monster,36,melee,162,22.2,0,1.00,Salmon,27885
-Gallows Hound,monster,36,ranged,190,18.9,0,1.02,Salmon,32846
-Gallows Hound,monster,36,magic,156,23.1,0,1.67,Salmon,38515
-Grave Ghoul,monster,37,melee,162,22.2,0,1.10,Salmon,28934
-Grave Ghoul,monster,37,ranged,196,18.4,0,1.10,Salmon,34929
-Grave Ghoul,monster,37,magic,156,23.1,0,1.71,Salmon,39850
-Moor Bandit,monster,39,melee,150,24.0,0,0.56,Lobster,28617
-Moor Bandit,monster,39,ranged,216,16.7,0,0.53,Lobster,41202
-Moor Bandit,monster,39,magic,148,24.3,0,0.96,Lobster,40812
-Captain Morrow,boss,40,melee,26,138.5,0,5.69,Lobster,30680
-Captain Morrow,boss,40,ranged,30,120.0,0,6.40,Lobster,37371
-Captain Morrow,boss,40,magic,30,120.0,0,5.27,Lobster,44922
-Mourning Wraith,monster,42,melee,164,22.0,0,0.49,Lobster,32698
-Mourning Wraith,monster,42,ranged,216,16.7,0,0.35,Lobster,42745
-Mourning Wraith,monster,42,magic,198,18.2,0,0.37,Lobster,51830
-Orc Raider,monster,42,melee,158,22.8,0,0.41,Lobster,36525
-Orc Raider,monster,42,ranged,186,19.4,0,0.58,Lobster,42775
-Orc Raider,monster,42,magic,142,25.4,0,0.90,Lobster,45471
-Bandit Marksman,monster,43,melee,178,20.2,0,0.63,Lobster,34798
-Bandit Marksman,monster,43,ranged,234,15.4,0,0.55,Lobster,45651
-Bandit Marksman,monster,43,magic,150,24.0,0,1.08,Lobster,42162
-Hill Giant,monster,46,melee,98,36.7,0,0.59,Lobster,39524
-Hill Giant,monster,46,ranged,142,25.4,0,0.61,Lobster,57208
-Hill Giant,monster,46,magic,96,37.5,0,0.88,Lobster,51304
-Nightblade,monster,48,melee,178,20.2,0,0.88,Lobster,37631
-Nightblade,monster,48,ranged,234,15.4,0,0.82,Lobster,49452
-Nightblade,monster,48,magic,178,20.2,0,1.22,Lobster,50780
-Sand Viper,monster,48,melee,166,21.7,0,0.77,Lobster,37133
-Sand Viper,monster,48,ranged,206,17.5,0,0.85,Lobster,46183
-Sand Viper,monster,48,magic,172,20.9,0,1.21,Lobster,51453
-Stone Troll,monster,50,melee,106,34.0,0,0.40,Swordfish,48328
-Stone Troll,monster,50,ranged,130,27.7,0,0.51,Swordfish,58600
-Stone Troll,monster,50,magic,122,29.5,0,0.20,Swordfish,66958
-Othric,boss,50,melee,28,128.6,0,4.43,Swordfish,46727
-Othric,boss,50,ranged,28,128.6,0,4.43,Swordfish,47254
-Othric,boss,50,magic,24,150.0,0,4.50,Swordfish,52192
-Tomb Scarab,monster,51,melee,126,28.6,0,0.40,Swordfish,43978
-Tomb Scarab,monster,51,ranged,170,21.2,0,0.45,Swordfish,59923
-Tomb Scarab,monster,51,magic,172,20.9,0,0.27,Swordfish,71728
-Headless Rider,monster,53,melee,148,24.3,0,0.81,Swordfish,50505
-Headless Rider,monster,53,ranged,188,19.1,0,0.64,Swordfish,63778
-Headless Rider,monster,53,magic,160,22.5,0,0.91,Swordfish,66798
-Cairn Golem,monster,55,melee,92,39.1,0,0.41,Swordfish,41843
-Cairn Golem,monster,55,ranged,124,29.0,0,0.45,Swordfish,56071
-Cairn Golem,monster,55,magic,130,27.7,0,0.57,Swordfish,70171
-Dune Mummy,monster,55,melee,136,26.5,0,0.37,Swordfish,52570
-Dune Mummy,monster,55,ranged,164,22.0,0,0.51,Swordfish,64114
-Dune Mummy,monster,55,magic,174,20.7,0,0.48,Swordfish,78774
-Frost Wolf,monster,56,melee,152,23.7,0,0.50,Swordfish,46276
-Frost Wolf,monster,56,ranged,204,17.6,0,0.57,Swordfish,62352
-Frost Wolf,monster,56,magic,212,17.0,0,0.64,Swordfish,75141
-The Hangman,boss,57,melee,28,128.6,0,3.93,Shark,49641
-The Hangman,boss,57,ranged,32,112.5,0,3.88,Shark,57189
-The Hangman,boss,57,magic,26,138.5,0,5.54,Shark,56635
-Sun Priest,monster,59,melee,178,20.2,0,0.81,Swordfish,55353
-Sun Priest,monster,59,ranged,254,14.2,0,0.46,Swordfish,79485
-Sun Priest,monster,59,magic,164,22.0,0,0.65,Swordfish,68570
-Orc Warlord,monster,60,melee,142,25.4,0,0.62,Swordfish,65122
-Orc Warlord,monster,60,ranged,170,21.2,0,0.68,Swordfish,77610
-Orc Warlord,monster,60,magic,122,29.5,0,1.54,Swordfish,72734
-Jungle Panther,monster,60,melee,174,20.7,0,0.79,Swordfish,58522
-Jungle Panther,monster,60,ranged,216,16.7,0,0.74,Swordfish,72337
-Jungle Panther,monster,60,magic,166,21.7,0,1.49,Swordfish,72802
-Ice Troll,monster,61,melee,98,36.7,0,0.43,Shark,63466
-Ice Troll,monster,61,ranged,130,27.7,0,0.45,Shark,80651
-Ice Troll,monster,61,magic,116,31.0,0,0.69,Shark,88679
-Grindlejaw,boss,62,melee,14,257.1,0,9.00,Shark,47807
-Grindlejaw,boss,62,ranged,24,150.0,0,4.92,Shark,65912
-Grindlejaw,boss,62,magic,20,180.0,0,6.80,Shark,69947
-Myconid,monster,63,melee,136,26.5,0,0.34,Shark,61369
-Myconid,monster,63,ranged,180,20.0,0,0.31,Shark,81427
-Myconid,monster,63,magic,156,23.1,0,0.54,Shark,86967
-Jackal Guard,monster,64,melee,130,27.7,0,1.00,Shark,62525
-Jackal Guard,monster,64,ranged,180,20.0,0,0.78,Shark,86688
-Jackal Guard,monster,64,magic,132,27.3,0,1.29,Shark,80571
-Venomfang,monster,64,melee,176,20.5,0,0.61,Shark,65277
-Venomfang,monster,64,ranged,230,15.7,0,0.59,Shark,84853
-Venomfang,monster,64,magic,158,22.8,0,1.24,Shark,75431
-Frost Elemental,monster,65,melee,148,24.3,0,0.76,Shark,61807
-Frost Elemental,monster,65,ranged,200,18.0,0,0.39,Shark,82786
-Frost Elemental,monster,65,magic,180,20.0,0,0.41,Shark,90087
-Cinder Imp,monster,66,melee,204,17.6,0,0.78,Shark,63161
-Cinder Imp,monster,66,ranged,268,13.4,0,0.40,Shark,82270
-Cinder Imp,monster,66,magic,248,14.5,0,0.46,Shark,92204
-Crystal Spider,monster,67,melee,140,25.7,0,0.83,Shark,60868
-Crystal Spider,monster,67,ranged,200,18.0,0,0.72,Shark,86226
-Crystal Spider,monster,67,magic,138,26.1,0,1.52,Shark,76797
-Canopy Stalker,monster,68,melee,142,25.4,0,0.61,Shark,65434
-Canopy Stalker,monster,68,ranged,210,17.1,0,0.51,Shark,97063
-Canopy Stalker,monster,68,magic,152,23.7,0,1.01,Shark,87588
-Rime Revenant,monster,69,melee,124,29.0,0,0.95,Shark,63302
-Rime Revenant,monster,69,ranged,182,19.8,0,0.71,Shark,93218
-Rime Revenant,monster,69,magic,132,27.3,0,1.29,Shark,83721
-Sekhara,boss,69,melee,32,112.5,0,5.19,Anglerfish,70545
-Sekhara,boss,69,ranged,36,100.0,0,5.56,Anglerfish,79363
-Sekhara,boss,69,magic,46,78.3,0,3.78,Anglerfish,108641
-Hellhound,monster,70,melee,164,22.0,0,0.56,Shark,75378
-Hellhound,monster,70,ranged,214,16.8,0,0.71,Shark,98681
-Hellhound,monster,70,magic,162,22.2,0,1.14,Shark,91596
-Spore Lurker,monster,71,melee,152,23.7,0,0.36,Shark,99929
-Spore Lurker,monster,71,ranged,160,22.5,0,0.31,Shark,103895
-Spore Lurker,monster,71,magic,124,29.0,0,0.32,Shark,98566
-Rotwood Treant,monster,72,melee,94,38.3,0,0.34,Anglerfish,73764
-Rotwood Treant,monster,72,ranged,124,29.0,0,0.48,Anglerfish,98335
-Rotwood Treant,monster,72,magic,126,28.6,0,0.52,Anglerfish,112868
-Magma Ooze,monster,73,melee,104,34.6,0,0.37,Anglerfish,78483
-Magma Ooze,monster,73,ranged,138,26.1,0,0.48,Anglerfish,105059
-Magma Ooze,monster,73,magic,164,22.0,0,0.46,Anglerfish,136916
-Ice Drake,monster,74,melee,104,34.6,0,0.73,Anglerfish,76096
-Ice Drake,monster,74,ranged,180,20.0,0,0.46,Anglerfish,130207
-Ice Drake,monster,74,magic,200,18.0,0,0.33,Anglerfish,156412
-Deep Gazer,monster,75,melee,152,23.7,0,0.38,Anglerfish,77126
-Deep Gazer,monster,75,ranged,256,14.1,0,0.16,Anglerfish,130348
-Deep Gazer,monster,75,magic,220,16.4,0,0.11,Anglerfish,125404
-Hollow Guard,monster,76,melee,94,38.3,0,0.34,Anglerfish,60558
-Hollow Guard,monster,76,ranged,160,22.5,0,0.35,Anglerfish,102159
-Hollow Guard,monster,76,magic,218,16.5,0,0.18,Anglerfish,151213
-Ember Elemental,monster,77,melee,146,24.7,0,0.84,Anglerfish,80619
-Ember Elemental,monster,77,ranged,214,16.8,0,0.43,Anglerfish,118706
-Ember Elemental,monster,77,magic,230,15.7,0,0.28,Anglerfish,139626
-Ymirra,boss,77,melee,22,163.6,0,4.91,Anglerfish,67632
-Ymirra,boss,77,ranged,32,112.5,0,3.63,Anglerfish,93180
-Ymirra,boss,77,magic,28,128.6,0,4.64,Anglerfish,97276
-Emerald Drake,monster,78,melee,106,34.0,0,1.30,Anglerfish,80160
-Emerald Drake,monster,78,ranged,190,18.9,0,0.66,Anglerfish,143898
-Emerald Drake,monster,78,magic,180,20.0,0,0.74,Anglerfish,148238
-Lamp Thrall,monster,79,melee,128,28.1,0,0.39,Anglerfish,83005
-Lamp Thrall,monster,79,ranged,194,18.6,0,0.34,Anglerfish,126627
-Lamp Thrall,monster,79,magic,224,16.1,0,0.28,Anglerfish,163404
-Clockwork Sentinel,monster,80,melee,128,28.1,0,0.77,Anglerfish,97513
-Clockwork Sentinel,monster,80,ranged,166,21.7,0,0.52,Anglerfish,126151
-Clockwork Sentinel,monster,80,magic,204,17.6,0,0.39,Anglerfish,173058
-The Rotmother,boss,81,melee,16,225.0,0,5.75,Elderfin,94683
-The Rotmother,boss,81,ranged,24,150.0,0,4.25,Elderfin,120682
-The Rotmother,boss,81,magic,30,120.0,0,2.87,Elderfin,147913
-Fire Giant,monster,82,melee,112,32.1,0,0.75,Anglerfish,101339
-Fire Giant,monster,82,ranged,172,20.9,0,0.47,Anglerfish,154103
-Fire Giant,monster,82,magic,148,24.3,0,0.65,Anglerfish,152563
-Regal Shade,monster,83,melee,152,23.7,0,0.42,Elderfin,90580
-Regal Shade,monster,83,ranged,208,17.3,0,0.20,Elderfin,123026
-Regal Shade,monster,83,magic,254,14.2,0,0.08,Elderfin,167540
-Star Stag,monster,85,melee,160,22.5,0,0.51,Elderfin,107081
-Star Stag,monster,85,ranged,230,15.7,0,0.42,Elderfin,153207
-Star Stag,monster,85,magic,192,18.8,0,0.52,Elderfin,148472
-The Lamplighter,boss,85,melee,26,138.5,0,4.77,Elderfin,98127
-The Lamplighter,boss,85,ranged,32,112.5,0,3.06,Elderfin,125595
-The Lamplighter,boss,85,magic,34,105.9,0,2.12,Elderfin,140906
-Court Magister,monster,86,melee,184,19.6,0,0.54,Elderfin,109036
-Court Magister,monster,86,ranged,284,12.7,0,0.20,Elderfin,169020
-Court Magister,monster,86,magic,210,17.1,0,0.24,Elderfin,145001
-Pit Fiend,monster,87,melee,124,29.0,0,0.73,Elderfin,104667
-Pit Fiend,monster,87,ranged,174,20.7,0,0.70,Elderfin,145009
-Pit Fiend,monster,87,magic,186,19.4,0,0.61,Elderfin,173189
-Storm Elemental,monster,89,melee,142,25.4,0,0.89,Elderfin,101801
-Storm Elemental,monster,89,ranged,196,18.4,0,0.44,Elderfin,140094
-Storm Elemental,monster,89,magic,240,15.0,0,0.23,Elderfin,189429
-Seraph Husk,monster,89,melee,120,30.0,0,0.40,Elderfin,102396
-Seraph Husk,monster,89,ranged,212,17.0,0,0.29,Elderfin,172327
-Seraph Husk,monster,89,magic,180,20.0,0,0.32,Elderfin,165673
-Smoulderhorn,boss,90,melee,22,163.6,0,5.82,Abyssmaw,87730
-Smoulderhorn,boss,90,ranged,30,120.0,0,4.27,Abyssmaw,125862
-Smoulderhorn,boss,90,magic,34,105.9,0,4.12,Abyssmaw,146418
-Sky Wyvern,monster,92,melee,136,26.5,0,0.88,Elderfin,128356
-Sky Wyvern,monster,92,ranged,216,16.7,0,0.48,Elderfin,203620
-Sky Wyvern,monster,92,magic,198,18.2,0,0.70,Elderfin,203042
-Rift Crawler,monster,93,melee,158,22.8,0,0.54,Abyssmaw,116556
-Rift Crawler,monster,93,ranged,224,16.1,0,0.52,Abyssmaw,163550
-Rift Crawler,monster,93,magic,192,18.8,0,0.82,Abyssmaw,160148
-Starbound Sentinel,monster,95,melee,132,27.3,0,0.73,Abyssmaw,121837
-Starbound Sentinel,monster,95,ranged,214,16.8,0,0.48,Abyssmaw,198421
-Starbound Sentinel,monster,95,magic,180,20.0,0,0.73,Abyssmaw,184167
-Ysolde,boss,96,melee,18,200.0,0,9.22,Abyssmaw,87296
-Ysolde,boss,96,ranged,28,128.6,0,3.71,Abyssmaw,140620
-Ysolde,boss,96,magic,24,150.0,0,4.83,Abyssmaw,128078
-Void Gazer,monster,97,melee,152,23.7,0,0.45,Abyssmaw,123657
-Void Gazer,monster,97,ranged,270,13.3,0,0.18,Abyssmaw,219823
-Void Gazer,monster,97,magic,192,18.8,0,0.25,Abyssmaw,175755
-Dawn Construct,monster,98,melee,68,52.9,0,0.62,Abyssmaw,85598
-Dawn Construct,monster,98,ranged,138,26.1,0,0.38,Abyssmaw,171073
-Dawn Construct,monster,98,magic,150,24.0,0,0.52,Abyssmaw,203078
-Unwoven Knight,monster,101,melee,114,31.6,0,1.11,Abyssmaw,115935
-Unwoven Knight,monster,101,ranged,198,18.2,0,0.65,Abyssmaw,200279
-Unwoven Knight,monster,101,magic,166,21.7,0,0.96,Abyssmaw,186824
-Astraeon,boss,103,melee,16,225.0,1,11.88,Abyssmaw,107649
-Astraeon,boss,103,ranged,26,138.5,1,7.08,Abyssmaw,155065
-Astraeon,boss,103,magic,24,150.0,0,10.33,Abyssmaw,148171
-Abyssal Horror,monster,105,melee,82,43.9,0,1.05,Abyssmaw,130905
-Abyssal Horror,monster,105,ranged,134,26.9,0,0.97,Abyssmaw,209610
-Abyssal Horror,monster,105,magic,114,31.6,0,1.49,Abyssmaw,196581
-The First Echo,boss,108,melee,8,450.0,0,18.75,Abyssmaw,107961
-The First Echo,boss,108,ranged,18,200.0,0,10.22,Abyssmaw,143475
-The First Echo,boss,108,magic,14,257.1,0,17.86,Abyssmaw,148420
-Void Drake,monster,110,melee,76,47.4,0,2.16,Abyssmaw,113818
-Void Drake,monster,110,ranged,160,22.5,0,0.90,Abyssmaw,238434
-Void Drake,monster,110,magic,108,33.3,0,1.87,Abyssmaw,180120
-Nul’Vareth,boss,118,melee,10,360.0,0,27.40,Abyssmaw,80850
-Nul’Vareth,boss,118,ranged,18,200.0,0,15.11,Abyssmaw,137110
-Nul’Vareth,boss,118,magic,14,257.1,1,23.00,Abyssmaw,126152
+Meadow Rat,monster,1,melee,330,10.9,0,0.00,Shrimp,4337
+Meadow Rat,monster,1,ranged,696,5.2,0,0.00,Shrimp,9081
+Meadow Rat,monster,1,magic,662,5.4,0,0.00,Shrimp,16796
+Walking Scarecrow,monster,3,melee,148,24.3,0,0.00,Roast Meat,3260
+Walking Scarecrow,monster,3,ranged,310,11.6,0,0.00,Roast Meat,6683
+Walking Scarecrow,monster,3,magic,370,9.7,0,0.00,Roast Meat,13533
+Goblin Scrapper,monster,5,melee,120,30.0,0,0.00,Hearth Bread,3812
+Goblin Scrapper,monster,5,ranged,200,18.0,0,0.00,Hearth Bread,6157
+Goblin Scrapper,monster,5,magic,170,21.2,0,0.00,Hearth Bread,9775
+The Gander,monster,6,melee,90,40.0,0,0.00,Hearth Bread,3504
+The Gander,monster,6,ranged,136,26.5,0,0.00,Hearth Bread,5260
+The Gander,monster,6,magic,90,40.0,0,0.00,Hearth Bread,6616
+Thornback Boar,monster,8,melee,56,64.3,0,0.00,Hearth Bread,3208
+Thornback Boar,monster,8,ranged,74,48.6,0,0.00,Hearth Bread,4218
+Thornback Boar,monster,8,magic,68,52.9,0,0.00,Hearth Bread,6970
+Grey Wolf,monster,11,melee,72,50.0,0,0.00,Hearth Bread,4070
+Grey Wolf,monster,11,ranged,62,58.1,0,0.00,Hearth Bread,3746
+Grey Wolf,monster,11,magic,50,72.0,0,0.00,Hearth Bread,5234
+Cave Bat,monster,12,melee,266,13.5,0,0.23,Hearth Bread,10657
+Cave Bat,monster,12,ranged,424,8.5,0,0.18,Hearth Bread,16700
+Cave Bat,monster,12,magic,318,11.3,0,0.23,Hearth Bread,21556
+Woodland Spider,monster,14,melee,206,17.5,0,0.65,Hearth Bread,11127
+Woodland Spider,monster,14,ranged,276,13.0,0,0.58,Hearth Bread,14905
+Woodland Spider,monster,14,magic,258,14.0,0,0.58,Hearth Bread,22928
+Goblin Archer,monster,15,melee,206,17.5,0,0.40,Hearth Bread,12431
+Goblin Archer,monster,15,ranged,282,12.8,0,0.33,Hearth Bread,17050
+Goblin Archer,monster,15,magic,240,15.0,0,0.41,Hearth Bread,23583
+Thornling,monster,17,melee,132,27.3,0,0.82,Hearth Bread,10980
+Thornling,monster,17,ranged,188,19.1,0,0.63,Hearth Bread,15772
+Thornling,monster,17,magic,250,14.4,0,0.41,Hearth Bread,29718
+Copperback,monster,18,melee,138,26.1,0,0.52,Trout,13400
+Copperback,monster,18,ranged,182,19.8,0,0.48,Trout,17604
+Copperback,monster,18,magic,230,15.7,0,0.37,Trout,31073
+Reef Crab,monster,19,melee,124,29.0,0,0.92,Trout,13198
+Reef Crab,monster,19,ranged,170,21.2,0,0.68,Trout,18129
+Reef Crab,monster,19,magic,212,17.0,0,0.53,Trout,31331
+Goblin Hexer,monster,20,melee,214,16.8,0,0.44,Trout,16196
+Goblin Hexer,monster,20,ranged,224,16.1,0,0.41,Trout,16959
+Goblin Hexer,monster,20,magic,224,16.1,0,0.38,Trout,26126
+Goblin Brute,monster,23,melee,130,27.7,0,0.86,Trout,18827
+Goblin Brute,monster,23,ranged,142,25.4,0,0.99,Trout,20535
+Goblin Brute,monster,23,magic,128,28.1,0,1.30,Trout,27599
+Moss Troll,monster,24,melee,102,35.3,0,0.76,Trout,19379
+Moss Troll,monster,24,ranged,120,30.0,0,0.95,Trout,22230
+Moss Troll,monster,24,magic,108,33.3,0,1.15,Trout,29368
+Marrow Corsair,monster,24,melee,170,21.2,0,0.82,Trout,18452
+Marrow Corsair,monster,24,ranged,200,18.0,0,0.93,Trout,21550
+Marrow Corsair,monster,24,magic,180,20.0,0,1.10,Trout,28491
+Snaggletine,boss,24,melee,28,128.6,0,11.07,Trout,15085
+Snaggletine,boss,24,ranged,34,105.9,0,10.29,Trout,18318
+Snaggletine,boss,24,magic,30,120.0,0,12.13,Trout,23947
+Mire Slime,monster,26,melee,104,34.6,0,0.94,Trout,18376
+Mire Slime,monster,26,ranged,142,25.4,0,1.18,Trout,25286
+Mire Slime,monster,26,magic,148,24.3,0,1.11,Trout,34944
+The Crooked Hind,boss,27,melee,30,120.0,0,7.13,Salmon,18607
+The Crooked Hind,boss,27,ranged,38,94.7,0,5.37,Salmon,23324
+The Crooked Hind,boss,27,magic,30,120.0,0,8.13,Salmon,26369
+Drowned Sailor,monster,28,melee,122,29.5,0,0.64,Salmon,18881
+Drowned Sailor,monster,28,ranged,158,22.8,0,0.73,Salmon,24408
+Drowned Sailor,monster,28,magic,192,18.8,0,0.61,Salmon,37968
+Barrow Skeleton,monster,30,melee,228,15.8,0,0.31,Salmon,31817
+Barrow Skeleton,monster,30,ranged,188,19.1,0,0.53,Salmon,26321
+Barrow Skeleton,monster,30,magic,164,22.0,0,0.80,Salmon,31897
+Vesska,boss,32,melee,26,138.5,0,9.08,Salmon,20748
+Vesska,boss,32,ranged,34,105.9,0,7.59,Salmon,25576
+Vesska,boss,32,magic,26,138.5,0,12.54,Salmon,29875
+Tide Siren,monster,33,melee,170,21.2,0,0.71,Salmon,25335
+Tide Siren,monster,33,ranged,242,14.9,0,0.40,Salmon,35777
+Tide Siren,monster,33,magic,184,19.6,0,0.48,Salmon,36653
+Skeleton Archer,monster,33,melee,184,19.6,0,0.54,Salmon,25609
+Skeleton Archer,monster,33,ranged,236,15.3,0,0.47,Salmon,32846
+Skeleton Archer,monster,33,magic,168,21.4,0,1.00,Salmon,33536
+Gallows Hound,monster,36,melee,160,22.5,0,1.13,Salmon,27560
+Gallows Hound,monster,36,ranged,204,17.6,0,1.00,Salmon,35210
+Gallows Hound,monster,36,magic,162,22.2,0,1.57,Salmon,39292
+Grave Ghoul,monster,37,melee,150,24.0,0,1.16,Salmon,26747
+Grave Ghoul,monster,37,ranged,198,18.2,0,1.04,Salmon,35230
+Grave Ghoul,monster,37,magic,140,25.7,0,2.06,Salmon,37176
+Moor Bandit,monster,39,melee,156,23.1,0,0.56,Lobster,29919
+Moor Bandit,monster,39,ranged,214,16.8,0,0.47,Lobster,40604
+Moor Bandit,monster,39,magic,144,25.0,0,0.90,Lobster,40245
+Mimic,monster,40,melee,96,37.5,0,0.79,Lobster,31553
+Mimic,monster,40,ranged,134,26.9,0,0.82,Lobster,44240
+Mimic,monster,40,magic,112,32.1,0,1.11,Lobster,49577
+Captain Morrow,boss,40,melee,26,138.5,0,5.62,Lobster,32401
+Captain Morrow,boss,40,ranged,32,112.5,0,5.38,Lobster,38865
+Captain Morrow,boss,40,magic,28,128.6,0,5.57,Lobster,43359
+Mourning Wraith,monster,42,melee,150,24.0,0,0.55,Lobster,30065
+Mourning Wraith,monster,42,ranged,212,17.0,0,0.36,Lobster,42003
+Mourning Wraith,monster,42,magic,172,20.9,0,0.47,Lobster,46997
+Orc Raider,monster,42,melee,150,24.0,0,0.44,Lobster,34669
+Orc Raider,monster,42,ranged,198,18.2,0,0.54,Lobster,45686
+Orc Raider,monster,42,magic,122,29.5,0,1.03,Lobster,41277
+Bandit Marksman,monster,43,melee,180,20.0,0,0.63,Lobster,35190
+Bandit Marksman,monster,43,ranged,234,15.4,0,0.54,Lobster,45659
+Bandit Marksman,monster,43,magic,154,23.4,0,1.04,Lobster,43140
+Tin Soldier,monster,44,melee,156,23.1,0,0.44,Lobster,34858
+Tin Soldier,monster,44,ranged,208,17.3,0,0.50,Lobster,46100
+Tin Soldier,monster,44,magic,180,20.0,0,0.43,Lobster,52341
+Hill Giant,monster,46,melee,98,36.7,0,0.67,Lobster,39260
+Hill Giant,monster,46,ranged,142,25.4,0,0.55,Lobster,56970
+Hill Giant,monster,46,magic,88,40.9,0,0.93,Lobster,48264
+Rust Hound,monster,47,melee,144,25.0,0,0.83,Lobster,34701
+Rust Hound,monster,47,ranged,198,18.2,0,0.73,Lobster,47687
+Rust Hound,monster,47,magic,176,20.5,0,0.84,Lobster,55202
+Nightblade,monster,48,melee,168,21.4,0,0.98,Lobster,35533
+Nightblade,monster,48,ranged,238,15.1,0,0.82,Lobster,50271
+Nightblade,monster,48,magic,162,22.2,0,1.33,Lobster,47628
+Sand Viper,monster,48,melee,164,22.0,0,0.95,Lobster,36650
+Sand Viper,monster,48,ranged,224,16.1,0,0.71,Lobster,49930
+Sand Viper,monster,48,magic,164,22.0,0,1.18,Lobster,50071
+Stone Troll,monster,50,melee,108,33.3,0,0.35,Swordfish,49194
+Stone Troll,monster,50,ranged,132,27.3,0,0.55,Swordfish,58822
+Stone Troll,monster,50,magic,120,30.0,0,0.32,Swordfish,65822
+Cog Spider,monster,50,melee,188,19.1,0,0.43,Swordfish,46902
+Cog Spider,monster,50,ranged,220,16.4,0,0.51,Swordfish,55084
+Cog Spider,monster,50,magic,198,18.2,0,0.53,Swordfish,61636
+Othric,boss,50,melee,30,120.0,0,4.13,Swordfish,49337
+Othric,boss,50,ranged,28,128.6,0,4.00,Swordfish,46510
+Othric,boss,50,magic,24,150.0,0,4.92,Swordfish,51786
+Tomb Scarab,monster,51,melee,132,27.3,0,0.38,Swordfish,46398
+Tomb Scarab,monster,51,ranged,174,20.7,0,0.43,Swordfish,60964
+Tomb Scarab,monster,51,magic,150,24.0,0,0.39,Swordfish,64322
+Headless Rider,monster,53,melee,152,23.7,0,0.79,Swordfish,51814
+Headless Rider,monster,53,ranged,192,18.8,0,0.64,Swordfish,65350
+Headless Rider,monster,53,magic,154,23.4,0,0.96,Swordfish,64603
+Boiler Golem,monster,53,melee,110,32.7,0,1.18,Swordfish,49982
+Boiler Golem,monster,53,ranged,138,26.1,0,1.09,Swordfish,62685
+Boiler Golem,monster,53,magic,136,26.5,0,1.18,Swordfish,73860
+Cairn Golem,monster,55,melee,90,40.0,0,0.42,Swordfish,40424
+Cairn Golem,monster,55,ranged,124,29.0,0,0.50,Swordfish,55388
+Cairn Golem,monster,55,magic,128,28.1,0,0.66,Swordfish,69035
+Dune Mummy,monster,55,melee,136,26.5,0,0.35,Swordfish,52680
+Dune Mummy,monster,55,ranged,168,21.4,0,0.46,Swordfish,65325
+Dune Mummy,monster,55,magic,162,22.2,0,0.58,Swordfish,74419
+Frost Wolf,monster,56,melee,170,21.2,0,0.45,Swordfish,51866
+Frost Wolf,monster,56,ranged,206,17.5,0,0.53,Swordfish,62717
+Frost Wolf,monster,56,magic,172,20.9,0,0.80,Swordfish,63732
+Brass Knight,monster,57,melee,94,38.3,0,0.89,Swordfish,38671
+Brass Knight,monster,57,ranged,132,27.3,0,0.92,Swordfish,53744
+Brass Knight,monster,57,magic,142,25.4,0,1.08,Swordfish,71409
+The Hangman,boss,57,melee,30,120.0,0,3.40,Shark,50895
+The Hangman,boss,57,ranged,34,105.9,0,3.41,Shark,59196
+The Hangman,boss,57,magic,24,150.0,0,6.50,Shark,53578
+Sun Priest,monster,59,melee,170,21.2,0,0.81,Swordfish,53047
+Sun Priest,monster,59,ranged,242,14.9,0,0.43,Swordfish,75829
+Sun Priest,monster,59,magic,134,26.9,0,0.91,Swordfish,59548
+Orc Warlord,monster,60,melee,134,26.9,0,0.63,Swordfish,60840
+Orc Warlord,monster,60,ranged,166,21.7,0,0.73,Swordfish,75154
+Orc Warlord,monster,60,magic,98,36.7,0,1.96,Swordfish,62314
+Jungle Panther,monster,60,melee,176,20.5,0,0.78,Swordfish,58998
+Jungle Panther,monster,60,ranged,216,16.7,0,0.81,Swordfish,72562
+Jungle Panther,monster,60,magic,144,25.0,0,1.78,Swordfish,66146
+The Foreman,boss,60,melee,26,138.5,0,6.00,Shark,52409
+The Foreman,boss,60,ranged,36,100.0,0,4.17,Shark,72376
+The Foreman,boss,60,magic,34,105.9,0,5.24,Shark,80648
+Ice Troll,monster,61,melee,96,37.5,0,0.46,Shark,61555
+Ice Troll,monster,61,ranged,126,28.6,0,0.44,Shark,79328
+Ice Troll,monster,61,magic,96,37.5,0,0.94,Shark,77796
+Grindlejaw,boss,62,melee,18,200.0,0,6.00,Shark,53258
+Grindlejaw,boss,62,ranged,24,150.0,0,5.00,Shark,64315
+Grindlejaw,boss,62,magic,20,180.0,0,7.10,Shark,68981
+Myconid,monster,63,melee,144,25.0,0,0.28,Shark,64816
+Myconid,monster,63,ranged,184,19.6,0,0.29,Shark,82881
+Myconid,monster,63,magic,152,23.7,0,0.62,Shark,85466
+Jackal Guard,monster,64,melee,128,28.1,0,1.11,Shark,61960
+Jackal Guard,monster,64,ranged,184,19.6,0,0.73,Shark,88673
+Jackal Guard,monster,64,magic,120,30.0,0,1.47,Shark,74890
+Venomfang,monster,64,melee,178,20.2,0,0.61,Shark,65852
+Venomfang,monster,64,ranged,228,15.8,0,0.61,Shark,83669
+Venomfang,monster,64,magic,156,23.1,0,1.22,Shark,75068
+Frost Elemental,monster,65,melee,144,25.0,0,0.81,Shark,59420
+Frost Elemental,monster,65,ranged,210,17.1,0,0.34,Shark,87298
+Frost Elemental,monster,65,magic,154,23.4,0,0.57,Shark,79833
+Cinder Imp,monster,66,melee,218,16.5,0,0.75,Shark,67318
+Cinder Imp,monster,66,ranged,276,13.0,0,0.41,Shark,84763
+Cinder Imp,monster,66,magic,196,18.4,0,0.71,Shark,77292
+Crystal Spider,monster,67,melee,142,25.4,0,0.85,Shark,61220
+Crystal Spider,monster,67,ranged,204,17.6,0,0.70,Shark,88262
+Crystal Spider,monster,67,magic,130,27.7,0,1.55,Shark,73905
+Canopy Stalker,monster,68,melee,154,23.4,0,0.56,Shark,71036
+Canopy Stalker,monster,68,ranged,212,17.0,0,0.51,Shark,98174
+Canopy Stalker,monster,68,magic,134,26.9,0,1.27,Shark,79318
+Rime Revenant,monster,69,melee,122,29.5,0,0.98,Shark,63165
+Rime Revenant,monster,69,ranged,178,20.2,0,0.74,Shark,91840
+Rime Revenant,monster,69,magic,108,33.3,0,1.70,Shark,72330
+Reef Stalker,monster,69,melee,136,26.5,0,0.57,Shark,64116
+Reef Stalker,monster,69,ranged,182,19.8,0,0.59,Shark,86366
+Reef Stalker,monster,69,magic,116,31.0,0,1.40,Shark,71843
+Sekhara,boss,69,melee,32,112.5,0,5.13,Anglerfish,70545
+Sekhara,boss,69,ranged,38,94.7,0,5.00,Anglerfish,83773
+Sekhara,boss,69,magic,44,81.8,0,3.95,Anglerfish,107909
+Hellhound,monster,70,melee,164,22.0,0,0.56,Shark,75841
+Hellhound,monster,70,ranged,200,18.0,0,0.78,Shark,92552
+Hellhound,monster,70,magic,166,21.7,0,1.12,Shark,92544
+Spore Lurker,monster,71,melee,150,24.0,0,0.33,Shark,99180
+Spore Lurker,monster,71,ranged,152,23.7,0,0.38,Shark,100175
+Spore Lurker,monster,71,magic,124,29.0,0,0.32,Shark,99261
+Rotwood Treant,monster,72,melee,98,36.7,0,0.33,Anglerfish,77058
+Rotwood Treant,monster,72,ranged,114,31.6,0,0.53,Anglerfish,89712
+Rotwood Treant,monster,72,magic,130,27.7,0,0.48,Anglerfish,115261
+Drowned Chorister,monster,72,melee,194,18.6,0,0.31,Anglerfish,82708
+Drowned Chorister,monster,72,ranged,256,14.1,0,0.21,Anglerfish,108836
+Drowned Chorister,monster,72,magic,180,20.0,0,0.22,Anglerfish,92992
+Magma Ooze,monster,73,melee,102,35.3,0,0.33,Anglerfish,77245
+Magma Ooze,monster,73,ranged,130,27.7,0,0.55,Anglerfish,98989
+Magma Ooze,monster,73,magic,170,21.2,0,0.48,Anglerfish,140938
+Ice Drake,monster,74,melee,108,33.3,0,0.69,Anglerfish,78346
+Ice Drake,monster,74,ranged,176,20.5,0,0.48,Anglerfish,127434
+Ice Drake,monster,74,magic,212,17.0,0,0.30,Anglerfish,164376
+Deep Gazer,monster,75,melee,152,23.7,0,0.36,Anglerfish,77399
+Deep Gazer,monster,75,ranged,256,14.1,0,0.15,Anglerfish,130267
+Deep Gazer,monster,75,magic,220,16.4,0,0.09,Anglerfish,125690
+Lantern Ray,monster,75,melee,154,23.4,0,0.27,Anglerfish,78465
+Lantern Ray,monster,75,ranged,258,14.0,0,0.26,Anglerfish,130726
+Lantern Ray,monster,75,magic,266,13.5,0,0.26,Anglerfish,145996
+Hollow Guard,monster,76,melee,96,37.5,0,0.35,Anglerfish,61232
+Hollow Guard,monster,76,ranged,160,22.5,0,0.30,Anglerfish,102053
+Hollow Guard,monster,76,magic,218,16.5,0,0.18,Anglerfish,150903
+Ember Elemental,monster,77,melee,152,23.7,0,0.72,Anglerfish,84022
+Ember Elemental,monster,77,ranged,208,17.3,0,0.44,Anglerfish,114551
+Ember Elemental,monster,77,magic,222,16.2,0,0.30,Anglerfish,135712
+Ymirra,boss,77,melee,22,163.6,0,4.82,Anglerfish,63187
+Ymirra,boss,77,ranged,32,112.5,0,4.00,Anglerfish,91909
+Ymirra,boss,77,magic,30,120.0,0,4.00,Anglerfish,98856
+Emerald Drake,monster,78,melee,112,32.1,0,1.20,Anglerfish,85463
+Emerald Drake,monster,78,ranged,184,19.6,0,0.72,Anglerfish,140585
+Emerald Drake,monster,78,magic,170,21.2,0,0.88,Anglerfish,142388
+Coral Golem,monster,78,melee,86,41.9,0,0.93,Anglerfish,83492
+Coral Golem,monster,78,ranged,130,27.7,0,0.69,Anglerfish,120041
+Coral Golem,monster,78,magic,212,17.0,0,0.18,Anglerfish,196909
+Lamp Thrall,monster,79,melee,130,27.7,0,0.40,Anglerfish,84139
+Lamp Thrall,monster,79,ranged,194,18.6,0,0.36,Anglerfish,126155
+Lamp Thrall,monster,79,magic,226,15.9,0,0.26,Anglerfish,164353
+Clockwork Sentinel,monster,80,melee,126,28.6,0,0.71,Anglerfish,96297
+Clockwork Sentinel,monster,80,ranged,158,22.8,0,0.63,Anglerfish,120984
+Clockwork Sentinel,monster,80,magic,212,17.0,0,0.35,Anglerfish,178174
+The Rotmother,boss,81,melee,16,225.0,0,5.13,Elderfin,90101
+The Rotmother,boss,81,ranged,26,138.5,0,3.77,Elderfin,123746
+The Rotmother,boss,81,magic,28,128.6,0,3.57,Elderfin,147910
+Fire Giant,monster,82,melee,112,32.1,0,0.75,Anglerfish,101222
+Fire Giant,monster,82,ranged,178,20.2,0,0.43,Anglerfish,159714
+Fire Giant,monster,82,magic,160,22.5,0,0.56,Anglerfish,161196
+Empty Diver,monster,82,melee,126,28.6,0,0.37,Anglerfish,93973
+Empty Diver,monster,82,ranged,164,22.0,0,0.46,Anglerfish,121685
+Empty Diver,monster,82,magic,206,17.5,0,0.39,Anglerfish,169569
+Regal Shade,monster,83,melee,158,22.8,0,0.38,Elderfin,94110
+Regal Shade,monster,83,ranged,216,16.7,0,0.21,Elderfin,127060
+Regal Shade,monster,83,magic,254,14.2,0,0.09,Elderfin,167814
+Star Stag,monster,85,melee,148,24.3,0,0.62,Elderfin,99782
+Star Stag,monster,85,ranged,220,16.4,0,0.48,Elderfin,146522
+Star Stag,monster,85,magic,208,17.3,0,0.45,Elderfin,157704
+The Lamplighter,boss,85,melee,26,138.5,0,4.54,Elderfin,96135
+The Lamplighter,boss,85,ranged,34,105.9,0,2.88,Elderfin,125715
+The Lamplighter,boss,85,magic,36,100.0,0,2.00,Elderfin,144365
+Old Fathom,boss,85,melee,26,138.5,0,3.23,Elderfin,95235
+Old Fathom,boss,85,ranged,36,100.0,0,2.61,Elderfin,127725
+Old Fathom,boss,85,magic,32,112.5,0,3.13,Elderfin,126170
+Court Magister,monster,86,melee,182,19.8,0,0.53,Elderfin,107851
+Court Magister,monster,86,ranged,288,12.5,0,0.19,Elderfin,170666
+Court Magister,monster,86,magic,204,17.6,0,0.25,Elderfin,141906
+Pit Fiend,monster,87,melee,128,28.1,0,0.73,Elderfin,107058
+Pit Fiend,monster,87,ranged,186,19.4,0,0.65,Elderfin,154816
+Pit Fiend,monster,87,magic,204,17.6,0,0.53,Elderfin,187276
+Grand Mimic,monster,88,melee,90,40.0,0,1.18,Elderfin,101704
+Grand Mimic,monster,88,ranged,130,27.7,0,0.89,Elderfin,145951
+Grand Mimic,monster,88,magic,156,23.1,0,0.62,Elderfin,193028
+Storm Elemental,monster,89,melee,144,25.0,0,0.83,Elderfin,103098
+Storm Elemental,monster,89,ranged,214,16.8,0,0.38,Elderfin,153082
+Storm Elemental,monster,89,magic,248,14.5,0,0.22,Elderfin,194083
+Seraph Husk,monster,89,melee,118,30.5,0,0.31,Elderfin,101524
+Seraph Husk,monster,89,ranged,228,15.8,0,0.26,Elderfin,183834
+Seraph Husk,monster,89,magic,192,18.8,0,0.28,Elderfin,175085
+Smoulderhorn,boss,90,melee,22,163.6,0,5.91,Abyssmaw,91316
+Smoulderhorn,boss,90,ranged,30,120.0,0,4.07,Abyssmaw,127235
+Smoulderhorn,boss,90,magic,32,112.5,0,4.06,Abyssmaw,142370
+Sky Wyvern,monster,92,melee,138,26.1,0,0.83,Elderfin,130175
+Sky Wyvern,monster,92,ranged,216,16.7,0,0.45,Elderfin,203771
+Sky Wyvern,monster,92,magic,200,18.0,0,0.65,Elderfin,204941
+Rift Crawler,monster,93,melee,154,23.4,0,0.56,Abyssmaw,113405
+Rift Crawler,monster,93,ranged,240,15.0,0,0.47,Abyssmaw,176188
+Rift Crawler,monster,93,magic,200,18.0,0,0.76,Abyssmaw,166054
+The Ashmother,boss,94,melee,22,163.6,0,6.64,Abyssmaw,107098
+The Ashmother,boss,94,ranged,36,100.0,0,3.33,Abyssmaw,172225
+The Ashmother,boss,94,magic,28,128.6,0,5.50,Abyssmaw,145474
+Starbound Sentinel,monster,95,melee,128,28.1,0,0.78,Abyssmaw,117763
+Starbound Sentinel,monster,95,ranged,212,17.0,0,0.45,Abyssmaw,196094
+Starbound Sentinel,monster,95,magic,186,19.4,0,0.63,Abyssmaw,189547
+Ysolde,boss,96,melee,18,200.0,0,9.00,Abyssmaw,86368
+Ysolde,boss,96,ranged,28,128.6,0,3.93,Abyssmaw,134471
+Ysolde,boss,96,magic,24,150.0,0,5.00,Abyssmaw,131862
+Void Gazer,monster,97,melee,148,24.3,0,0.47,Abyssmaw,120752
+Void Gazer,monster,97,ranged,268,13.4,0,0.14,Abyssmaw,218204
+Void Gazer,monster,97,magic,184,19.6,0,0.24,Abyssmaw,169207
+Dawn Construct,monster,98,melee,72,50.0,0,0.53,Abyssmaw,91199
+Dawn Construct,monster,98,ranged,138,26.1,0,0.39,Abyssmaw,172159
+Dawn Construct,monster,98,magic,150,24.0,0,0.51,Abyssmaw,203760
+Unwoven Knight,monster,101,melee,118,30.5,0,0.97,Abyssmaw,119502
+Unwoven Knight,monster,101,ranged,200,18.0,0,0.59,Abyssmaw,202641
+Unwoven Knight,monster,101,magic,174,20.7,0,0.90,Abyssmaw,194987
+Astraeon,boss,103,melee,18,200.0,0,10.78,Abyssmaw,100497
+Astraeon,boss,103,ranged,24,150.0,2,7.58,Abyssmaw,160143
+Astraeon,boss,103,magic,20,180.0,2,12.20,Abyssmaw,151049
+Abyssal Horror,monster,105,melee,84,42.9,0,1.05,Abyssmaw,131248
+Abyssal Horror,monster,105,ranged,136,26.5,0,0.90,Abyssmaw,212486
+Abyssal Horror,monster,105,magic,114,31.6,0,1.51,Abyssmaw,197605
+Tired Comet,monster,106,melee,120,30.0,0,1.33,Abyssmaw,112195
+Tired Comet,monster,106,ranged,190,18.9,0,0.58,Abyssmaw,178792
+Tired Comet,monster,106,magic,174,20.7,0,0.68,Abyssmaw,180459
+The First Echo,boss,108,melee,10,360.0,0,15.40,Abyssmaw,104898
+The First Echo,boss,108,ranged,18,200.0,0,9.44,Abyssmaw,149207
+The First Echo,boss,108,magic,16,225.0,0,14.13,Abyssmaw,149192
+Night Herald,monster,109,melee,98,36.7,0,1.04,Abyssmaw,105096
+Night Herald,monster,109,ranged,212,17.0,0,0.39,Abyssmaw,225375
+Night Herald,monster,109,magic,150,24.0,0,0.57,Abyssmaw,177943
+Void Drake,monster,110,melee,74,48.6,0,2.19,Abyssmaw,110876
+Void Drake,monster,110,ranged,160,22.5,0,0.91,Abyssmaw,237297
+Void Drake,monster,110,magic,112,32.1,0,1.70,Abyssmaw,184261
+Dusk Hart,monster,112,melee,106,34.0,0,1.74,Abyssmaw,121864
+Dusk Hart,monster,112,ranged,182,19.8,0,0.97,Abyssmaw,209910
+Dusk Hart,monster,112,magic,144,25.0,0,1.63,Abyssmaw,184311
+Lost Warden,monster,116,melee,42,85.7,0,2.05,Abyssmaw,57152
+Lost Warden,monster,116,ranged,112,32.1,0,1.09,Abyssmaw,150949
+Lost Warden,monster,116,magic,90,40.0,0,1.76,Abyssmaw,142427
+Nul’Vareth,boss,118,melee,10,360.0,0,26.20,Abyssmaw,77327
+Nul’Vareth,boss,118,ranged,20,180.0,0,12.10,Abyssmaw,138390
+Nul’Vareth,boss,118,magic,16,225.0,0,19.50,Abyssmaw,132300
+Hush Dragon,monster,121,melee,48,75.0,0,4.00,Abyssmaw,86440
+Hush Dragon,monster,121,ranged,112,32.1,0,1.52,Abyssmaw,201654
+Hush Dragon,monster,121,magic,72,50.0,0,3.00,Abyssmaw,150514

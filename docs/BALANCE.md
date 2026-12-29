@@ -4,11 +4,22 @@ The numbers behind each fight and each hour of training are in `BALANCE.csv`, wr
 
 **Levels.** `30 + 3.28 × level × 1.085^level` experience from each level to the next. The first ten levels are quick, and level 92 is halfway to 99, which is 10.7 million.
 
-**Past 99.** Everything a skill unlocks is open by 99. From there each level costs about what the last one before 99 did (955 thousand experience, rising to 1.17 million), so level 200 stands at 117.5 million. Each level adds 1.5% experience in its skill, for good, and 0.15% speed (combat skills add damage, accuracy, defence or health instead, 0.2 to 0.3% a level; prayer adds faith and farming adds harvest). The climb therefore gets quicker. With good equipment and full mastery, 99 to 200 takes 470 to 600 hours of idle time in a gathering skill, 215 to 340 when making things, and about 200 in Cartography.
+**Past 99.** Everything a skill unlocks is open by 99. From there each level costs about what the last one before 99 did (955 thousand experience, rising to 1.17 million), so level 200 stands at 117.5 million. Each level adds 1.5% experience in its skill, for good, and 0.15% speed (combat skills add damage, accuracy, defence or health instead, 0.2 to 0.3% a level; prayer adds faith and farming adds harvest). The climb therefore gets quicker. With no other help at all, 99 to 200 takes 490 to 680 hours of idle time in a gathering skill, 270 to 390 when making things, and about 230 in Cartography. Good equipment and full mastery take a fifth or more off that.
 
-**Level 200 weapons.** Against a level 95 foe the best weapons at 99 win 280 to 360 fights an hour. The 25 weapons at 200 win 350 to 540, with the ones from Ranged, Magic, Attack and Strength at the top and Oathwall trading damage for safety.
+**Level 200 weapons.** Against a level 95 foe the best weapons at 99 win 280 to 360 fights an hour. The 37 weapons at 200 do better still, with the ones from Ranged, Magic, Attack and Strength at the top and Oathwall trading damage for safety.
 
-**Training speed.** With the best activity open at every level and no bonuses, level 5 takes a minute or two, level 10 two to five minutes, level 20 about a quarter of an hour for gathering, level 50 one to three hours, and 99 between 88 and 130 hours for gathering skills and 53 to 74 for making things, which also need their materials gathered. Cartography is the quickest, at 45. Gear, mastery, pets, potions, talents and the house all shorten that. There is never a gap of more than sixteen levels between new things to do.
+**Training speed.** With the best activity open at every level and no bonuses, level 5 takes a minute or two, level 10 two to five minutes, level 20 about a quarter of an hour for gathering, level 50 one to three hours, and 99 between 96 and 133 hours for gathering skills and 53 to 74 for making things, which also need their materials gathered. Cartography and Prayer are the quickest, at 45 and 41. Gear, mastery, pets, potions, talents and the house all shorten that. There is never a gap of more than sixteen levels between new things to do.
+
+**The long road.** One account is meant to last. These are hours of idle time with no gear, mastery, pets or potions helping, so a real player is quicker, but the shape is honest:
+
+| | Hours |
+| --- | --- |
+| The 29 skills outside fighting, all to 99 | 2,430 |
+| The same 29, from 99 to 200 | 12,320 |
+| Gathering what the 81 great works of the nine kingdoms ask for, at the slowest pace | 1,710 |
+| One laurel (20 million experience past level 200, in any skill, without end) | 29 to 84 |
+
+At sixteen hours a day that is about five months to 99 in everything, and two years to 200. Fighting, the Great Hunt (a new beast each week, with no top rank), the harbour, the guilds and the rare drops all sit beside it, and the twelve festivals come round again every year.
 
 **The first hour.** `npx tsx tools/pacing.ts` plays a new character for an hour the way a curious player might. It should list about a hundred rewards, with never more than about three minutes between them.
 
@@ -22,4 +33,4 @@ The numbers behind each fight and each hour of training are in `BALANCE.csv`, wr
 
 **Gold.** Buyers pay half of value. The large sinks are bank space, the house and the later plots.
 
-**Seasons, daily tasks.** Free. No streaks, nothing is lost by missing a day, nothing on sale, and season rewards are looks and small supplies.
+**Seasons, daily tasks.** Free. No streaks, nothing is lost by missing a day, and season rewards are looks and small supplies.

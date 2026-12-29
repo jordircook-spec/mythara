@@ -37,7 +37,7 @@ export function hero(name: string, level: number, seed: number, style: Style = '
   for (const q of QUESTS) if (q.line === 'main' && g.meets(q.req) && level > 10) { s.questsDone[q.id] = s.clock * rnd(); g.dirty() }
   for (const q of QUESTS) if (g.meets(q.req) && q.minutes && rnd() < 0.7 && q.line !== 'hidden') { s.questsDone[q.id] = s.clock * rnd() }
   g.dirty(); g.checkUnlocks()
-  s.upgrades.bank = level > 40 ? 16 : 6
+  s.upgrades.bank = level > 40 ? 24 : 6
   g.dirty()
   // dressed for the level before the bank fills with everything else
   const wear = Object.keys(ITEMS).filter((i) => { const e = ITEMS[i].equip; return e && e.slot !== 'cape' && !['mythic', 'divine'].includes(ITEMS[i].rarity) && Object.keys(e.req).length && (e.slot === 'weapon' ? e.style === style : !e.for || e.for === style) && g.canEquip(i).ok })

@@ -18,8 +18,14 @@ The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](pr
 
 <p>
   <img src="docs/readme/1-skills.jpg" width="24%" alt="Mining, with every vein showing its own mastery">
-  <img src="docs/readme/2-combat.jpg" width="24%" alt="Fighting a boss">
-  <img src="docs/readme/3-world.jpg" width="24%" alt="The map of the forgotten kingdoms">
+  <img src="docs/readme/2-combat.jpg" width="24%" alt="Fighting Smoulderhorn, a boss">
+  <img src="docs/readme/3-world.jpg" width="24%" alt="The map, with eighteen regions">
+  <img src="docs/readme/9-kingdom.jpg" width="24%" alt="A kingdom standing again after four hundred years">
+</p>
+<p>
+  <img src="docs/readme/10-fair.jpg" width="24%" alt="The Fairground, with eight games to play">
+  <img src="docs/readme/11-harbour.jpg" width="24%" alt="The Harbour, and a ship of your own">
+  <img src="docs/readme/12-hunt.jpg" width="24%" alt="The Great Hunt: a new beast every week, stronger at every rank">
   <img src="docs/readme/7-sky.jpg" width="24%" alt="A constellation being put back, star by star">
 </p>
 <p>
@@ -31,22 +37,28 @@ The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](pr
 
 ## The game
 
-- **Pick something and let it run.** Every activity repeats by itself, up to 12 hours with the game closed and 32 with everything unlocked. Being away earns exactly what watching would.
-- **25 skills to 99, then on to 200.** Gathering, making and fighting feed each other: ore becomes bars, bars become blades, blades open the next valley. Reach 99 and the skill's cape is yours. Every level past it is a permanent bonus.
-- **25 weapons at level 200.** One for each skill, with its own look, power and special attack. An axe that grew. A scythe with the moon for a blade.
+- **Pick something and let it run.** Every activity repeats by itself, up to 12 hours with the game closed and longer as you unlock more. Being away earns exactly what watching would.
+- **37 skills to 99, then on to 200.** Mining, smithing, beekeeping, sailing, stargazing, minstrelsy. They feed each other: ore becomes bars, bars become blades, blades open the next valley. Reach 99 and the skill's cape is yours. Every level past it is a permanent bonus.
+- **37 weapons at level 200.** One for each skill, with its own look, power and special attack. An axe that grew. A ship's anchor. A quill.
 
-  <img src="docs/readme/legends.jpg" width="100%" alt="The 25 weapons, one for each skill at level 200">
+  <img src="docs/readme/legends.jpg" width="100%" alt="The 37 weapons, one for each skill at level 200">
 
-- **Mastery beyond the skill.** All 444 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
-- **Rare drops, logged.** 599 things to find: 548 in the item log, 26 capes and the 25 weapons above. There is also a boss log, relic sets, a bestiary and 26 pets. The odds are always shown.
-- **Real fights.** 73 creatures and 15 bosses with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself.
-- **A world to open.** 15 regions, 45 hidden places, 35 quests, 9 dungeons and an endless stair.
+- **161 quests.** Every one written by hand, and everybody has something to say. Some of it is even useful.
+- **Raise nine kingdoms.** They were forgotten, not destroyed. Put each one back a piece at a time, 81 great works in all, and each finished kingdom gives you something for good.
+- **Real fights.** 91 creatures and 21 bosses with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself.
+- **The Great Hunt.** A new beast every week, and every rank you beat makes the next one stronger. It has no top.
+- **The Fairground.** Eight games to play with your own hands, from Hook a Duck to Hens on the Roof, and a stall to spend the tickets at.
+- **A ship of your own.** Ten voyages, four parts to improve, and a log nobody else may read.
+- **Four guilds, twelve festivals, one long table.** Jobs that change, a calendar that turns, and guests who come for supper.
+- **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look and your scores are sent, and leaving deletes them.
+- **Mastery beyond the skill.** All 686 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
+- **Rare drops, logged.** 835 things to find: 760 in the item log, 38 capes and the 37 weapons above. There is also a boss log, relic sets, a bestiary and 46 pets. The odds are always shown.
+- **A world to open.** 18 regions, 54 hidden places, 12 dungeons and an endless stair.
 - **Mend the sky.** Stars fall while your hero works. Put them back, one at a time, and finish twelve constellations. Each one is a lasting bonus.
-- **Eight before you.** Eight letters are hidden in the world, from the eight who tried this first. The handwriting is familiar.
 - **Want it? Plan it.** Choose anything you can make and the game works out every step, from the ore in the ground, then does them all.
 - **Luck that remembers.** The longer a rare drop is overdue, the likelier it gets.
-- **A home.** Ten rooms to build, each making something else a little better, and a talent tree in three paths.
-- **Nothing to buy.** No adverts, no purchases, no streaks to lose. Daily tasks and the season track are free, and missing a day costs nothing.
+- **Made for years, not weeks.** Laurels past level 200, kingdoms to raise, a hunt with no top and a calendar that comes round again. The long road is measured in [Balance](docs/BALANCE.md).
+- **Free here, in your browser.** No adverts, nothing to buy, no streaks to lose. Missing a day costs nothing.
 
 The names, places, creatures and pictures were all made for this game.
 
@@ -65,6 +77,9 @@ npm test               # the rules: experience, offline time, fights, quests, sa
 npm run test:buttons   # presses every button on every page in a real browser
 npm run test:devices   # one account played from two devices, checking nothing is overwritten
 npm run test:offline   # opens the game, takes the connection away, and opens it again
+npm run test:moments   # checks the big cards can be seen on phones, tablets and computers
+npm run test:hiscores  # the Hi Scores rules, against a real database (needs PostgreSQL)
+npm run test:scores    # the Hi Scores pages, in a real browser
 npm run validate       # checks every table for broken references and missing pictures
 npm run balance        # plays fights with the real engine and prints the results
 ```
@@ -77,4 +92,4 @@ Needs Node 22 or newer. The browser tests need Playwright and its Chromium.
 
 ## More
 
-[Where things stand](DEVELOPMENT_STATUS.md) · [How it is built](docs/ARCHITECTURE.md) · [Balance](docs/BALANCE.md) with [every fight measured](docs/BALANCE.csv)
+[Where things stand](DEVELOPMENT_STATUS.md) · [How it is built](docs/ARCHITECTURE.md) · [Balance](docs/BALANCE.md) with [every fight measured](docs/BALANCE.csv) · [Hi Scores](docs/HISCORES.md)
