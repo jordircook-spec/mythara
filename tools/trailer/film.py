@@ -149,10 +149,13 @@ WORDS = []
 def say(a, b, text, **k): WORDS.append((a, b, text, k))
 
 
-def letters(F, text, font, px, gold, track, shade):
+def letters(F, text, font, px, gold, track, shade, most=1.):
     """a line of words drawn once: colour, solidity and where each letter begins"""
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
-    px = max(8, int(px * F.scale)); f = ImageFont.truetype(f'{F.W.dir}/{font}.ttf', px); t = track * px; x = 0; xs = []
+    px = max(8, int(px * F.scale)); f = ImageFont.truetype(f'{F.W.dir}/{font}.ttf', px)
+    wide = (f.getlength(text) + track * px * (len(text) - 1)) / F.w
+    if F.phone and wide > most: px = int(px * most / wide); f = ImageFont.truetype(f'{F.W.dir}/{font}.ttf', px)   # clear of the edges, however much it grows
+    t = track * px; x = 0; xs = []
     for i, c in enumerate(text): xs.append(x); x += f.getlength(text[i:i + 2]) - (f.getlength(text[i + 1:i + 2]) if i + 1 < len(text) else 0) + t
     pad = int(px * .9); w, h = int(x - t + 2 * pad), int(px * 1.35 + 2 * pad); m = Image.new('L', (w, h)); d = ImageDraw.Draw(m)
     for c, q in zip(text, xs): d.text((pad + q, pad), c, 255, f)
@@ -169,7 +172,7 @@ def lay(img, F, T):
     for a, b, text, k in WORDS:
         if not a <= T < b or k.get('only', F.pc and 'pc' or 'phone') != (F.pc and 'pc' or 'phone'): continue
         px = k.get('px', 90); px = px[F.phone] if isinstance(px, tuple) else px; y = k.get('y', .5); y = y[F.phone] if isinstance(y, tuple) else y; how = k.get('how', 'fade'); key = ('w', text, px, k.get('gold', False), k.get('font', 'cinzel7'))
-        col, M, sh, gl, pad, (w, h) = F.once(key, lambda: letters(F, text, k.get('font', 'cinzel7'), px, k.get('gold', False), k.get('track', .03), k.get('shade', 1.)))
+        col, M, sh, gl, pad, (w, h) = F.once(key, lambda: letters(F, text, k.get('font', 'cinzel7'), px, k.get('gold', False), k.get('track', .03), k.get('shade', 1.), .88 / (1 + (.03 * (b - a) if how == 'hit' else .035))))
         t, left = T - a, b - T; gone = soft(clamp(left / k.get('out', .35))); g = 0.
         if how == 'fade':
             r = clamp(t / k.get('in_', .8)) * 1.3; x = np.linspace(0, 1, w); show = np.clip((r - x) / .3, 0, 1) ** 1.4; show = show[None, :] * gone; z = 1 + .035 * t / max(1, b - a); g = .9 * np.clip(1 - np.abs(r - .15 - x) / .22, 0, 1)[None, :] * (r < 1.3)
