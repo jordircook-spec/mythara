@@ -21,3 +21,4 @@ tree=$(GIT_INDEX_FILE="$index" git write-tree); rm -f "$index"
 commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "${1:-Game built from $(git rev-parse --short HEAD)}")
 git update-ref refs/heads/gh-pages "$commit"
 echo "gh-pages holds the game built from $(git rev-parse --short HEAD). Publish it with: git push origin gh-pages"
+echo "Then refresh the first address too: tools/keep-old-address.sh <a clone of jordircook-spec.github.io>, and push that clone."

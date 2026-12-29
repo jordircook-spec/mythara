@@ -3,15 +3,15 @@
 **An idle fantasy RPG that keeps going when you put it down.** Four hundred years ago the sky broke. Train skills, forge gear, fight bosses and hunt rare drops, then put the stars back one at a time.
 
 <p align="center">
-  <a href="https://jordircook-spec.github.io/mythara/"><img src="docs/readme/play-now.png" width="300" alt="Play now"></a>
+  <a href="https://jordircook-spec.github.io/starmend/"><img src="docs/readme/play-now.png" width="300" alt="Play now"></a>
 </p>
 <p align="center"><b>Coming to iOS, Android and Steam. Play it free in your browser now.</b><br>The browser version runs on iPhone, Android and computers. For an app icon on an iPhone today, open it in Safari and tap Share → Add to Home Screen; on Android, open it in Chrome and tap ⋮ → Add to Home screen. Once opened, it also works with no signal.</p>
 
 ### Watch the trailer
 
 <p>
-  <a href="https://jordircook-spec.github.io/mythara/trailer/?pc"><img src="docs/readme/trailer-pc.jpg" width="66%" alt="Play the PC trailer"></a>
-  <a href="https://jordircook-spec.github.io/mythara/trailer/?phone"><img src="docs/readme/trailer-phone.jpg" width="21%" alt="Play the iPhone and Android trailer"></a>
+  <a href="https://jordircook-spec.github.io/starmend/trailer/?pc"><img src="docs/readme/trailer-pc.jpg" width="66%" alt="Play the PC trailer"></a>
+  <a href="https://jordircook-spec.github.io/starmend/trailer/?phone"><img src="docs/readme/trailer-phone.jpg" width="21%" alt="Play the iPhone and Android trailer"></a>
 </p>
 
 The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](promo/starmend-trailer-phone.mp4).
@@ -94,4 +94,4 @@ Needs Node 22 or newer (24 for the iPhone app). The browser tests need Playwrigh
 
 ## More
 
-[Where things stand](DEVELOPMENT_STATUS.md) · [How it is built](docs/ARCHITECTURE.md) · [Balance](docs/BALANCE.md) with [every fight measured](docs/BALANCE.csv) · [Hi Scores](docs/HISCORES.md) · [The iPhone app](docs/IPHONE.md) · [The Steam version](docs/STEAM.md) · [Privacy](https://jordircook-spec.github.io/mythara/privacy.html)
+[Where things stand](DEVELOPMENT_STATUS.md) · [How it is built](docs/ARCHITECTURE.md) · [Balance](docs/BALANCE.md) with [every fight measured](docs/BALANCE.csv) · [Hi Scores](docs/HISCORES.md) · [The iPhone app](docs/IPHONE.md) · [The Steam version](docs/STEAM.md) · [Privacy](https://jordircook-spec.github.io/starmend/privacy.html)
