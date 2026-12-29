@@ -1,6 +1,7 @@
 /** Every item in the game. Families are generated from the ladders in tiers.ts; the rest is written out by hand. */
 import type { Equip, ItemDef, ItemType, Mods, Rarity, SkillReq } from '../engine/types'
 import { ARMOUR, GEMS, HIDES, METALS, ROBES, WEAPONS, WOODS, guard, power } from './tiers'
+import { TRADE_ITEMS } from './trades'
 
 export const ITEMS: Record<string, ItemDef> = {}
 const R = (n: number) => Math.round(n)
@@ -56,7 +57,7 @@ for (const m of METALS) {
   const lv = m.level
   const cost = ITEMS[m.bar].value
   for (const [k, w] of Object.entries(WEAPONS)) {
-    const req: SkillReq = k === 'warhammer' || k === 'battleaxe' ? { attack: lv, strength: lv } : { attack: lv }
+    const req: SkillReq = k === 'warhammer' || k === 'battleaxe' || k === 'halberd' ? { attack: lv, strength: lv } : { attack: lv }
     add(`${m.id}_${k}`, `${m.name} ${w.name}`, 'weapon', m.rarity, cost * w.bars * 1.25, `${w.lore} ${m.lore}`, {
       tier: lv,
       equip: { slot: 'weapon', req, style: 'melee', kind: w.kind, speed: w.speed, twoHand: w.twoHand, acc: R(power(lv) * w.acc), str: R(power(lv) * w.str), passive: w.passive, passiveText: w.text, tier: lv },
@@ -204,6 +205,9 @@ const plain: [string, string, ItemType, Rarity, number, string][] = [
   ['pumpkin', 'Pumpkin', 'resource', 'uncommon', 48, 'Larger than strictly necessary.'],
   ['strawberry', 'Strawberry', 'resource', 'uncommon', 74, 'You ate one on the way back. Everyone does.'],
   ['melon', 'Melon', 'resource', 'rare', 130, 'Knock on it. It should answer.'],
+  ['hops', 'Hops', 'resource', 'common', 14, 'Bitter, papery and the reason for most village fêtes.'],
+  ['grapes', 'Frost Grapes', 'resource', 'uncommon', 58, 'Picked after the first frost, by people with no feeling in their fingers.'],
+  ['golden_egg', 'Golden Egg', 'treasure', 'epic', 7500, 'She was sitting on it. Now you know why she was like that.'],
   ['apple', 'Vale Apple', 'resource', 'common', 34, 'Crisp enough to hear across a field.'],
   ['sunfruit', 'Sunfruit', 'resource', 'rare', 110, 'Glows gently until eaten, and for a while after.'],
   ['starfruit', 'Starfruit', 'resource', 'epic', 300, 'Falls upward if you let go.'],
@@ -247,7 +251,7 @@ for (const [id, name, type, rarity, value, desc] of plain) add(id, name, type, r
 add('birds_nest', "Bird's Nest", 'treasure', 'uncommon', 60, 'Abandoned, you tell yourself. Open it to find seeds or something shiny.', { opens: 'birds_nest' })
 
 const SEEDS: [string, string, Rarity, number][] = [
-  ['potato', 'Potato', 'common', 2], ['wheat', 'Wheat', 'common', 3], ['carrot', 'Carrot', 'common', 5], ['cabbage', 'Cabbage', 'common', 8], ['tomato', 'Tomato', 'common', 14], ['pumpkin', 'Pumpkin', 'uncommon', 26], ['strawberry', 'Strawberry', 'uncommon', 44], ['melon', 'Melon', 'rare', 90],
+  ['potato', 'Potato', 'common', 2], ['wheat', 'Wheat', 'common', 3], ['carrot', 'Carrot', 'common', 5], ['cabbage', 'Cabbage', 'common', 8], ['tomato', 'Tomato', 'common', 14], ['pumpkin', 'Pumpkin', 'uncommon', 26], ['strawberry', 'Strawberry', 'uncommon', 44], ['melon', 'Melon', 'rare', 90], ['hops', 'Hop', 'common', 6], ['grapes', 'Grape', 'uncommon', 30],
   ['dawnleaf', 'Dawnleaf', 'common', 14], ['bitterroot', 'Bitterroot', 'common', 32], ['silverthyme', 'Silverthyme', 'common', 60], ['emberwort', 'Emberwort', 'uncommon', 110], ['frostsage', 'Frostsage', 'uncommon', 190], ['nightbloom', 'Nightbloom', 'rare', 340], ['dragonmoss', 'Dragonmoss', 'rare', 580], ['soulvine', 'Soulvine', 'epic', 980],
 ]
 for (const [id, name, rarity, value] of SEEDS) add(`${id}_seed`, `${name} Seed`, 'seed', rarity, value, 'Plant it at your farm. It grows while you are away.', { seed: id })
@@ -313,6 +317,9 @@ add('tome_of_curses', 'Tome of Curses', 'tome', 'epic', 9000, 'Teaches the deepe
 add('tome_of_wards', 'Tome of Wards', 'tome', 'epic', 9000, 'Teaches the greater wards.', { untradeable: true })
 add('tome_of_ancients', 'Tome of the Ancients', 'tome', 'legendary', 30000, 'Teaches the ancient spellbook.', { untradeable: true })
 
+// ---------------------------------------------------------------- the twelve newer trades
+for (const [id, name, type, rarity, value, desc, more] of TRADE_ITEMS) add(id, name, type, rarity, value, desc, more)
+
 // ---------------------------------------------------------------- one-of-a-kind equipment
 type U = { slot: Equip['slot']; lv: number; rarity: Rarity; desc: string; text?: string; eq: Partial<Equip>; value?: number; req?: SkillReq }
 const U: Record<string, [string, U]> = {
@@ -365,6 +372,25 @@ const U: Record<string, [string, U]> = {
   echo_mantle: ['Echo Mantle', { slot: 'cape', lv: 95, rarity: 'mythic', desc: 'It moves a moment after you do.', text: '+8% damage, +8% health', eq: { def: [30, 30, 30], mods: { 'dmg.all': 8, 'hp.pct': 8 } } }],
   wardens_plate: ["Warden's Plate", { slot: 'body', lv: 76, rarity: 'legendary', desc: "Issued to the Empress's guard, who are still on duty.", text: '+10% health, 5% damage reduction', eq: { def: [90, 92, 52], mods: { 'hp.pct': 10, dr: 5 } } }],
   moonsilk_mantle: ['Moonsilk Mantle', { slot: 'cape', lv: 48, rarity: 'epic', desc: 'Sewn by lamplight, for the dark.', text: '+6% magic damage, artisan skills are 4% faster', eq: { def: [8, 8, 16], mods: { 'dmg.magic': 6, 'speed.artisan': 4 } } }],
+  hindhorn: ['Hindhorn', { slot: 'weapon', lv: 24, rarity: 'rare', desc: 'One tine of the Crooked Hind. It is still looking for the rest of her.', text: 'The first blow on each foe cannot miss and lands for 140% more', eq: { style: 'melee', kind: 'spear', speed: 2500, acc: 30, str: 30, passive: ['first', 140] } }],
+  dapple_cloak: ['Dapple Cloak', { slot: 'cape', lv: 24, rarity: 'rare', desc: 'Stand among leaves and people start talking about you as if you had left.', text: '+4% dodge, hunting and ranching are 6% faster', eq: { def: [6, 8, 6], mods: { evade: 4, 'speed.hunter': 6, 'speed.ranching': 6 } } }],
+  mimic_lid: ["Mimic's Lid", { slot: 'shield', lv: 36, rarity: 'rare', desc: 'It bites the hand that holds it, but only in a friendly way.', text: '+20% gold from monsters, reflects 6% of melee damage', eq: { def: [30, 26, 20], mods: { 'gold.monster': 20, thorns: 6 } } }],
+  ringmasters_hat: ["Ringmaster's Hat", { slot: 'head', lv: 50, rarity: 'epic', desc: 'There is something alive in it. It takes requests.', text: '+8% gold, +25% earnings from performing', eq: { def: [20, 20, 24], mods: { 'gold.all': 8, 'gold.minstrelsy': 25 } } }],
+  knife_wheel: ["Knife-Thrower's Wheel", { slot: 'weapon', lv: 50, rarity: 'epic', desc: 'The volunteer was very brave. The volunteer was a mannequin.', text: 'Always comes back. 40% chance to strike again for half damage', eq: { style: 'ranged', kind: 'chakram', speed: 2100, noAmmo: true, acc: 58, str: 46, passive: ['bounce', 40] } }],
+  brass_knocker: ['Brass Knocker', { slot: 'weapon', lv: 56, rarity: 'epic', desc: 'It came off a very large door. Something will want it back.', text: '14% chance to stun for 2 seconds, +4% accuracy', eq: { style: 'melee', kind: 'mace', speed: 2800, acc: 66, str: 74, passive: ['stun', 14], mods: { 'acc.melee': 4 } } }],
+  foremans_handshake: ["Foreman's Handshake", { slot: 'weapon', lv: 58, rarity: 'epic', desc: 'Firm.', text: '+6% damage for each hit in a row, up to +60%', eq: { style: 'melee', kind: 'claws', speed: 1600, twoHand: true, acc: 72, str: 44, passive: ['combo', 6] } }],
+  punch_card: ['Punch Card', { slot: 'amulet', lv: 55, rarity: 'epic', desc: 'Two hundred and eleven years without a day off. It is one hole short of a free one.', text: 'Making things is 8% faster', eq: { mods: { 'speed.artisan': 8 } } }],
+  choir_wand: ['Wand of the Drowned Choir', { slot: 'weapon', lv: 74, rarity: 'epic', desc: 'It hums the alto part.', text: '30% chance that a spell costs no runes, +4% magic damage', eq: { style: 'magic', kind: 'wand', speed: 2400, acc: 90, str: 25, passive: ['spark', 30], mods: { 'dmg.magic': 4 } } }],
+  fathoms_tooth: ["Fathom's Tooth", { slot: 'weapon', lv: 80, rarity: 'legendary', desc: 'He had four hundred. He has asked for this one back twice.', text: 'The first blow on each foe cannot miss and lands for 180% more. +8% melee damage', eq: { style: 'melee', kind: 'spear', speed: 2500, acc: 110, str: 112, passive: ['first', 180], mods: { 'dmg.melee': 8 } } }],
+  pearl_diadem: ['Pearl Diadem', { slot: 'head', lv: 80, rarity: 'legendary', desc: 'Worn by the last mayor of the Sunken Reach, who said the water would go down.', text: '+11% magic damage, +40% regeneration', eq: { for: 'magic', acc: 34, str: 8, def: [30, 30, 58], mods: { 'dmg.magic': 11, regen: 40 } }, req: { magic: 80 } }],
+  deep_lure: ['Deep Lure', { slot: 'ring', lv: 76, rarity: 'legendary', desc: 'It has a little light on it. Things come to look.', text: 'Fishing and diving are 12% faster, +6% rare find', eq: { mods: { 'speed.fishing': 12, 'speed.diving': 12, rare: 6 } } }],
+  ashfall: ['Ashfall', { slot: 'weapon', lv: 90, rarity: 'legendary', desc: 'Swing it and it snows, warmly.', text: '25% chance to drive the foe back a second, +8% melee damage', eq: { style: 'melee', kind: 'halberd', speed: 3700, twoHand: true, acc: 124, str: 236, passive: ['reach', 25], mods: { 'dmg.melee': 8 } }, req: { attack: 90, strength: 90 } }],
+  dragonthroat: ['Dragonthroat', { slot: 'weapon', lv: 90, rarity: 'legendary', desc: 'Squeeze gently. It coughs.', text: '35% chance to set the foe alight, +6% ranged damage', eq: { style: 'ranged', kind: 'crossbow', speed: 3100, acc: 124, str: 128, passive: ['burn', 35], mods: { 'dmg.ranged': 6 } } }],
+  ashmothers_scale: ["Ashmother's Scale", { slot: 'shield', lv: 88, rarity: 'legendary', desc: 'It is warm on the inside, where the eggs were.', text: '7% damage reduction, 45% less damage from fire', eq: { def: [92, 90, 70], mods: { dr: 7, 'ward.ember': 45 } } }],
+  nought: ['Nought', { slot: 'weapon', lv: 99, rarity: 'divine', desc: 'Two hands’ worth of nothing at all, sharpened.', text: '+8% damage for each hit in a row, up to +80%. +12% damage', eq: { style: 'melee', kind: 'claws', speed: 1600, twoHand: true, acc: 190, str: 142, passive: ['combo', 8], mods: { 'dmg.all': 12 } } }],
+  comet_wheel: ['Comet Wheel', { slot: 'weapon', lv: 99, rarity: 'divine', desc: 'It goes all the way round. You just have to wait.', text: 'Always comes back. 50% chance to strike again for half damage. +12% ranged damage', eq: { style: 'ranged', kind: 'chakram', speed: 2000, noAmmo: true, acc: 185, str: 184, passive: ['bounce', 50], mods: { 'dmg.ranged': 12 } } }],
+  long_count: ['The Long Count', { slot: 'weapon', lv: 99, rarity: 'divine', desc: 'One notch for every star. You add the last one yourself.', text: '45% chance that a spell costs no runes. +15% magic damage', eq: { style: 'magic', kind: 'wand', speed: 2300, acc: 180, str: 44, passive: ['spark', 45], mods: { 'dmg.magic': 15 } } }],
+  uncounted_shroud: ['Shroud of the Uncounted', { slot: 'cape', lv: 98, rarity: 'mythic', desc: 'There are names sewn into the lining, in a great many hands.', text: '+8% damage, +8% dodge, +4% experience in everything', eq: { def: [34, 34, 40], mods: { 'dmg.all': 8, evade: 8, 'xp.all': 4 } } }],
   travellers_cloak: ["Traveller's Cloak", { slot: 'cape', lv: 1, rarity: 'common', desc: 'It was around your shoulders when they found you.', text: '+2% experience in everything', eq: { def: [2, 2, 2], mods: { 'xp.all': 2 } } }],
 }
 const RV: Record<Rarity, number> = { common: 1, uncommon: 3, rare: 9, epic: 24, legendary: 60, mythic: 150, divine: 400 }

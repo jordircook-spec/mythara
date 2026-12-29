@@ -1,11 +1,15 @@
 import { ACTIVITIES, ACTIVITY, PLOTS } from '../../data/activities'
 import { ITEMS } from '../../data/items'
+import { VOYAGE } from '../../data/harbour'
 import { MONSTERS } from '../../data/monsters'
 import { QUESTS } from '../../data/quests'
+import { KINGDOMS } from '../../data/road'
 import { SKILL, SKILL_IDS } from '../../data/skills'
 import { skyAt } from '../../data/sky'
 import { NPC } from '../../data/world'
 import { taskName } from '../../engine/game'
+import * as P from '../../engine/places'
+import * as R from '../../engine/road'
 import type { SkillId } from '../../engine/types'
 import { masteryProgress, progress, TOP_LEVEL } from '../../engine/xp'
 import { dur, fmt } from '../format'
@@ -30,6 +34,7 @@ export function Home() {
   const a = t?.kind === 'skill' ? ACTIVITY[t.id] : null
   const crops = PLOTS.map((p) => g.plotState(p.id)).filter(Boolean), ripe = crops.filter((c) => c!.ready).length
   const hunt = MONSTERS.filter((m) => m.boss && g.s.regions[m.region] && g.meets(m.req) && !g.s.kills[m.id] && m.level <= g.combatLevel() + 15).sort((x, y) => x.level - y.level)[0]
+  const rise = KINGDOMS.find((k) => R.canStart(g, k).ok && !R.whole(g, k.id) && R.canRaise(g, k.id).ok) ?? KINGDOMS.find((k) => R.canStart(g, k).ok && !R.whole(g, k.id)), fest = R.festivalNow(g)
   const near = nearly(), sk = skyAt(s.sky.lit)
   return (
     <>
@@ -48,8 +53,15 @@ export function Home() {
             {crops.length > 0 && <button type="button" class={`rowcard ${ripe ? 'on' : ''}`} onClick={() => go('skill', 'farming')}><Art k="skills/farming" s={42} /><span><b>{ripe ? `${ripe} plot${ripe > 1 ? 's' : ''} ready to harvest` : 'Your crops are growing'}</b><small>{ripe ? 'They will keep' : `Next in ${dur(Math.min(...crops.filter((c) => !c!.ready).map((c) => c!.left)))}`}</small></span></button>}
             {!crops.length && <button type="button" class="rowcard" onClick={() => go('skill', 'farming')}><Art k="skills/farming" s={42} /><span><b>Your fields are empty</b><small>Crops grow while you do other things</small></span></button>}
             {s.expeditions.map((x, i) => <button type="button" class={`rowcard ${g.expeditionReady(i) ? 'on' : ''}`} key={i} onClick={() => go('dungeons', 'expeditions')}><Art k="items/treasure_map_1" s={42} /><span><b>{g.expeditionReady(i) ? 'A party is back' : 'A party is out'}</b><small>{g.expeditionReady(i) ? 'See what they found' : `Back in ${dur(x.ms - (s.clock - x.at))}`}</small></span></button>)}
+            {s.harbour.out && <button type="button" class={`rowcard ${P.home(g) ? 'on' : ''}`} onClick={() => go('harbour')}><Art k={`ships/ship_${s.harbour.ship.hull ?? 0}`} s={42} /><span><b>{P.home(g) ? `${s.harbour.name} is home` : `${s.harbour.name} is at sea`}</b><small>{P.home(g) ? `Back from ${VOYAGE[s.harbour.out.id].name}` : `${VOYAGE[s.harbour.out.id].name}, back in ${dur(s.harbour.out.ms - (s.clock - s.harbour.out.at))}`}</small></span></button>}
+            {!s.harbour.out && (s.harbour.ship.hull ?? 0) > 0 && <button type="button" class="rowcard" onClick={() => go('harbour')}><Art k={`ships/ship_${s.harbour.ship.hull}`} s={42} /><span><b>{s.harbour.name} is in harbour</b><small>Bored. Send her somewhere</small></span></button>}
+            {R.crateDays(g) > 0 && <button type="button" class="rowcard on" onClick={() => go('kingdoms')}><Art k="items/casket_2" s={42} /><span><b>Crates on the doorstep</b><small>From the kingdoms you put back</small></span></button>}
+            {P.jobReady(g) > 0 && <button type="button" class="rowcard on" onClick={() => go('guilds')}><Art k="items/guild_seal" s={42} /><span><b>{P.jobReady(g)} guild {P.jobReady(g) === 1 ? 'request' : 'requests'} to hand in</b><small>The Guild Hall</small></span></button>}
             {s.contract && <button type="button" class="rowcard" onClick={() => go('skill', 'slayer')}><Art k="skills/slayer" s={42} /><span><b>Contract: {MONSTERS.find((m) => m.id === s.contract!.monster)!.name}</b><small>{s.contract.left} of {s.contract.n} to go</small></span></button>}
             {(g.s.sky.found > 0 || g.s.sky.lit > 0) && <button type="button" class={`rowcard ${s.sky.found ? 'on' : ''}`} onClick={() => go('sky')}><Art k="items/star_fragment" s={42} /><span><b>{s.sky.found ? `${fmt(s.sky.found)} star${s.sky.found > 1 ? 's' : ''} to put back` : 'The sky is healing'}</b><small>{sk.now ? `${sk.now.name}: ${sk.into} of ${sk.now.stars.length}` : 'Every constellation is whole'}</small></span></button>}
+            {rise && <button type="button" class={`rowcard ${R.canRaise(g, rise.id).ok ? 'on' : ''}`} onClick={() => go('kingdoms', rise.id)}><Art k="items/meridian_shard" s={42} /><span><b>{rise.name}: {R.work(g, rise.id)!.name}</b><Bar pct={R.workPct(g, rise.id) * 100} cls="mini gold" /><small>{R.canRaise(g, rise.id).ok ? 'Everything is there. Raise it' : `${R.worksDone(g, rise.id)} of ${rise.works.length} raised`}</small></span></button>}
+            <button type="button" class={`rowcard ${R.pageReady(g) ? 'on' : ''}`} onClick={() => go('almanac')}><Art k={`almanac/${fest.id}`} s={42} /><span><b>{fest.name}</b><small>{R.pageReady(g) ? 'Something on this month’s page is finished' : `${s.almanac.tasks.filter((x) => x.claimed).length} of ${fest.tasks.length} on this month’s page`}</small></span></button>
+            {g.combatLevel() >= 12 && <button type="button" class="rowcard" onClick={() => go('hunt')}><Art k={R.huntNow(g).beast.art} s={42} /><span><b>This week’s hunt: {R.huntNow(g).beast.name}</b><small>{R.huntNow(g).omen.name}. {s.hunt.best ? `Your best is rank ${s.hunt.best}` : 'Not hunted yet'}</small></span></button>}
             {hunt && <button type="button" class="rowcard" onClick={() => open(() => <MonsterSheet m={hunt} />)}><Art k={hunt.art} s={48} /><span><b>{hunt.name}</b><small>{hunt.boss!.title}, never defeated by you. Level {hunt.level}</small></span></button>}
           </div></Panel>
           <Panel title="Lately">{app.feed.length ? <div class="feed">{app.feed.slice(0, 8).map((f) => <p key={f.id} class={f.tone ? `t-${f.tone}` : ''}><Art k={f.icon} s={28} />{f.text}</p>)}</div> : <p class="dim">Levels, rare finds and discoveries appear here.</p>}</Panel>

@@ -4,6 +4,11 @@
  * would implement the same four methods (see docs/ARCHITECTURE.md); none exists yet and the game never claims one does.
  */
 import { ACTIVITY, PLOTS, CROP } from '../data/activities'
+import { GAME } from '../data/fair'
+import { GUILD } from '../data/guilds'
+import { PART, VOYAGE } from '../data/harbour'
+import { ALMANAC, FESTIVAL, KINGDOM } from '../data/road'
+import { RANK_COST, SOCKET } from '../data/table'
 import { ITEMS } from '../data/items'
 import '../data/capes'
 import '../data/legends'
@@ -123,6 +128,28 @@ export function repair(raw: unknown): Save {
   s.junk = counts(r.junk, item) as Save['junk']
   s.letters = counts(r.letters, (id) => id in LETTER)
   s.page = typeof r.page === 'string' ? r.page.slice(0, 600) : ''
+  const tb = obj(r.table), hb = obj(r.harbour), fr = obj(r.fair), gu = obj(r.guilds)
+  const ranks = counts(tb.ranks, (id) => !!ITEMS[id]?.sigil, RANK_COST.length)
+  s.table = { ranks, sockets: Object.fromEntries(Object.entries(obj(tb.sockets)).filter(([k, id]) => SOCKET[k] && ranks[id as string] && ITEMS[id as string].sigil!.socket === SOCKET[k].kind)) as Record<string, string> }
+  const out = obj(hb.out), log = Array.isArray(hb.log) ? (hb.log as Save['harbour']['log']) : []
+  s.harbour = {
+    name: typeof hb.name === 'string' && hb.name.trim() ? hb.name.slice(0, 24) : base.harbour.name, ship: counts(hb.ship, (id) => id in PART, 5), been: counts(hb.been, (id) => id in VOYAGE), curios: counts(hb.curios, (id) => id in VOYAGE) as Record<string, 1>,
+    out: typeof out.id === 'string' && VOYAGE[out.id] ? { id: out.id, at: num(out.at, 0, 1e14, s.clock), ms: num(out.ms, 0, 40 * 3_600_000, 0) } : null, log: log.filter((x) => VOYAGE[x?.id] && VOYAGE[x.id].log[x.line]).slice(0, 60),
+  }
+  s.fair = { goes: counts(fr.goes, (id) => id in GAME), best: counts(fr.best, (id) => id in GAME, 1e6), medals: counts(fr.medals, (id) => id in GAME, 3) }
+  s.guilds = { rep: counts(gu.rep, (id) => id in GUILD), done: counts(gu.done, (id) => id in GUILD), jobs: Object.fromEntries(Object.entries(obj(gu.jobs)).filter(([id, l]) => id in GUILD && Array.isArray(l)).map(([id, l]) => [id, (l as Save['guilds']['jobs'][string]).filter((j) => j && typeof j.stat === 'string' && j.goal > 0)])) }
+  const rd = obj(r.road), al = obj(r.almanac), hu = obj(r.hunt)
+  const works = Object.fromEntries(Object.entries(counts(rd.works, (id) => id in KINGDOM)).map(([id, n]) => [id, Math.min(n, KINGDOM[id].works.length)]))
+  s.road = {
+    works, sent: Math.floor(num(rd.sent, 0, 1e6, 0)),
+    given: Object.fromEntries(Object.entries(obj(rd.given)).filter(([id]) => id in KINGDOM && KINGDOM[id].works[works[id] ?? 0]).map(([id, pot]) => { const want = Object.fromEntries(KINGDOM[id].works[works[id] ?? 0].cost); return [id, Object.fromEntries(Object.entries(counts(pot, (i) => i in want)).map(([i, n]) => [i, Math.min(n, want[i])]))] })),
+  }
+  const lines = Array.isArray(al.tasks) ? (al.tasks as Save['almanac']['tasks']) : [], fest = ALMANAC[Number(String(al.key ?? '').split('-')[1]) - 1]
+  s.almanac = {
+    key: fest && lines.length === fest.tasks.length ? String(al.key) : '', tasks: fest && lines.length === fest.tasks.length ? lines.map((x) => ({ from: num(x?.from, 0, 1e15, 0), ...(x?.claimed && { claimed: 1 as const }) })) : [],
+    stamps: Object.fromEntries(Object.entries(obj(al.stamps)).filter(([id, l]) => id in FESTIVAL && Array.isArray(l)).map(([id, l]) => [id, [...new Set((l as number[]).filter((y) => y >= 2024 && y < 2200))]])),
+  }
+  s.hunt = { best: Math.floor(num(hu.best, 0, 1e5, 0)), week: typeof hu.week === 'string' ? hu.week : '', top: Math.floor(num(hu.top, 0, 1e5, 0)), paid: Math.floor(num(hu.paid, 0, 1e5, 0)), from: Math.max(1, Math.floor(num(hu.from, 1, 1e5, 1))) }
   if (s.plan && (!ITEMS[s.plan.item] || !(s.plan.n > 0))) s.plan = null
   const real = (t: Save['task']) => !!t && (t.kind === 'skill' ? t.id in ACTIVITY : t.kind === 'dungeon' ? t.id in DUNGEON : t.id in MONSTER)
   s.queue = s.queue.filter(real)

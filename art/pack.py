@@ -7,13 +7,16 @@ Small pictures share sheets of 64, grouped so that a page only needs one or two.
 import hashlib
 import io
 import json, math, os, re, sys
+from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.environ.get('FORGE_CACHE', os.path.join(HERE, '.cache'))
 OUT = os.path.join(HERE, '..', 'public', 'art')
 TILE, GRID = 192, 8
-SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'season')
+SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'season', 'curios', 'almanac')
+# the pieces the fair's games are played with: they must all be there the moment a game starts
+PIECE = re.compile(r'fair/[sc]_')
 METAL = 'bronze iron steel mithril adamantite runic dragon ancient celestial abyssal eternal'.split()
 WOOD = 'pine oak willow maple yew magic ancientwood corrupted world'.split()
 
@@ -45,6 +48,39 @@ def molten(im):
     return Image.fromarray(((a * (1 - w * .92) + core * w * .92).clip(0, 1) * 255).round().astype('u1'))
 
 
+def sheet(n, pile):
+    out = Image.new('RGBA', (TILE * GRID, TILE * GRID))
+    for i, k in enumerate(pile):
+        im = Image.open(os.path.join(CACHE, k + '.png')).convert('RGBA')
+        if im.size != (TILE, TILE):
+            im = im.resize((TILE, TILE), Image.LANCZOS)
+        badge = os.path.join(CACHE, k.replace('capes/', 'skills/') + '.png')
+        if k.startswith('capes/') and os.path.exists(badge):     # every cape carries the emblem of its own skill
+            b = Image.open(badge).convert('RGBA').resize((84, 84), Image.LANCZOS)
+            im.alpha_composite(b, (TILE // 2 - 40, TILE // 2 - 34))
+        out.paste(im, ((i % GRID) * TILE, (i // GRID) * TILE))
+    buf = io.BytesIO()
+    out.save(buf, 'WEBP', quality=84, method=6, alpha_quality=90)
+    # named after its contents, so a browser never pairs an old sheet with new positions
+    name = f'sheet-{n}-{hashlib.md5(buf.getvalue()).hexdigest()[:8]}.webp'
+    with open(os.path.join(OUT, name), 'wb') as f:
+        f.write(buf.getvalue())
+    return name
+
+
+def large(k):
+    im = Image.open(os.path.join(CACHE, k + '.png'))
+    im = im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') else im.convert('RGB')
+    if im.mode == 'RGBA' and im.getextrema()[3][0] == 255:
+        im = im.convert('RGB')
+    if k == 'regions/cinderforge':
+        im = molten(im)
+    p = os.path.join(OUT, k + '.webp')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    im.save(p, quality=84, method=6, alpha_quality=90)
+    return k, [im.width, im.height]
+
+
 def main():
     keys = []
     for d, _, fs in os.walk(CACHE):
@@ -52,43 +88,23 @@ def main():
             if f.endswith('.png'):
                 keys.append(os.path.relpath(os.path.join(d, f), CACHE)[:-4])
     os.makedirs(OUT, exist_ok=True)
-    small = sorted((k for k in keys if k.split('/')[0] in SHEETED), key=shelf)
-    big = sorted(k for k in keys if k.split('/')[0] not in SHEETED)
+    is_small = lambda k: k.split('/')[0] in SHEETED or bool(PIECE.match(k))
+    small = sorted((k for k in keys if is_small(k)), key=shelf)
+    big = sorted(k for k in keys if not is_small(k))
     man = {'grid': GRID, 'sheets': [], 'at': {}, 'big': {}}
     made = set()
     per = GRID * GRID
-    for n in range(math.ceil(len(small) / per)):
-        sheet = Image.new('RGBA', (TILE * GRID, TILE * GRID))
-        for i, k in enumerate(small[n * per:(n + 1) * per]):
-            im = Image.open(os.path.join(CACHE, k + '.png')).convert('RGBA')
-            if im.size != (TILE, TILE):
-                im = im.resize((TILE, TILE), Image.LANCZOS)
-            badge = os.path.join(CACHE, k.replace('capes/', 'skills/') + '.png')
-            if k.startswith('capes/') and os.path.exists(badge):     # every cape carries the emblem of its own skill
-                b = Image.open(badge).convert('RGBA').resize((84, 84), Image.LANCZOS)
-                im.alpha_composite(b, (TILE // 2 - 40, TILE // 2 - 34))
-            sheet.paste(im, ((i % GRID) * TILE, (i // GRID) * TILE))
-            man['at'][k] = n * per + i
-        buf = io.BytesIO()
-        sheet.save(buf, 'WEBP', quality=84, method=6, alpha_quality=90)
-        # named after its contents, so a browser never pairs an old sheet with new positions
-        name = f'sheet-{n}-{hashlib.md5(buf.getvalue()).hexdigest()[:8]}.webp'
-        with open(os.path.join(OUT, name), 'wb') as f:
-            f.write(buf.getvalue())
-        man['sheets'].append(name)
-        made.add(name)
-    for k in big:
-        im = Image.open(os.path.join(CACHE, k + '.png'))
-        im = im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') else im.convert('RGB')
-        if im.mode == 'RGBA' and im.getextrema()[3][0] == 255:
-            im = im.convert('RGB')
-        if k == 'regions/cinderforge':
-            im = molten(im)
-        p = os.path.join(OUT, k + '.webp')
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        im.save(p, quality=84, method=6, alpha_quality=90)
-        man['big'][k] = [im.width, im.height]
-        made.add(k + '.webp')
+    piles = [small[i:i + per] for i in range(0, len(small), per)]
+    for n, pile in enumerate(piles):
+        man['at'].update({k: n * per + i for i, k in enumerate(pile)})
+    with ProcessPoolExecutor() as pool:
+        for name in pool.map(sheet, range(len(piles)), piles):
+            man['sheets'].append(name)
+            made.add(name)
+    with ProcessPoolExecutor() as pool:
+        for k, size in pool.map(large, big, chunksize=4):
+            man['big'][k] = size
+            made.add(k + '.webp')
     for d, _, fs in os.walk(OUT):
         for f in fs:
             if os.path.relpath(os.path.join(d, f), OUT) not in made:

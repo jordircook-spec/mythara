@@ -5,6 +5,8 @@ export const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legend
 
 export type SkillId =
   | 'woodcutting' | 'mining' | 'fishing' | 'foraging' | 'hunter' | 'archaeology' | 'farming' | 'thieving' | 'cartography'
+  | 'beekeeping' | 'ranching' | 'diving' | 'stargazing' | 'sailing'
+  | 'tailoring' | 'brewing' | 'glassblowing' | 'enchanting' | 'tinkering' | 'inscription' | 'minstrelsy'
   | 'firemaking' | 'cooking' | 'smithing' | 'fletching' | 'crafting' | 'herblore' | 'runecrafting' | 'construction'
   | 'attack' | 'strength' | 'defence' | 'hitpoints' | 'ranged' | 'magic' | 'prayer' | 'slayer'
 
@@ -34,6 +36,7 @@ export interface Requirement {
 export type Slot = 'weapon' | 'shield' | 'head' | 'body' | 'legs' | 'gloves' | 'boots' | 'cape' | 'amulet' | 'ring' | 'ammo'
 export type Style = 'melee' | 'ranged' | 'magic'
 export type WeaponKind = 'dagger' | 'sword' | 'scimitar' | 'battleaxe' | 'warhammer' | 'greatsword' | 'bow' | 'longbow' | 'staff' | 'unarmed'
+  | 'spear' | 'mace' | 'claws' | 'halberd' | 'crossbow' | 'chakram' | 'wand'
 export type Element = 'gale' | 'tide' | 'stone' | 'ember'
 
 /** a charged attack; a weapon without its own uses the one for its kind */
@@ -45,6 +48,8 @@ export interface Equip {
   kind?: WeaponKind
   speed?: number
   twoHand?: boolean
+  /** a thrown weapon that comes back: no arrows needed */
+  noAmmo?: boolean
   acc?: number
   /** raises the largest hit: melee and ranged strength, or percent for magic */
   str?: number
@@ -77,6 +82,8 @@ export interface ItemDef {
   /** prayer points restored, statuses removed */
   use?: { faith?: number; cure?: string[]; heal?: number }
   opens?: string
+  /** pressed into the Enchanter's Table: which socket it fits, and what rank 1 gives */
+  sigil?: { socket: 'blade' | 'ward' | 'craft'; mods: Mods; text: string }
   bones?: number
   seed?: string
   tier?: number
@@ -85,7 +92,7 @@ export interface ItemDef {
   uses?: string[]
   untradeable?: boolean
 }
-export type ItemType = 'resource' | 'bar' | 'weapon' | 'armour' | 'jewellery' | 'ammo' | 'tool' | 'food' | 'potion' | 'rune' | 'seed' | 'herb' | 'bones' | 'gem' | 'relic' | 'treasure' | 'tome' | 'token'
+export type ItemType = 'resource' | 'bar' | 'weapon' | 'armour' | 'jewellery' | 'ammo' | 'tool' | 'food' | 'potion' | 'rune' | 'seed' | 'herb' | 'bones' | 'gem' | 'relic' | 'treasure' | 'tome' | 'token' | 'drink' | 'scroll' | 'sigil'
 
 // ---------------------------------------------------------------- loot
 export interface Drop {
@@ -282,6 +289,8 @@ export interface Dungeon {
   xp: number
   first?: { items?: Qty[]; gold?: number }
   endless?: boolean
+  /** the weekly great beast, at ranks without end */
+  hunt?: boolean
 }
 export interface Expedition {
   id: string
@@ -308,6 +317,8 @@ export type Objective =
   | { do: 'survey'; region: string; pct: number }
   | { do: 'dungeon'; dungeon: string; n: number }
   | { do: 'wear'; tag: string; text: string }
+  /** anything Game.measure can count, met once the total is high enough */
+  | { do: 'stat'; stat: string; n: number; text: string; page: string }
 export interface Quest {
   id: string
   name: string
@@ -346,7 +357,7 @@ export interface Pet {
   desc: string
   /** bonus at level 1; grows to five times as much at level 50 */
   mods: Mods
-  from: { skill?: SkillId; monster?: string; quest?: string; dungeon?: string; season?: boolean; achievement?: string }
+  from: { skill?: SkillId; monster?: string; quest?: string; dungeon?: string; season?: boolean; achievement?: string; fair?: boolean }
   odds?: number
   forms: [name: string, level: number][]
 }

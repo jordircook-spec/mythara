@@ -25,29 +25,49 @@ import { Pets } from './pages/pets'
 import { Character } from './pages/character'
 import { Season } from './pages/season'
 import { Options } from './pages/options'
-import { AwayReport, Begin, Clash, Opened } from './pages/moments'
+import { AwayReport, Begin, Clash, Opened, Raised } from './pages/moments'
 import { Falling, Sky, skyBadge } from './pages/sky'
+import { Harbour, harbourBadge } from './pages/harbour'
+import { Guilds } from './pages/guilds'
+import { Bestiary } from './pages/bestiary'
+import { Table, tableBadge } from './pages/table'
+import { Kingdoms, kingdomsBadge } from './pages/kingdoms'
+import { Almanac } from './pages/almanac'
+import { Hunt } from './pages/hunt'
+import { Fair } from './pages/fair'
+import { jobReady } from '../engine/places'
+import { pageReady } from '../engine/road'
 import { openFinder, setPages } from './find'
 import { ITEMS } from '../data/items'
 
-export const NAV: { id: string; name: string; icon: string; page: () => VNode }[] = [
-  { id: 'home', name: 'Home', icon: 'items/last_lantern', page: () => <Home /> },
-  { id: 'skills', name: 'Skills', icon: 'items/steel_pickaxe', page: () => <Skills /> },
-  { id: 'combat', name: 'Combat', icon: 'items/steel_sword', page: () => <Combat key={['spells', 'prayers', 'bosses'].includes(app.arg) ? app.arg : 'fight'} /> },
-  { id: 'quests', name: 'Quests', icon: 'items/scroll', page: () => <Quests /> },
-  { id: 'inventory', name: 'Satchel', icon: 'items/casket_1', page: () => <Satchel /> },
-  { id: 'equipment', name: 'Equipment', icon: 'items/steel_platebody', page: () => <Equipment /> },
-  { id: 'bank', name: 'Bank', icon: 'items/casket_2', page: () => <Bank /> },
-  { id: 'shops', name: 'Shops', icon: 'items/gold', page: () => <Shops key={app.arg} /> },
-  { id: 'world', name: 'World', icon: 'items/treasure_map_2', page: () => <World /> },
-  { id: 'dungeons', name: 'Dungeons', icon: 'items/crypt_key', page: () => <Dungeons key={app.arg} /> },
-  { id: 'sky', name: 'The Sky', icon: 'items/star_fragment', page: () => <Sky key={app.arg} /> },
-  { id: 'season', name: 'Tasks', icon: 'items/season_token', page: () => <Season /> },
-  { id: 'achievements', name: 'Achievements', icon: 'items/talent_star', page: () => <Achievements /> },
-  { id: 'collections', name: 'Collections', icon: 'items/tome_of_storms', page: () => <Collections key={app.arg} /> },
-  { id: 'pets', name: 'Pets', icon: 'items/feather', page: () => <Pets /> },
-  { id: 'character', name: 'Character', icon: 'items/steel_helm', page: () => <Character key={app.arg} /> },
-  { id: 'options', name: 'Settings', icon: 'items/ancient_cog', page: () => <Options /> },
+type Group = 'you' | 'world' | 'record'
+const GROUPS: [Group, string][] = [['you', 'You'], ['world', 'Out in the world'], ['record', 'What you have done']]
+export const NAV: { id: string; name: string; icon: string; group: Group; page: () => VNode }[] = [
+  { id: 'home', name: 'Home', icon: 'items/last_lantern', group: 'you', page: () => <Home /> },
+  { id: 'skills', name: 'Skills', icon: 'items/steel_pickaxe', group: 'you', page: () => <Skills /> },
+  { id: 'combat', name: 'Combat', icon: 'items/steel_sword', group: 'you', page: () => <Combat key={['spells', 'prayers', 'bosses'].includes(app.arg) ? app.arg : 'fight'} /> },
+  { id: 'quests', name: 'Quests', icon: 'items/scroll', group: 'you', page: () => <Quests /> },
+  { id: 'season', name: 'Tasks', icon: 'items/season_token', group: 'you', page: () => <Season /> },
+  { id: 'inventory', name: 'Satchel', icon: 'items/casket_1', group: 'you', page: () => <Satchel /> },
+  { id: 'equipment', name: 'Equipment', icon: 'items/steel_platebody', group: 'you', page: () => <Equipment /> },
+  { id: 'bank', name: 'Bank', icon: 'items/casket_2', group: 'you', page: () => <Bank /> },
+  { id: 'table', name: 'Enchanter’s Table', icon: 'skills/enchanting', group: 'you', page: () => <Table /> },
+  { id: 'pets', name: 'Pets', icon: 'items/feather', group: 'you', page: () => <Pets /> },
+  { id: 'character', name: 'Character', icon: 'items/steel_helm', group: 'you', page: () => <Character key={app.arg} /> },
+  { id: 'world', name: 'World', icon: 'items/treasure_map_2', group: 'world', page: () => <World /> },
+  { id: 'kingdoms', name: 'Kingdoms', icon: 'items/meridian_shard', group: 'world', page: () => <Kingdoms key={app.arg} /> },
+  { id: 'dungeons', name: 'Dungeons', icon: 'items/crypt_key', group: 'world', page: () => <Dungeons key={app.arg} /> },
+  { id: 'hunt', name: 'Great Hunt', icon: 'items/slayers_ring', group: 'world', page: () => <Hunt /> },
+  { id: 'harbour', name: 'Harbour', icon: 'skills/sailing', group: 'world', page: () => <Harbour /> },
+  { id: 'fair', name: 'Fairground', icon: 'items/fair_ticket', group: 'world', page: () => <Fair key={app.arg} /> },
+  { id: 'guilds', name: 'Guild Hall', icon: 'items/guild_seal', group: 'world', page: () => <Guilds key={app.arg} /> },
+  { id: 'shops', name: 'Shops', icon: 'items/gold', group: 'world', page: () => <Shops key={app.arg} /> },
+  { id: 'sky', name: 'The Sky', icon: 'items/star_fragment', group: 'world', page: () => <Sky key={app.arg} /> },
+  { id: 'almanac', name: 'Almanac', icon: 'almanac/longest_day', group: 'world', page: () => <Almanac /> },
+  { id: 'achievements', name: 'Achievements', icon: 'items/talent_star', group: 'record', page: () => <Achievements /> },
+  { id: 'collections', name: 'Collections', icon: 'items/tome_of_storms', group: 'record', page: () => <Collections key={app.arg} /> },
+  { id: 'bestiary', name: 'Bestiary', icon: 'items/tome_of_wards', group: 'record', page: () => <Bestiary /> },
+  { id: 'options', name: 'Settings', icon: 'items/ancient_cog', group: 'record', page: () => <Options /> },
 ]
 setPages(NAV)
 const EXTRA: Record<string, () => VNode> = { skill: () => <SkillPage id={app.arg as SkillId} key={app.arg} />, region: () => <RegionPage id={app.arg} key={app.arg} /> }
@@ -60,6 +80,11 @@ function badge(id: string): number {
   if (id === 'dungeons') return g.s.expeditions.filter((_, i) => g.expeditionReady(i)).length
   if (id === 'character') return g.talentSpare()
   if (id === 'sky') return skyBadge()
+  if (id === 'harbour') return harbourBadge()
+  if (id === 'guilds') return jobReady(g)
+  if (id === 'kingdoms') return kingdomsBadge()
+  if (id === 'almanac') return pageReady(g)
+  if (id === 'table') return tableBadge()
   return 0
 }
 const taskPage = () => { const t = app.g.s.task; if (!t) return go('skills'); if (t.kind === 'skill') go('skill', ACTIVITY[t.id].skill); else go('combat') }
@@ -100,7 +125,7 @@ function QueueSheet() {
 }
 function More() {
   useGame()
-  return <Sheet title="Starmend" icon="items/last_lantern"><div class="tiles">{NAV.map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={52} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div></Sheet>
+  return <Sheet title="Starmend" icon="items/last_lantern">{GROUPS.map(([k, t]) => <div key={k}><h3>{t}</h3><div class="tiles">{NAV.filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={48} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div></div>)}</Sheet>
 }
 const SkillRow = ({ k }: { k: SkillId }) => { const p = progress(app.g.s.xp[k]); const t = app.g.s.task; const on = t?.kind === 'skill' && ACTIVITY[t.id].skill === k; return <button type="button" class={`sk ${app.page === 'skill' && app.arg === k ? 'on' : ''} ${on ? 'busy' : ''}`} onClick={() => go('skill', k)}><Art k={`skills/${k}`} s={26} /><span>{SKILL[k].name}</span><b>{p.level}</b></button> }
 
@@ -112,7 +137,7 @@ function Side() {
       <button type="button" class="me" onClick={() => go('character')}><Portrait s={46} /><span><b>{g.s.name}</b><small>Total {fmt(g.total())} · Combat {g.combatLevel()}</small><Gold n={g.s.gold} s={16} /></span></button>
       <button type="button" class="finder" onClick={openFinder}><Icon n="search" s={18} /><span>Find anything</span><kbd>/</kbd></button>
       <div class="links">
-        {NAV.map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}
+        {GROUPS.map(([k, t]) => <div key={k}>{k !== 'you' && <h3>{t}</h3>}{NAV.filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div>)}
         <h3>Combat</h3>{([...COMBAT_IDS, 'slayer'] as SkillId[]).map((k) => <SkillRow k={k} key={k} />)}
         <h3>Gathering</h3>{GATHERING.map((k) => <SkillRow k={k} key={k} />)}
         <h3>Making</h3>{ARTISAN.map((k) => <SkillRow k={k} key={k} />)}
@@ -161,6 +186,7 @@ export function App() {
       </div>
       {app.sheet?.()}
       <Opened />
+      <Raised />
       <Falling />
       {app.away && <AwayReport t={app.away} />}
       <Toasts />

@@ -17,7 +17,7 @@ export function Shops() {
   const shop = SHOP[id], r = regionOf(id), shut = r && !g.s.regions[r.id], npc = NPC[shop.keeper]
   return (
     <>
-      <Head region="coast" icon="items/gold" title="Shops" sub="Eighteen counters and a good many opinions." right={<Gold n={g.s.gold} s={26} />} />
+      <Head region="coast" icon="items/gold" title="Shops" sub={`${SHOPS.length} counters and a good many opinions.`} right={<Gold n={g.s.gold} s={26} />} />
       <Tabs items={[['shops', 'Shops'], ['upgrades', 'Upgrades'], ['history', 'Recent trades']]} value={tab} set={setTab} />
       {tab === 'upgrades' && <div class="upgrades">{UPGRADES.map((u) => { const n = g.s.upgrades[u.id] ?? 0, c = g.upgradeCost(u.id); return <div class="rowcard big" key={u.id}><Art k={u.icon} s={60} /><span><b>{u.name}</b><small>{u.text}</small><small>{n} of {u.costs.length} bought</small></span>{c !== undefined ? <Btn kind="gold" off={g.s.gold < c} onClick={() => act(g.buyUpgrade(u.id), 'coins')}><Gold n={c} s={18} /></Btn> : <span class="ok"><Icon n="check" s={18} />All yours</span>}</div> })}</div>}
       {tab === 'history' && <Panel title="Recent trades">{g.s.trades.length ? <div class="list">{g.s.trades.map((t, i) => <div class="rowcard" key={i}><Art k={ITEMS[t.item]?.icon ?? ''} s={36} /><span><b>{t.n > 0 ? 'Bought' : 'Sold'} {fmt(Math.abs(t.n))} {ITEMS[t.item]?.name}</b><small>{new Date(t.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><i class={t.gold >= 0 ? 'ok' : ''}>{t.gold >= 0 ? '+' : ''}{fmt(t.gold)}</i></div>)}</div> : <p class="dim">Nothing bought or sold yet.</p>}</Panel>}

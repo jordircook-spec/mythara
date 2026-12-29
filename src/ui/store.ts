@@ -12,6 +12,7 @@ import { ACHIEVEMENT, PET } from '../data/meta'
 import { MONSTER } from '../data/monsters'
 import { QUEST } from '../data/quests'
 import { ARTISAN, GATHERING, SKILL } from '../data/skills'
+import { KINGDOM } from '../data/road'
 import { REGION } from '../data/world'
 import { Game, type GameEvent, type Ok, type Tally } from '../engine/game'
 import { LocalStore, pack, Saver, unpack } from '../engine/save'
@@ -64,8 +65,8 @@ export function useGame(): Game {
 /** what the music should feel like on a page */
 function moodOf(page: string, arg: string) {
   if (page === 'combat') return 'battle'
-  if (page === 'dungeons') return 'deep'
-  if (page === 'world' || page === 'region' || page === 'quests') return 'road'
+  if (page === 'dungeons' || page === 'hunt') return 'deep'
+  if (page === 'world' || page === 'region' || page === 'quests' || page === 'harbour' || page === 'kingdoms') return 'road'
   if (page === 'skill') return (GATHERING as string[]).includes(arg) ? 'wilds' : (ARTISAN as string[]).includes(arg) ? 'forge' : 'battle'
   return 'hearth'
 }
@@ -140,6 +141,7 @@ function hear(e: GameEvent) {
     case 'region': if (e.id !== 'hearthmere') { toast({ tone: 'gold', big: true, icon: `regions/${e.id}`, text: REGION[e.id].name, sub: 'A new region is open to you' }); note(`regions/${e.id}`, `${REGION[e.id].name} is open`, 'gold') } break
     case 'boss': { const m = MONSTER[e.id]; note(m.art, `Defeated ${m.name}${e.best ? ', a personal best' : ''}`, 'gold'); if (e.best && s.kills[e.id] > 1) toast({ tone: 'gold', icon: m.art, text: `${m.name}: best time ${(e.ms / 1000).toFixed(1)}s` }); break }
     case 'opened': break
+    case 'work': { const k = KINGDOM[e.id]; note(`kingdoms/${e.id}`, e.n >= k.works.length ? `${k.name} is whole again` : `${k.name}: ${k.works[e.n - 1].name}`, 'gold'); break }
     case 'done': {
       const a = ACTIVITY[e.activity]
       if (app.page === 'skill' || app.page === 'home') play(e.ok ? SKILL_SOUND[a.skill] ?? 'tap' : 'miss')

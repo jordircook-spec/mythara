@@ -7,9 +7,11 @@ import type { SkillId } from './types'
 import { Rng, hash } from './rng'
 
 type T = Omit<DailyTask, 'from'>
-const POOL: SkillId[] = ['woodcutting', 'mining', 'fishing', 'foraging', 'hunter', 'thieving', 'cooking', 'smithing', 'crafting', 'fletching', 'firemaking', 'herblore', 'runecrafting']
+const POOL: SkillId[] = ['woodcutting', 'mining', 'fishing', 'foraging', 'hunter', 'thieving', 'cooking', 'smithing', 'crafting', 'fletching', 'firemaking', 'herblore', 'runecrafting', 'beekeeping', 'ranching', 'diving', 'stargazing', 'sailing', 'tailoring', 'brewing', 'glassblowing', 'enchanting', 'tinkering', 'inscription', 'minstrelsy']
 const WORDS: Partial<Record<SkillId, (n: number) => string>> = {
   woodcutting: (n) => `Fell ${n} trees`, mining: (n) => `Mine ${n} times`, fishing: (n) => `Cast your line ${n} times`, foraging: (n) => `Forage ${n} times`, hunter: (n) => `Track game ${n} times`, thieving: (n) => `Pick ${n} pockets`, cooking: (n) => `Cook ${n} meals`, smithing: (n) => `Work the forge ${n} times`, crafting: (n) => `Craft ${n} things`, fletching: (n) => `Fletch ${n} times`, firemaking: (n) => `Burn ${n} logs`, herblore: (n) => `Brew ${n} potions`, runecrafting: (n) => `Bind runes ${n} times`,
+  beekeeping: (n) => `Tend the hives ${n} times`, ranching: (n) => `See to the herd ${n} times`, diving: (n) => `Dive ${n} times`, stargazing: (n) => `Watch the sky ${n} times`, sailing: (n) => `Make ${n} short sailings`, tailoring: (n) => `Sew ${n} times`,
+  brewing: (n) => `Brew ${n} times`, glassblowing: (n) => `Blow glass ${n} times`, enchanting: (n) => `Enchant ${n} times`, tinkering: (n) => `Tinker ${n} times`, inscription: (n) => `Write ${n} pages`, minstrelsy: (n) => `Play ${n} songs`,
 }
 function build(g: Game, seed: string, minutes: number, extra: T[], count: number): DailyTask[] {
   const rng = new Rng(hash(seed + g.s.id))
@@ -18,7 +20,7 @@ function build(g: Game, seed: string, minutes: number, extra: T[], count: number
   const round = (n: number) => (n > 400 ? Math.round(n / 50) * 50 : n > 60 ? Math.round(n / 10) * 10 : Math.max(5, Math.round(n / 5) * 5))
   while (out.length < count - 1) {
     const k = skills.splice(Math.floor(rng.next() * skills.length), 1)[0]
-    const best = BY_SKILL[k].filter((a) => a.level <= g.level(k)).at(-1)
+    const best = BY_SKILL[k].filter((a) => a.level <= g.level(k) && (!a.region || g.s.regions[a.region])).at(-1)
     if (!best) continue
     const n = round((minutes * 60000) / Math.max(best.ms, 2400))
     out.push({ id: k, text: WORDS[k]!(n), stat: `did:${k}`, goal: n, icon: `skills/${k}` })

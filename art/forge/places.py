@@ -99,6 +99,8 @@ def scatter(protos, n, xs, ys, h, seed=0, s=(.8, 1.3), keep=None, tilt=.05, sink
 
 
 def pine(c='#2f5030', c2='#1c3422', h=4.0, snow=None, seed=0, tiers=7):
+    if isinstance(snow, str):
+        snow = mat(snow, 0, .7, sss=.2)
     r = R(seed)
     tube([(0, 0, 0), (.03, 0, h)], lambda t: .13 * (1 - .85 * t), mat('#4a3424', 0, .9, bump=[('grain', 4, .8)]), 8)
     m = mat(c, 0, .8, c2, 2, wear=tuple(min(1, x * 1.8 + .02) for x in srgb(c)[:3]), wear_r=.08)
@@ -175,8 +177,17 @@ def cottage(roof='#8a6a38', wall='#cbb890', lit='#ffb040', w=1.5, d=1.2, h=1.1, 
     box((w * 1.04, d * 1.04, .28), mat('#6a6862', 0, .9, '#4a4844', 5, bump=[('plates', 6, 1)]), .03, loc=(0, 0, .12))
     rm = mat(roof, 0, .95, tuple(x * .55 for x in srgb(roof)[:3]), 5, bump=[('grain', 14, 1, (1, 1, 1))] if thatch else [('scales', 5, 1)])
     H = w * .55
+    # two slabs that meet at the ridge and overhang the walls all round
+    sl, D, ex = H / (w / 2), d * .64, w * .66
+    ln = math.hypot(sl, 1)
     for s in (-1, 1):
-        plate([(-d * .62, 0), (d * .62, 0), (d * .62, math.hypot(w * .62, H * 1.24)), (-d * .62, math.hypot(w * .62, H * 1.24))], .13, rm, .04, 2, loc=(s * w * .62, 0, h - H * .24), rot=(0, -s * (HALF - math.atan2(H, w / 2)), HALF * s))
+        t = .12
+        lo = [(0, h + H + .015), (s * ex, h + H - sl * ex + .015)]
+        hi = [(0, h + H + .015 + t * ln), (s * ex + s * t * sl / ln, h + H - sl * ex + .015 + t / ln)]
+        V = [(x, y, z) for y in (-D, D) for x, z in (lo[0], lo[1], hi[1], hi[0])]
+        F = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3)]
+        obj(V, F if s > 0 else [f[::-1] for f in F], rm, 0)
+    tube([(0, -D - .02, h + H + .015 + .12 * ln), (0, D + .02, h + H + .015 + .12 * ln)], .055, rm, 8)
     obj([(-w / 2, -d / 2, h), (w / 2, -d / 2, h), (0, -d / 2, h + H), (-w / 2, d / 2, h), (w / 2, d / 2, h), (0, d / 2, h + H)], [(0, 1, 2), (4, 3, 5), (0, 2, 5, 3), (1, 4, 5, 2)], W, 20)
     for x in (-w / 2, 0, w / 2):
         box((.07, .05, h), T, .01, loc=(x, -d / 2 - .02, h / 2))

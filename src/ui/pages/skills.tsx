@@ -1,5 +1,6 @@
 import { ACTIVITY } from '../../data/activities'
 import { ARTISAN, COMBAT_IDS, GATHERING, SKILL, SKILL_IDS } from '../../data/skills'
+import { laurels } from '../../engine/road'
 import type { SkillId } from '../../engine/types'
 import { progress, TOP_LEVEL } from '../../engine/xp'
 import { fmt, full, pct } from '../format'
@@ -16,7 +17,7 @@ function Card({ k }: { k: SkillId }) {
       <span class="n">{SKILL[k].name}</span>
       <span class="l"><b>{p.level}</b>{p.level < 99 ? <i>/99</i> : p.level < TOP_LEVEL && <i>/{TOP_LEVEL}</i>}</span>
       <Bar pct={p.pct} cls="xp" label={`${SKILL[k].name} progress`} />
-      <small>{p.level >= TOP_LEVEL ? 'Complete' : `${fmt(p.need - p.into)} XP to go`}{pool !== null ? ` · pool ${pct(pool, 0)}` : ''}</small>
+      <small>{p.level >= TOP_LEVEL ? (laurels(g, k) ? `${fmt(laurels(g, k))} laurels` : 'Complete') : `${fmt(p.need - p.into)} XP to go`}{pool !== null ? ` · pool ${pct(pool, 0)}` : ''}</small>
     </button>
   )
 }

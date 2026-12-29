@@ -6,8 +6,10 @@ import { BEYOND, LEGEND } from '../../data/legends'
 import { OPENABLES } from '../../data/loot'
 import { PRAYERS } from '../../data/magic'
 import { BOSSES, MONSTER } from '../../data/monsters'
+import { LAUREL_XP } from '../../data/road'
 import { SKILL } from '../../data/skills'
 import { REGION } from '../../data/world'
+import { laurelPct, laurels } from '../../engine/road'
 import type { Activity, Crop, SkillId } from '../../engine/types'
 import { masteryProgress, progress, TOP_LEVEL, xpFor } from '../../engine/xp'
 import { dur, fmt, full, modText, odds, pct, secs } from '../format'
@@ -16,7 +18,7 @@ import { act, app, bump, close, go, open, since, useGame } from '../store'
 import { ItemSheet } from '../item'
 import { PrayerBook } from './combat'
 
-export const SCENE: Partial<Record<SkillId, string>> = { woodcutting: 'whisperwood', mining: 'copperfang', fishing: 'coast', foraging: 'verdant', hunter: 'frostveil', archaeology: 'sunscar', farming: 'hearthmere', thieving: 'gallowmoor', cartography: 'highlands', firemaking: 'whisperwood', cooking: 'hearthmere', smithing: 'cinderforge', fletching: 'whisperwood', crafting: 'sunscar', herblore: 'gloomdeep', runecrafting: 'skyreach', construction: 'hearthmere', attack: 'copperfang', strength: 'highlands', defence: 'shattered', hitpoints: 'verdant', ranged: 'frostveil', magic: 'skyreach', prayer: 'barrows', slayer: 'gallowmoor' }
+export const SCENE: Partial<Record<SkillId, string>> = { woodcutting: 'whisperwood', mining: 'copperfang', fishing: 'coast', foraging: 'verdant', hunter: 'frostveil', archaeology: 'sunscar', farming: 'hearthmere', thieving: 'gallowmoor', cartography: 'highlands', firemaking: 'whisperwood', cooking: 'hearthmere', smithing: 'cinderforge', fletching: 'whisperwood', crafting: 'sunscar', herblore: 'gloomdeep', runecrafting: 'skyreach', construction: 'hearthmere', attack: 'copperfang', strength: 'highlands', defence: 'shattered', hitpoints: 'verdant', ranged: 'frostveil', magic: 'skyreach', prayer: 'barrows', slayer: 'gallowmoor', beekeeping: 'verdant', ranching: 'highlands', diving: 'sunkenreach', stargazing: 'skyreach', sailing: 'coast', tailoring: 'verdant', brewing: 'copperfang', glassblowing: 'sunscar', enchanting: 'skyreach', tinkering: 'brasswork', inscription: 'gallowmoor', minstrelsy: 'whisperwood' }
 const seen: Record<string, string> = {}
 const quick: Record<string, number> = {}
 
@@ -32,6 +34,13 @@ function Beyond({ k }: { k: SkillId }) {
     <Art k={w.icon} s={72} /><span><small>{lv >= TOP_LEVEL ? 'The summit, reached' : 'Level 200'}</small><b>{w.name}</b>
       <em>{n ? <>From {n} level{n > 1 ? 's' : ''} past 99: {Object.entries(BEYOND[k]).map(([m, v]) => modText(m, v * n, name)).join(', ')}</> : <>Each level past 99 adds {Object.entries(BEYOND[k]).map(([m, v]) => fine(m, v, name)).join(' and ')}, for good</>}</em></span></button>
 }
+/** past the summit: a laurel for every so much more experience, without end */
+function Laurels({ k }: { k: SkillId }) {
+  const g = app.g, n = laurels(g, k)
+  return <div class={`laurels ${n ? 'on' : ''}`}><span class="wreath" aria-hidden="true">{n}</span><span><b>{n ? `${fmt(n)} ${n === 1 ? 'laurel' : 'laurels'}` : 'Past the summit'}</b><Bar pct={laurelPct(g, k)} cls="mini gold" label="Next laurel" /><small>One for every {fmt(LAUREL_XP)} experience past level 200. Each is +1% {SKILL[k].name} experience and +0.1% gold, for good.</small></span></div>
+}
+/** the way from a skill to the place it serves */
+const Way = ({ to, icon, title, text }: { to: string; icon: string; title: string; text: string }) => <button type="button" class="rowcard big way" onClick={() => go(to)}><Art k={icon} s={64} /><span><b>{title}</b><small>{text}</small></span><i>Go</i></button>
 const fine = (m: string, v: number, name: (id: string) => string) => modText(m, 1, name).replace(/^\+1/, `+${v}`)
 function Card({ a, i }: { a: Activity; i?: number }) {
   const g = app.g, s = g.s
@@ -130,6 +139,10 @@ export function SkillPage({ id }: { id: SkillId }) {
         <Btn kind="sm" onClick={() => open(() => <Milestones k={id} />)}>Milestones</Btn>
       </div>
       {p.level >= 99 && <Beyond k={id} />}
+      {p.level >= TOP_LEVEL && <Laurels k={id} />}
+      {id === 'sailing' && <Way to="harbour" icon="ships/ship_3" title="The Harbour" text="Your ship, ten places to sail her, and what she brings home." />}
+      {id === 'enchanting' && <Way to="table" icon="skills/enchanting" title="The Enchanter’s Table" text="Press sigils into the stone, and they work on you wherever you go." />}
+      {id === 'stargazing' && <Way to="sky" icon="items/star_fragment" title="The Sky" text="Put the fallen stars back where they were." />}
       {id === 'farming' ? <Farm /> : id === 'slayer' ? <Slayer /> : id === 'cartography' ? <Maps /> : ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic'].includes(id) ? <Train id={id} /> : <Acts id={id} />}
       {id === 'prayer' && <PrayerBook />}
     </div>

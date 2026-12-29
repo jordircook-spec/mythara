@@ -1853,6 +1853,8 @@ def npcs():
     D['magister_velis'] = P_(lambda: person('#2c3a7a', '#2c3a7a', mask('#e8e8f4', '#80a0ff'), None, trim='#d8d8f0', props=lambda A: (put(lambda: Q.orb('#6080f0', '#90b0ff', 1), tuple(A['hand'][0] + Vector((0, -.16, .16))), (0, 0, 0), .2))), .22)
     D['cartographer'] = P_(lambda: person('#6a5034', '#8a6a40', None, '#80ffe0', props=lambda A: put(lambda: Q.tmap(0), tuple(A['hand'][0] + Vector((.1, -.14, .06))), (-.5, 0, 0), .3)), .25)
     D['the_echo'] = P_(lambda: person('#2a3a5a', '#3a5a80', None, '#80e8ff', trim='#a0e0ff', props=lambda A: put(lambda: Q.charm('#90e8ff', '#50d8ff', 'shard'), tuple(A['hand'][0] + Vector((0, -.14, .2))), (0, 0, 0), .2)), .2)
+    from .zoo import npcs as more
+    D.update(more(person, animal, mask))
     return D
 
 

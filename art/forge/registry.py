@@ -5,6 +5,11 @@ from . import goods as Q
 from . import beasts as B
 from . import places as L
 from . import legends as X
+from . import arms as W
+from . import wares as V
+from . import zoo as Z
+from . import lands as Y
+from . import keepsakes as K
 
 DIAG = (0, math.radians(45), 0)
 
@@ -32,7 +37,7 @@ def everything_top():
     return [o for o in bpy.context.scene.objects if o.parent is None and o.type in ('MESH', 'EMPTY', 'CURVES')]
 
 
-CAPES = {'woodcutting': '#6f9a4a', 'mining': '#8d8f9c', 'fishing': '#4f8fb8', 'foraging': '#9cae4c', 'hunter': '#a5743f', 'archaeology': '#b99a5c', 'farming': '#7fae3d', 'thieving': '#7a6a96', 'cartography': '#c2a25a', 'firemaking': '#d4702c', 'cooking': '#c98a3c', 'smithing': '#a4552f', 'fletching': '#6d8b52', 'crafting': '#a8794f', 'herblore': '#4f9a72', 'runecrafting': '#6a78c4', 'construction': '#96754a', 'attack': '#b0503c', 'strength': '#4f8a56', 'defence': '#5f7fae', 'hitpoints': '#c04848', 'ranged': '#7a9c3c', 'magic': '#5a68c8', 'prayer': '#d9c98a', 'slayer': '#8c3a5a'}
+CAPES = {'woodcutting': '#6f9a4a', 'mining': '#8d8f9c', 'fishing': '#4f8fb8', 'foraging': '#9cae4c', 'hunter': '#a5743f', 'archaeology': '#b99a5c', 'farming': '#7fae3d', 'thieving': '#7a6a96', 'cartography': '#c2a25a', 'firemaking': '#d4702c', 'cooking': '#c98a3c', 'beekeeping': '#e0a42c', 'ranching': '#a8704a', 'diving': '#2f8fa8', 'stargazing': '#3a4690', 'sailing': '#3f78b0', 'tailoring': '#b0486a', 'brewing': '#b8742c', 'glassblowing': '#5fb0c0', 'enchanting': '#7a4ab8', 'tinkering': '#8a7a50', 'inscription': '#5a5a72', 'minstrelsy': '#b8483c', 'smithing': '#a4552f', 'fletching': '#6d8b52', 'crafting': '#a8794f', 'herblore': '#4f9a72', 'runecrafting': '#6a78c4', 'construction': '#96754a', 'attack': '#b0503c', 'strength': '#4f8a56', 'defence': '#5f7fae', 'hitpoints': '#c04848', 'ranged': '#7a9c3c', 'magic': '#5a68c8', 'prayer': '#d9c98a', 'slayer': '#8c3a5a'}
 
 
 def icons():
@@ -88,6 +93,8 @@ def icons():
         I(k, fn, **pose[ps])
     for k, fn in X.LEGENDS.values():
         I(k, fn, bloom=.75, **pose['w' if k in X.BOWS else 'd'])
+    W.icons(I)
+    V.icons(I)
     goods(I)
     for n, (k, c) in enumerate(CAPES.items()):
         J['capes/' + k] = icon(lambda c=c, n=n: G.cape(c, '#e0b050', [(.23 * math.cos(a) * (1 if j % 2 else .45), .23 * math.sin(a) * (1 if j % 2 else .45)) for j, a in enumerate([i * math.pi / (4 + n % 3) for i in range(8 + 2 * (n % 3))])], None, n), rot=(0, 0, .3), tilt=.05)
@@ -248,14 +255,18 @@ PREVIEW = float(os.environ.get('FORGE_PREVIEW', '1'))
 
 def scenes():
     J = dict(L.scenes())
-    for k, s in B.monsters().items():
+    J.update(Y.scenes())
+    for k, s in Y.ships().items():
+        J[k] = figure(s['fn'], s['turn'], s['tilt'], size=800, out=640)
+    K.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
+    for k, s in {**B.monsters(), **Z.monsters()}.items():
         J['monsters/' + k] = figure(s['fn'], s['turn'], s['tilt'])
-    for k, s in B.bosses().items():
+    for k, s in {**B.bosses(), **Z.bosses()}.items():
         J['monsters/' + k] = figure(s['fn'], s['turn'], s['tilt'], bloom=.75)
     for k, s in B.npcs().items():
         J['people/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=640, out=512)
     for k, s in B.heroes().items():
         J['people/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=640, out=512)
-    for k, s in B.pets().items():
+    for k, s in {**B.pets(), **Z.pets()}.items():
         J['pets/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=400, out=288)
     return J

@@ -5,12 +5,13 @@ import { ITEMS, RELICS } from '../../data/items'
 import { RELIC_SETS } from '../../data/loot'
 import { ACHIEVEMENTS } from '../../data/meta'
 import { BOSSES, FAMILIES, MONSTERS } from '../../data/monsters'
-import { REGION, REGIONS } from '../../data/world'
+import { REGION } from '../../data/world'
 import type { Achievement, ItemDef } from '../../engine/types'
 import { fmt, odds, pct, secs } from '../format'
 import { Art, Bar, Cell, Head, Panel, rar, Tabs } from '../kit'
 import { app, open } from '../store'
 import { MonsterSheet } from './combat'
+import { Families } from './bestiary'
 
 const SITE: Record<string, string> = { barrow: 'The Barrow finds', coast: 'The drowned harbour', desert: 'The Sun Kings', frost: 'The northern halls', city: 'The city of brass', sky: 'The fallen observatory' }
 const GROUPS: [string, (d: ItemDef) => boolean][] = [
@@ -30,7 +31,7 @@ export function Collections() {
       {tab === 'rare' && <Rares />}
       {tab === 'relics' && RELIC_SETS.map(({ site, items }) => { const h = items.filter((i) => log[i]).length; return <Panel key={site} title={SITE[site] ?? site} right={<b>{h}/{items.length}</b>}><div class="cells">{items.map((i) => <Cell key={i} id={i} dim={!log[i]} s={64} />)}</div>{h === items.length && <p class="ok">Set complete</p>}</Panel> })}
       {tab === 'relics' && <p class="dim centre">Relics come from Archaeology. {RELICS.length} are known to exist.</p>}
-      {tab === 'beasts' && REGIONS.map((r) => { const l = MONSTERS.filter((m) => m.region === r.id && !m.boss); return l.length ? <Panel key={r.id} title={r.name} right={<b>{l.filter((m) => g.s.kills[m.id]).length}/{l.length}</b>}><div class="foes sm">{l.map((m) => { const k = g.s.kills[m.id] ?? 0; return <button type="button" key={m.id} class={`foe ${k ? '' : 'unmet'}`} onClick={() => open(() => <MonsterSheet m={m} />)}><Art k={m.art} s="100%" /><b>{m.name}</b><small>{k ? `${fmt(k)} defeated` : 'Never defeated'}</small></button> })}</div></Panel> : null })}
+      {tab === 'beasts' && <Families />}
       {tab === 'bosses' && BOSSES.map((m) => { const k = g.s.kills[m.id] ?? 0, d = m.drops.filter((x) => x.rare); if (m.boss!.secret && !k) return <Panel key={m.id} title="Unknown"><p class="dim">Something is missing from the records. Whoever tore the page out was careful.</p></Panel>; return <Panel key={m.id} title={m.name} right={<b>{d.filter((x) => log[x.item]).length}/{d.length}</b>} cls="bosslog"><button type="button" class={`bossrow ${k ? '' : 'unmet'}`} onClick={() => open(() => <MonsterSheet m={m} />)}><Art k={m.art} s={110} /><span><small>{m.boss!.title}, {REGION[m.region].name}</small><b>{fmt(k)} defeated</b><small>{g.s.best[m.id] ? `Best time ${secs(g.s.best[m.id])}` : `Level ${m.level} ${FAMILIES[m.family]?.toLowerCase() ?? ''}`}</small></span></button><div class="cells">{d.map((x) => <Cell key={x.item} id={x.item} dim={!log[x.item]} n={log[x.item]} s={52} tag={log[x.item] ? undefined : odds(g.dropOdds(x))} />)}</div></Panel> })}
       {tab === 'legends' && <><p class="dim centre">Every skill goes on to level 200, and each has a weapon waiting there.</p><div class="cells capes">{LEGENDS.map((c) => <Cell key={c} id={c} dim={!log[c]} s={84} />)}</div></>}
       {tab === 'capes' && <div class="cells capes">{CAPES.map((c) => <Cell key={c} id={c} dim={!log[c]} s={84} />)}</div>}

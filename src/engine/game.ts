@@ -20,6 +20,10 @@ import { levelFor, masteryFor, masteryLevelFor, MAX_LEVEL, TOP_LEVEL } from './x
 import * as combat from './combat'
 import { dailyTasks, weeklyTasks } from './dailies'
 import { plan } from './plan'
+import { kingdomsWhole, laurels, laurelsTotal, pagesDone, roadMods, turnPage, worksTotal } from './road'
+import { fillJobs, home, medalsOf, notesTotal, placeMods, rankNo, tableMods } from './places'
+import { GUILDS } from '../data/guilds'
+import { VOYAGE } from '../data/harbour'
 
 export type GameEvent =
   | { type: 'level'; skill: SkillId; level: number }
@@ -32,6 +36,7 @@ export type GameEvent =
   | { type: 'secret'; region: string; id: string }
   | { type: 'region'; id: string }
   | { type: 'boss'; id: string; ms: number; best: boolean }
+  | { type: 'work'; id: string; n: number }
   | { type: 'opened'; what: string; gold: number; items: { item: string; n: number; rare?: boolean }[] }
   | { type: 'hit'; on: 'foe' | 'me'; n: number; kind: 'hit' | 'crit' | 'miss' | 'heal' | 'dot' | 'block' | 'special' | 'ability' }
   | { type: 'done'; activity: string; ok: boolean; items: { item: string; n: number }[]; xp: number }
@@ -113,8 +118,9 @@ export class Game {
     let pct = (m['xp.all'] ?? 0) + (m[group] ?? 0) + (m[`xp.${skill}`] ?? 0) + this.hearthPct()
     for (const k of bonusKeys) pct += m[k] ?? 0
     const n = base * (1 + pct / 100)
-    const before = this.shown(skill)
+    const before = this.shown(skill), had = before >= TOP_LEVEL ? laurels(this, skill) : 0
     this.s.xp[skill] += n
+    if (before >= TOP_LEVEL && laurels(this, skill) > had) { this.dirty(); this.toast(`${SKILL[skill].name}: laurel ${laurels(this, skill)}`, 'gold', `skills/${skill}`); this.check() }
     if (this.tally) { this.tally.xp[skill] = (this.tally.xp[skill] ?? 0) + n; this.tally.from[skill] ??= before }
     const after = this.shown(skill)
     if (after > before) {
@@ -188,6 +194,9 @@ export class Game {
     }
     add({ rare: s.trophies.length * 0.5 })
     for (let i = skyAt(s.sky.lit).done; i-- > 0;) add(SKY[i].mods)
+    placeMods(this, add)
+    roadMods(this, add)
+    tableMods(this, add, m['sigil.power'] ?? 0)
     return (this.bag = m)
   }
   mod(...keys: string[]) { const m = this.mods(); let t = 0; for (const k of keys) t += m[k] ?? 0; return t }
@@ -494,7 +503,7 @@ export class Game {
     this.touch()
     return true
   }
-  /** one meal and up to two potions can be active */
+  /** one meal, one drink, one scroll and up to two potions can be active */
   use(id: string): Ok {
     const d = ITEMS[id]
     if (!this.has(id)) return no('You have none')
@@ -504,6 +513,8 @@ export class Game {
     if (d.type === 'food' && d.buff) return this.drink(id, 1)
     if (d.type === 'food') { if (this.s.hp >= this.maxHp()) return no('You are at full health'); this.take(id, 1); this.s.hp = Math.min(this.maxHp(), this.s.hp + this.healOf(id)); this.touch(); return yes }
     if (d.type === 'potion') return this.drink(id, 2)
+    if (d.type === 'drink' || d.type === 'scroll') return this.drink(id, 1)
+    if (d.sigil) return no('Press it into the Enchanter’s Table')
     if (d.seed) return no('Plant it at your farm')
     return no('There is nothing to do with it here')
   }
@@ -517,17 +528,17 @@ export class Game {
       if (d.use.cure && this.s.fight) for (const c of d.use.cure) delete this.s.fight.status[c as 'poison']
     }
     if (d.buff) {
-      const left = d.buff.minutes * 60000 * (1 + (d.type === 'potion' ? this.mod('potion.time') : 0) / 100)
+      const left = d.buff.minutes * 60000 * (1 + (d.type === 'food' ? 0 : this.mod(`${d.type}.time`)) / 100)
       const cur = this.s.buffs.find((b) => b.id === id)
       if (cur) { if (cur.left > left * 5) return no('That is enough for now'); cur.left += left }
       else {
         const same = this.s.buffs.filter((b) => ITEMS[b.id].type === d.type)
-        if (same.length >= max) return no(max === 1 ? 'You are still full from your last meal' : 'Two potions at a time is the limit')
+        if (same.length >= max) return no({ food: 'You are still full from your last meal', drink: 'One drink at a time. Finish that one', scroll: 'You can only listen to one scroll at a time' }[d.type as 'food'] ?? 'Two potions at a time is the limit')
         this.s.buffs.push({ id, left })
       }
     }
     this.take(id, 1)
-    this.stat(d.type === 'potion' ? 'drunk' : 'eaten')
+    this.stat(d.type === 'scroll' ? 'read' : d.type === 'food' ? 'eaten' : 'drunk')
     this.dirty()
     return yes
   }
@@ -674,7 +685,7 @@ export class Game {
   // ------------------------------------------------------------ the sky
   private starfall(ms: number) {
     const k = this.s.sky
-    k.t += ms
+    k.t += ms * (1 + this.mod('star.find') / 100)
     // steps are fractions of a millisecond at times, so a hair short still counts
     while (k.t > STAR_EVERY - 1) {
       k.t = Math.max(0, k.t - STAR_EVERY)
@@ -763,7 +774,7 @@ export class Game {
       this.gain(i, n)
       got.push({ item: i, n })
     }
-    if (a.gold) { if (a.gold[0] < 0) this.gold(a.gold[0]); else this.earn(this.rng.int(...a.gold) * (a.skill === 'thieving' ? times : 1), a.skill === 'thieving' ? 'gold.thieving' : '') }
+    if (a.gold) { if (a.gold[0] < 0) this.gold(a.gold[0]); else this.earn(this.rng.int(...a.gold) * (a.skill === 'thieving' || !a.outputs ? times : 1), `gold.${a.skill}`) }
     const mm = this.masteryMods(a)
     this.rollDrops(a.drops, mm.rare ?? 0, got)
     if (a.special?.startsWith('hearth:')) {
@@ -1081,6 +1092,7 @@ export class Game {
       case 'level': return [Math.min(o.level, this.level(o.skill)), o.level]
       case 'survey': return [Math.min(o.pct, Math.floor(this.surveyPct(o.region))), o.pct]
       case 'wear': return [q.n, 1]
+      case 'stat': return [Math.min(o.n, this.measure(o.stat)), o.n]
       default: return [0, 1]
     }
   }
@@ -1109,7 +1121,7 @@ export class Game {
   /** Levels and surveys pass by themselves, whether they were met before the step began or during it.
    *  Called when a step begins, when a level or a survey moves, and every few seconds, which also frees saves from before this was so. */
   private settleAll() { for (const id of Object.keys(this.s.quests)) this.settle(id) }
-  private settle(id: string) { const o = this.objective(id); if (o && (o.do === 'level' || o.do === 'survey') && this.questReady(id)) this.advanceQuest(id) }
+  private settle(id: string) { const o = this.objective(id); if (o && (o.do === 'level' || o.do === 'survey' || o.do === 'stat') && this.questReady(id)) this.advanceQuest(id) }
   private finishQuest(id: string) {
     const q = QUEST[id], r = q.reward
     delete this.s.quests[id]
@@ -1156,7 +1168,9 @@ export class Game {
     const day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
     const wk = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7))
     const week = `w${wk.getFullYear()}-${wk.getMonth() + 1}-${wk.getDate()}`
-    if (this.s.daily.day !== day) { this.s.daily.day = day; this.s.daily.tasks = dailyTasks(this, day); this.s.shop = { day, bought: {} }; this.touch() }
+    if (this.s.daily.day !== day) { this.s.daily.day = day; this.s.daily.tasks = dailyTasks(this, day); this.s.shop = { day, bought: {} }; this.s.fair.goes = {}; this.s.guilds.done = {}; this.touch() }
+    fillJobs(this)
+    turnPage(this)
     if (this.s.daily.week !== week) { this.s.daily.week = week; this.s.daily.weekly = weeklyTasks(this, week); this.touch() }
   }
   taskDone(t: DailyTask) { return Math.min(t.goal, (this.s.stats[t.stat] ?? 0) - t.from) }
@@ -1226,6 +1240,15 @@ export class Game {
       case 'pets': return Object.keys(s.pets).length
       case 'lit': return Math.min(SKY_STARS, s.sky.lit)
       case 'letters': return Object.keys(s.letters).length
+      case 'works': return worksTotal(this)
+      case 'kingdoms': return kingdomsWhole(this)
+      case 'pages': return pagesDone(this)
+      case 'laurels': return laurelsTotal(this)
+      case 'huntbest': return s.hunt.best
+      case 'medalsNow': return medalsOf(this)
+      case 'notes': return notesTotal(this)
+      case 'guildranks': return GUILDS.reduce((t, x) => t + rankNo(this, x.id), 0) - GUILDS.length
+      case 'guildtop': return GUILDS.filter((x) => rankNo(this, x.id) >= x.ranks.length).length
       default: return s.stats[stat] ?? 0
     }
   }
@@ -1291,7 +1314,7 @@ export class Game {
       if (ended) {
         const over = s.buffs.filter((b) => b.left <= 0).map((b) => b.id)
         s.buffs = s.buffs.filter((b) => b.left > 0)
-        for (const id of over) if ((ITEMS[id].type === 'potion' ? s.auto.potion : s.auto.meal) && this.has(id)) this.use(id)
+        for (const id of over) if ((ITEMS[id].type === 'potion' || ITEMS[id].type === 'scroll' ? s.auto.potion : s.auto.meal) && this.has(id)) this.use(id)
         this.dirty()
       }
     }
@@ -1336,13 +1359,14 @@ export class Game {
     const sim = Math.min(ms, cap)
     const t: Tally = { ms, credited: sim, items: {}, used: {}, xp: {}, from: {}, gold: 0, kills: {}, rare: [], achievements: [], pets: [], mastery: 0, actions: 0, fails: 0, deaths: 0, ready: [], secrets: [], doing: this.s.task ? taskName(this.s.task) : undefined }
     const was = PLOTS.filter((p) => { const x = this.plotState(p.id); return x && !x.ready && !x.sick }).map((p) => p.id)
-    const exp = this.s.expeditions.map((_, i) => this.expeditionReady(i))
+    const exp = this.s.expeditions.map((_, i) => this.expeditionReady(i)), ship = this.s.harbour.out && !home(this)
     this.tally = t
     this.advance(sim)
     this.s.clock += ms - sim
     this.tally = null
     for (const id of was) { const x = this.plotState(id)!; if (x.ready || x.sick) t.ready.push(x.sick ? `${x.crop.name} fell ill` : `${x.crop.name} ready to harvest`) }
     this.s.expeditions.forEach((x, i) => { if (!exp[i] && this.expeditionReady(i)) t.ready.push(`${EXPEDITION[x.id].name} has returned`) })
+    if (ship && home(this)) t.ready.push(`The ${this.s.harbour.name} is back from ${VOYAGE[this.s.harbour.out!.id].name}`)
     this.refreshDay()
     this.dirty()
     return t
@@ -1350,7 +1374,7 @@ export class Game {
 }
 
 // ---------------------------------------------------------------- lookups
-const TYPE_ORDER = ['weapon', 'armour', 'jewellery', 'ammo', 'tool', 'food', 'potion', 'rune', 'bar', 'resource', 'gem', 'herb', 'seed', 'bones', 'relic', 'treasure', 'tome', 'token']
+const TYPE_ORDER = ['weapon', 'armour', 'jewellery', 'ammo', 'tool', 'food', 'drink', 'potion', 'scroll', 'sigil', 'rune', 'bar', 'resource', 'gem', 'herb', 'seed', 'bones', 'relic', 'treasure', 'tome', 'token']
 const TOOLS: Partial<Record<SkillId, string[]>> = {}
 for (const i of Object.values(ITEMS)) if (i.tool) (TOOLS[i.tool.skill] ??= []).push(i.id)
 const SKILL_COUNT: Partial<Record<SkillId, number>> = {}

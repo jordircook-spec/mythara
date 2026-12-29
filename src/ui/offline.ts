@@ -7,7 +7,7 @@ export function keep() {
     try {
       navigator.serviceWorker.addEventListener('message', (e) => {
         if (e.data !== 'ready' || localStorage.getItem('starmend.offline')) return
-        localStorage.setItem('starmend.offline', '1'); toast({ tone: 'plain', icon: 'items/lantern', text: 'Saved to this device', sub: 'Starmend now opens without a signal' })
+        localStorage.setItem('starmend.offline', '1'); toast({ tone: 'plain', icon: 'items/last_lantern', text: 'Saved to this device', sub: 'Starmend now opens without a signal' })
       })
       await navigator.serviceWorker.register('./sw.js'); const r = await navigator.serviceWorker.ready
       // on a metered connection only what is looked at is kept

@@ -14,6 +14,7 @@ import { ItemSheet } from '../item'
 import { act, app, bump, close, go, open, since, useGame, shortcut } from '../store'
 import { FoodSheet } from './bank'
 import { Portrait } from './character'
+import { Notes } from './bestiary'
 
 let where = ''
 export function Combat() {
@@ -65,6 +66,7 @@ export function MonsterSheet({ m }: { m: Monster }) {
       <p class="lore">{m.desc}</p>{m.boss && <p>{m.boss.lore}</p>}
       {!ok.ok && <Lock>{ok.why}</Lock>}
       <div class="facts"><span>Health <b>{fmt(m.hp)}</b></span><span>Largest hit <b>{fmt(Math.round(m.hit * (1 - o.a.dr / 100)))}</b></span><span>Attacks every <b>{secs(m.speed)}</b> with <b>{m.style}</b></span><span>You hit <b>{o.me}%</b></span><span>It hits you <b>{o.foe}%</b></span>{m.weak && <span>Weak to <b>{m.weak}</b></span>}{m.element && <span>Element <b>{m.element}</b></span>}<span>Defeated <b>{fmt(k)}</b></span>{g.s.best[m.id] && <span>Best time <b>{secs(g.s.best[m.id])}</b></span>}</div>
+      <Notes id={m.id} />
       {m.abilities && <div class="abil"><h3>What it does</h3>{m.abilities.map((a) => <p key={a.id}><b>{a.name}</b> {a.text}. <i>{a.every ? `Every ${a.every} attacks` : `Once, below ${a.below}% health`}{a.windup ? `, after a ${secs(a.windup)} warning you can Brace for` : ''}.</i></p>)}</div>}
       {m.boss && <div class="abil"><h3>What helps</h3>{m.boss.tips.map((t) => <p key={t}>{t}</p>)}</div>}
       <div class="where"><h3>What it drops</h3>{m.gold[1] > 0 && <div class="plainrow"><Art k="items/gold" s={30} /><span>{fmt(m.gold[0])}–{fmt(m.gold[1])} gold</span><i>Always</i></div>}

@@ -12,28 +12,13 @@ import { SKILL_IDS } from '../src/data/skills'
 import { DUNGEONS } from '../src/data/world'
 import { Game, HOUR } from '../src/engine/game'
 import { exportSave, importSave, LocalStore, pack, repair, Saver, unpack, type SaveStore } from '../src/engine/save'
-import { newSave } from '../src/engine/state'
 import { credit } from '../src/engine/time'
 import { levelFor, masteryFor, masteryLevelFor, TOP_LEVEL, xpFor } from '../src/engine/xp'
 import { LEGEND, LEGENDS } from '../src/data/legends'
+import { GAMES } from '../src/data/fair'
+import { KINGDOMS } from '../src/data/road'
+import { fresh, maxed } from './heroes'
 
-const fresh = (seed = 7) => new Game(newSave('Test', Date.UTC(2026, 0, 5), seed))
-/** a character who can do anything */
-export const maxed = (seed = 7) => {
-  const g = fresh(seed)
-  for (const k of SKILL_IDS) g.s.xp[k] = xpFor(99)
-  g.s.upgrades = { bank: 16, autoeat: 3, foodbag: 0 }
-  g.dirty()
-  for (const q of QUESTS) g.s.questsDone[q.id] = 1
-  for (const f of ['first_echo', 'first_echo_place', 'tome_of_storms', 'tome_of_curses', 'tome_of_wards', 'tome_of_ancients', 'lamplighter']) g.s.flags[f] = 1
-  for (const m of MONSTERS) g.s.kills[m.id] = 1
-  for (const d of DUNGEONS) g.s.stats[`dungeon:${d.id}`] = 1
-  g.dirty()
-  g.checkUnlocks()
-  g.checkUnlocks()
-  g.s.hp = g.maxHp()
-  return g
-}
 
 describe('databases', () => {
   it('have no broken references', () => expect(validate()).toEqual([]))
@@ -206,9 +191,9 @@ describe('combat', () => {
     expect(g.s.kills.meadow_rat).toBeGreaterThan(5)
     expect(g.level('attack')).toBeGreaterThan(1)
   })
-  it('lets a finished character fight everything', () => {
+  it.each([0, 1, 2, 3])('lets a finished character fight everything, part %i of 4', (part) => {
     const bad: string[] = []
-    for (const m of MONSTERS) {
+    for (const m of MONSTERS.filter((_, i) => i % 4 === part)) {
       const g = maxed()
       for (const id of ['celestial_sword', 'celestial_shield', 'celestial_helm', 'celestial_platebody', 'celestial_platelegs', 'celestial_gauntlets', 'celestial_boots']) { g.putBack(id, 1); g.equip(id) }
       g.putBack('abyssmaw', 5000); g.setFood(0, 'abyssmaw')
@@ -219,7 +204,7 @@ describe('combat', () => {
       if (g.s.kills[m.id] <= had) bad.push(`${m.id}: never died`)
     }
     expect(bad).toEqual([])
-  })
+  }, 20_000)
   it('can clear every dungeon', () => {
     const bad: string[] = []
     for (const d of DUNGEONS) {
@@ -235,6 +220,17 @@ describe('combat', () => {
     expect(bad).toEqual([])
   })
 })
+/** brings a counter up to where a quest wants it, the way the game itself would hold it */
+const reach = (g: Game, stat: string, n: number) => {
+  if (stat === 'works' || stat === 'kingdoms') for (const k of KINGDOMS) g.s.road.works[k.id] = k.works.length
+  else if (stat === 'pages') g.s.almanac.stamps.midwinter = [2026]
+  else if (stat === 'medalsNow') for (const x of GAMES) g.s.fair.medals[x.id] = 3
+  else if (stat === 'huntbest') g.s.hunt.best = n
+  else if (stat === 'letters') for (const x of LETTERS) g.s.letters[x.id] = 1
+  else g.s.stats[stat] = Math.max(g.s.stats[stat] ?? 0, n)
+  expect(g.measure(stat), stat).toBeGreaterThanOrEqual(n)
+  g.check()
+}
 describe('quests', () => {
   it('can all be finished from start to end', () => {
     const g = maxed()
@@ -254,7 +250,8 @@ describe('quests', () => {
         else if (o.do === 'level') g.addXp(o.skill, xpFor(o.level) - g.s.xp[o.skill] + 1)
         else if (o.do === 'bring') { g.putBack(o.item, o.n); g.completeStep(q.id) }
         else if (o.do === 'choice') g.completeStep(q.id, o.options.findIndex((x) => x.right !== false))
-        else if (o.do === 'puzzle') { expect(g.completeStep(q.id, 0, [...o.answer].reverse()).ok).toBe(false); g.completeStep(q.id, 0, o.answer) }
+        else if (o.do === 'puzzle') { expect(g.completeStep(q.id, 0, o.answer.length > 1 ? [...o.answer].reverse() : [(o.answer[0] + 1) % o.options.length]).ok).toBe(false); g.completeStep(q.id, 0, o.answer) }
+        else if (o.do === 'stat') { reach(g, o.stat, o.n); g.completeStep(q.id) }
         else { expect(o.do).toBe('talk'); g.completeStep(q.id) }
       }
       if (g.questState(q.id) !== 'done') stuck.push(q.id)

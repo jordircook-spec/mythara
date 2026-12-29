@@ -1,4 +1,11 @@
 /** Characters at different points of the game, for screenshots, the trailer and the interface tests: npx tsx tools/saves.ts <folder> */
+import { GAMES } from '../src/data/fair'
+import { GUILDS, REP } from '../src/data/guilds'
+import { PARTS, VOYAGES } from '../src/data/harbour'
+import { ALMANAC, KINGDOMS } from '../src/data/road'
+import { SOCKETS } from '../src/data/table'
+import { canSail } from '../src/engine/places'
+import { kingdomsWhole } from '../src/engine/road'
 import { LETTERS } from '../src/data/letters'
 import { SKY_STARS } from '../src/data/sky'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -26,6 +33,8 @@ export function hero(name: string, level: number, seed: number, style: Style = '
   for (const k of SKILL_IDS) { const l = Math.max(1, Math.min(99, Math.round(level * (0.72 + rnd() * 0.5)))); s.xp[k as SkillId] = Math.floor(xpFor(l) + (xpFor(l + 1) - xpFor(l)) * rnd()) }
   s.xp.hitpoints = Math.max(s.xp.hitpoints, xpFor(Math.max(10, level)))
   g.dirty(); g.checkUnlocks()
+  // the main story in order, as anybody would have played it, then most of the rest
+  for (const q of QUESTS) if (q.line === 'main' && g.meets(q.req) && level > 10) { s.questsDone[q.id] = s.clock * rnd(); g.dirty() }
   for (const q of QUESTS) if (g.meets(q.req) && q.minutes && rnd() < 0.7 && q.line !== 'hidden') { s.questsDone[q.id] = s.clock * rnd() }
   g.dirty(); g.checkUnlocks()
   s.upgrades.bank = level > 40 ? 16 : 6
@@ -52,6 +61,22 @@ export function hero(name: string, level: number, seed: number, style: Style = '
   if (best[0]) g.setFood(0, best[0]); if (best[1] && s.food.length > 1) g.setFood(1, best[1])
   for (const p of ['twig', 'nipper', 'pebble', 'biscuit']) if (rnd() < 0.75) s.pets[p] = Math.floor(rnd() * 90_000)
   s.petOut = Object.keys(s.pets).slice(0, 1)
+  // the harbour, the guilds, the fair, the table, the kingdoms, the almanac and the hunt, as far as they would have got
+  for (const x of PARTS) s.harbour.ship[x.id] = x.tiers.filter((t) => t.level <= g.level('sailing') - 4).length
+  for (const v of VOYAGES) if (canSail(g, v.id).ok) { const n = 1 + Math.floor(rnd() * 5); s.harbour.been[v.id] = n; if (rnd() < 0.3 + n * 0.12) s.harbour.curios[v.id] = 1; for (let i = 0; i < Math.min(n, 2); i++) s.harbour.log.push({ id: v.id, at: s.clock - (s.harbour.log.length * 7 + 2) * 3_600_000 * rnd(), line: i }) }
+  s.harbour.log.sort((a, b) => b.at - a.at)
+  s.stats.voyages = Object.values(s.harbour.been).reduce((a, b) => a + b, 0)
+  GUILDS.forEach((x, i) => { s.guilds.rep[x.id] = Math.floor(REP[Math.min(9, Math.floor(level / 12) + (i % 2))] + rnd() * 60) })
+  GAMES.forEach((x, i) => { if (level > 20 || i < 3) { const m = Math.min(3, Math.floor(level / 34 + rnd() * 1.3)); s.fair.medals[x.id] = m; s.fair.best[x.id] = m ? x.medals[m - 1] + Math.floor(rnd() * 6) : Math.floor(x.medals[0] * 0.7) } })
+  g.give('fair_ticket', 12 + level); g.give('guild_seal', 8 + level)
+  for (const d of Object.values(ITEMS)) if (d.sigil && rnd() < level / 90) { s.table.ranks[d.id] = 1 + Math.floor(rnd() * (level / 26)); g.give(d.id, 2 + Math.floor(rnd() * 9)) }
+  for (const k of SOCKETS) if (g.level('enchanting') >= k.level) { const id = Object.keys(s.table.ranks).find((x) => ITEMS[x].sigil!.socket === k.kind && !Object.values(s.table.sockets).includes(x)); if (id) s.table.sockets[k.id] = id }
+  KINGDOMS.forEach((k) => { const over = (g.total() - k.total) / 1000; if (over > 0) s.road.works[k.id] = Math.min(k.works.length, Math.ceil(over * 5)) })
+  if (kingdomsWhole(g)) s.road.sent = Math.round(now / 86_400_000) - 2
+  s.stats.works = Object.values(s.road.works).reduce((a, b) => a + b, 0)
+  for (const f of ALMANAC.slice(6 - Math.floor(level / 16), 6)) s.almanac.stamps[f.id] = [2026]
+  s.hunt.best = Math.max(0, Math.floor((g.combatLevel() - 12) / 2.6)); s.hunt.from = s.hunt.best + 1; s.stats.trophies = s.hunt.best * 3; s.stats.huntbest = s.hunt.best
+  g.dirty()
   s.hp = g.maxHp(); s.faith = g.maxFaith()
   s.season.xp = Math.floor(level * 210); s.season.tokens = 40
   g.check(); g.sortBank('type')

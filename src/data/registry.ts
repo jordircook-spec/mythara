@@ -3,6 +3,10 @@ import { ACTIVITIES, ACTIVITY, CROPS, PLOTS } from './activities'
 import { CAPES } from './capes'
 import { LEGEND } from './legends'
 import { ITEMS } from './items'
+import { PARTS, VOYAGES } from './harbour'
+import { ALMANAC, HUNT_LIFE, KINGDOMS, PAGES } from './road'
+import { GUILDS } from './guilds'
+import { GAMES } from './fair'
 import { OPENABLES } from './loot'
 import { PRAYERS, SPELLS } from './magic'
 import { ACHIEVEMENTS, PETS, PET, ROOMS, TALENTS, TALENT, TRACK } from './meta'
@@ -53,10 +57,22 @@ for (const r of ROOMS) for (const t of r.tiers) for (const [i] of t.cost) add(US
 for (const k of ['travellers_cloak']) add(SOURCES, k, { text: 'You woke up wearing it', icon: ITEMS[k].icon })
 add(SOURCES, 'meridian_shard', { text: 'It was in your hand when you woke', icon: ITEMS.meridian_shard.icon })
 add(SOURCES, 'season_token', { text: 'The Season of Embers track', icon: 'items/season_token', go: ['season'] })
+add(SOURCES, 'fair_ticket', { text: 'Playing the games at the fair', icon: 'items/fair_ticket', go: ['fair'] })
+add(SOURCES, 'guild_seal', { text: 'Finishing guild requests', icon: 'items/guild_seal', go: ['guilds'] })
+for (const k of KINGDOMS) {
+  for (const w of k.works) for (const [i] of w.cost) add(USES, i, { text: `${k.name}: ${w.name}`, icon: `kingdoms/${k.id}`, go: ['kingdoms', k.id] })
+  for (const [i] of k.sends.items) add(SOURCES, i, { text: `Sent every day by ${k.name}`, icon: `kingdoms/${k.id}`, go: ['kingdoms', k.id] })
+}
+for (const v of VOYAGES) {
+  for (const x of v.drops) add(SOURCES, x.item, { text: `Voyage: ${v.name}`, icon: `voyages/${v.id}`, go: ['harbour'], odds: x.odds, rare: x.rare })
+  for (const [i] of v.cost) add(USES, i, { text: `Voyage: ${v.name}`, icon: `voyages/${v.id}`, go: ['harbour'] })
+}
+for (const p of PARTS) for (const t of p.tiers) for (const [i] of t.cost) add(USES, i, { text: `Ship: ${t.name}`, icon: p.icon, go: ['harbour'] })
+for (const i of Object.values(ITEMS)) if (i.sigil) add(USES, i.id, { text: 'Press into the Enchanter’s Table', icon: i.icon, go: ['table'] })
 add(SOURCES, 'slayer_mark', { text: 'Finishing slayer contracts', icon: 'skills/slayer', go: ['skill', 'slayer'] })
 for (const s of ['compost', 'rich_compost']) add(USES, s, { text: 'Spread on a plot', icon: ITEMS[s].icon, go: ['skill', 'farming'] })
 
-export const MOD_KEYS = new Set(`xp.all xp.combat xp.gathering xp.artisan speed.all speed.gathering speed.artisan double.all save.all mastery.all acc.melee acc.ranged acc.magic acc.all acc.slayer dmg.melee dmg.ranged dmg.magic dmg.all dmg.slayer dmg.boss def.all dr hp.pct crit lifesteal regen atkspeed evade thorns gold.all gold.monster gold.thieving rare food.heal farm.yield slayer.marks prayer.cost faith.max rune.save ammo.save potion.time house.discount expedition.speed hearth nest gems seeds maps immune.poison immune.chill ward.ember bank.slots offline.hours queue.slots food.slots loadouts autoeat pet.xp pet.chance pet.slots trophy.slots second.wind`.split(' '))
+export const MOD_KEYS = new Set(`xp.all xp.combat xp.gathering xp.artisan speed.all speed.gathering speed.artisan double.all save.all mastery.all acc.melee acc.ranged acc.magic acc.all acc.slayer dmg.melee dmg.ranged dmg.magic dmg.all dmg.slayer dmg.boss def.all dr hp.pct crit lifesteal regen atkspeed evade thorns gold.all gold.monster gold.thieving gold.minstrelsy star.find voyage.speed drink.time scroll.time sigil.power fair.tickets guild.rep rare food.heal farm.yield slayer.marks prayer.cost faith.max rune.save ammo.save potion.time house.discount expedition.speed hearth nest gems seeds maps immune.poison immune.chill ward.ember bank.slots offline.hours queue.slots food.slots loadouts autoeat pet.xp pet.chance pet.slots trophy.slots second.wind`.split(' '))
 for (const k of SKILL_IDS) for (const p of ['xp', 'speed', 'double', 'save', 'success', 'mastery']) MOD_KEYS.add(`${p}.${k}`)
 
 /** every broken reference in the databases, in words; an empty list means the data is sound */
@@ -64,7 +80,8 @@ export function validate(): string[] {
   const bad: string[] = []
   const item = (id: string, at: string) => { if (!ITEMS[id]) bad.push(`${at}: no item "${id}"`) }
   const mods = (m: Mods | undefined, at: string) => { for (const k in m) { if (!MOD_KEYS.has(k)) bad.push(`${at}: unknown bonus "${k}"`); if (!Number.isFinite(m[k])) bad.push(`${at}: ${k} is not a number`) } }
-  const flags = new Set<string>()
+  // silver at every game in the fair
+  const flags = new Set<string>(['fair_after_dark'])
   for (const r of REGIONS) for (const x of r.secrets) if (x.reward?.flag) flags.add(x.reward.flag)
   for (const q of QUESTS) { if (q.reward.flag) flags.add(q.reward.flag); for (const s of q.steps) if (s.do === 'choice') for (const o of s.options) if (o.flag) flags.add(o.flag) }
   for (const i of Object.values(ITEMS)) if (i.type === 'tome') flags.add(i.id)
@@ -84,7 +101,7 @@ export function validate(): string[] {
   const unique = (list: { id: string }[], what: string) => { const seen = new Set<string>(); for (const x of list) { if (seen.has(x.id)) bad.push(`${what}: duplicate id "${x.id}"`); seen.add(x.id) } }
   unique(ACTIVITIES, 'activities'); unique(MONSTERS, 'monsters'); unique(QUESTS, 'quests'); unique(ACHIEVEMENTS, 'achievements'); unique(PETS, 'pets'); unique(SPELLS, 'spells'); unique(TALENTS, 'talents'); unique(ROOMS, 'rooms'); unique(REGIONS, 'regions'); unique(SHOPS, 'shops')
   for (const i of Object.values(ITEMS)) {
-    mods(i.equip?.mods, i.id); mods(i.buff?.mods, i.id)
+    mods(i.equip?.mods, i.id); mods(i.buff?.mods, i.id); mods(i.sigil?.mods, i.id)
     if (!SOURCES[i.id]?.length) bad.push(`${i.id}: no way to get it`)
     if (i.seed && !CROPS.some((c) => c.seed === i.id)) bad.push(`${i.id}: a seed that grows nothing`)
     if (i.opens && !OPENABLES[i.opens]) bad.push(`${i.id}: opens nothing`)
@@ -128,6 +145,18 @@ export function validate(): string[] {
   for (const r of ROOMS) for (const t of r.tiers) { mods(t.mods, r.id); for (const [i] of t.cost) item(i, r.id) }
   for (const t of TALENTS) { mods(t.mods, t.id); if (t.needs && !TALENT[t.needs]) bad.push(`${t.id}: no talent "${t.needs}"`) }
   for (const s of Object.values(SKILL)) { mods(s.cape.mods, s.id); mods(s.mastery?.per, s.id); s.mastery?.steps.forEach((x) => mods(x.mods, s.id)); s.pool?.forEach((x) => mods(x.mods, s.id)) }
+  for (const v of VOYAGES) { for (const [i] of v.cost) item(i, v.id); for (const x of v.drops) item(x.item, v.id); mods(v.curio.mods, v.id) }
+  for (const p of PARTS) for (const t of p.tiers) for (const [i] of t.cost) item(i, p.id)
+  unique(KINGDOMS, 'kingdoms'); unique(ALMANAC, 'almanac')
+  for (const k of KINGDOMS) {
+    mods(k.whole.mods, k.id); if (!NPC[k.steward]) bad.push(`${k.id}: no steward "${k.steward}"`); if (!REGION[k.region]) bad.push(`${k.id}: no region "${k.region}"`)
+    for (const [i] of k.sends.items) item(i, k.id)
+    for (const w of k.works) { mods(w.mods, w.name); if (w.mods && !w.text) bad.push(`${w.name}: a bonus with no description`); if (!SKILL[w.skill]) bad.push(`${w.name}: no skill "${w.skill}"`); for (const [i, n] of w.cost) { item(i, w.name); if (!(n > 0)) bad.push(`${w.name}: how many ${i}?`) } }
+  }
+  for (const f of ALMANAC) { mods(f.keep.mods, f.id); if (f.tasks.length !== 5) bad.push(`${f.id}: not five lines`); for (const t of f.tasks) if (t.stat.startsWith('did:') && !SKILL[t.stat.slice(4) as SkillId]) bad.push(`${f.id}: no skill in "${t.stat}"`) }
+  if (ALMANAC.some((f, i) => f.month !== i + 1)) bad.push('almanac: the months are out of order')
+  for (const x of [...PAGES, ...HUNT_LIFE]) mods(x.mods, x.text)
+  for (const x of GUILDS) { if (!NPC[x.keeper]) bad.push(`${x.id}: no keeper`); for (const r of x.ranks) mods(r.mods, x.id) }
   return bad
 }
 
@@ -149,5 +178,10 @@ export function artKeys(): string[] {
   for (const a of ACHIEVEMENTS) k.add(a.icon)
   for (const t of TRACK) k.add(t.icon)
   for (const s of SKILL_IDS) k.add(`skills/${s}`)
+  for (const v of VOYAGES) { k.add(`voyages/${v.id}`); k.add(`curios/${v.id}`) }
+  for (const x of GAMES) k.add(`fair/${x.id}`)
+  for (const x of KINGDOMS) k.add(`kingdoms/${x.id}`)
+  for (const f of ALMANAC) k.add(`almanac/${f.id}`)
+  for (let i = 0; i <= 5; i++) k.add(`ships/ship_${i}`)
   return [...k].sort()
 }

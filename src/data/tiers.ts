@@ -66,7 +66,16 @@ export const WEAPONS: Record<string, { name: string; kind: WeaponKind; speed: nu
   battleaxe: { name: 'Battleaxe', kind: 'battleaxe', speed: 3000, acc: 0.92, str: 1.34, passive: ['crit', 10], text: '+10% critical chance', bars: 3, plus: 5, lore: 'For arguments that have gone on long enough.' },
   warhammer: { name: 'Warhammer', kind: 'warhammer', speed: 3400, acc: 0.88, str: 1.58, passive: ['pierce', 25], text: 'Ignores 25% of armour', bars: 3, plus: 6, lore: 'Armour only decides what shape you end up.' },
   greatsword: { name: 'Greatsword', kind: 'greatsword', speed: 3600, acc: 1.05, str: 2.0, twoHand: true, passive: ['cleave', 20], text: '+20% damage to foes above half health', bars: 4, plus: 9, lore: 'Takes two hands and a good deal of room.' },
+  spear: { name: 'Spear', kind: 'spear', speed: 2600, acc: 1.1, str: 1.06, passive: ['first', 100], text: 'The first blow on each foe cannot miss and lands for double damage', bars: 2, plus: 1, lore: 'The oldest good idea in the kingdoms.' },
+  mace: { name: 'Mace', kind: 'mace', speed: 2800, acc: 0.98, str: 1.2, passive: ['stun', 8], text: '8% chance to stun for 2 seconds', bars: 2, plus: 4, lore: 'A short word, said firmly.' },
+  claws: { name: 'Claws', kind: 'claws', speed: 1600, acc: 1.06, str: 0.62, twoHand: true, passive: ['combo', 4], text: '+4% damage for each hit in a row, up to +40%', bars: 2, plus: 5, lore: 'Never shake hands with the owner.' },
+  halberd: { name: 'Halberd', kind: 'halberd', speed: 3800, acc: 0.98, str: 2.08, twoHand: true, passive: ['reach', 15], text: '15% chance to drive the foe back, delaying its next attack by a second', bars: 4, plus: 8, lore: 'An axe that would rather not get involved up close.' },
 }
+
+/** Weapons that are not hammered out on an anvil: crossbows and chakrams come from the tinker's bench, wands from the Enchanter's. */
+export const CROSSBOW = { speed: 3200, acc: 1.02, str: 1.12, passive: ['pierce', 30] as [string, number], text: 'Ignores 30% of armour, and leaves a hand free for a shield' }
+export const CHAKRAM = { speed: 2100, acc: 1.06, str: 0.9, passive: ['bounce', 25] as [string, number], text: 'Always comes back, so it needs no arrows. 25% chance to strike again for half damage' }
+export const WAND = { speed: 2500, acc: 1.02, passive: ['spark', 15] as [string, number], text: '15% chance that a spell costs no runes. Leaves a hand free for a shield' }
 
 export const ARMOUR: Record<string, { name: string; slot: 'head' | 'body' | 'legs' | 'gloves' | 'boots' | 'shield'; share: number; bars: number; plus: number }> = {
   helm: { name: 'Helm', slot: 'head', share: 0.16, bars: 2, plus: 1 },

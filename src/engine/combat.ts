@@ -4,7 +4,10 @@ import { MONSTER, BOSSES, mobHit, mobHp } from '../data/monsters'
 import { OPPOSES, PRAYER, SPELL, SPELLS } from '../data/magic'
 import { DUNGEON } from '../data/world'
 import { PETS } from '../data/meta'
+import { beastPct } from './places'
 import type { Ability, Equip, Monster, SkillId, Spell, StatusId, Style, WeaponKind, WeaponSpecial } from './types'
+import { OMENS } from '../data/road'
+import { huntFoe, huntTop, huntWon } from './road'
 import type { Game } from './game'
 import { SLOTS } from './game'
 import type { Foe, Fight, Stance, StatusMap } from './state'
@@ -17,7 +20,10 @@ export const STANCES: Record<Style, { id: Stance; name: string; text: string }[]
 export const SPECIALS: Record<WeaponKind, WeaponSpecial> = {
   dagger: { name: 'Flurry', text: 'Four stabs at 65% damage', mult: 0.65, hits: 4 }, sword: { name: 'Riposte', text: '190% damage that cannot miss', mult: 1.9, sure: true }, scimitar: { name: 'Crescent', text: '160% damage and a deep bleed', mult: 1.6, status: ['bleed', 35, 6] }, battleaxe: { name: 'Hew', text: '230% damage', mult: 2.3 },
   warhammer: { name: 'Shatter', text: '180% damage; the foe takes 20% more for 8 seconds', mult: 1.8, status: ['curse', 20, 8] }, greatsword: { name: 'Sweep', text: '240% damage, heals 10% of it', mult: 2.4, heal: 10 }, bow: { name: 'Volley', text: 'Three arrows at 80% damage', mult: 0.8, hits: 3 }, longbow: { name: 'Heartseeker', text: '230% damage that cannot miss', mult: 2.3, sure: true },
-  staff: { name: 'Overload', text: '210% spell damage', mult: 2.1 }, unarmed: { name: 'Haymaker', text: '180% damage', mult: 1.8 },
+  staff: { name: 'Overload', text: '210% spell damage', mult: 2.1 },
+  spear: { name: 'Lunge', text: '220% damage that cannot miss', mult: 2.2, sure: true }, mace: { name: 'Concuss', text: '170% damage, and the foe deals 25% less for 8 seconds', mult: 1.7, status: ['weaken', 25, 8] }, claws: { name: 'Rake', text: 'Five cuts at 55% damage', mult: 0.55, hits: 5 },
+  halberd: { name: 'Clear the Room', text: 'Two sweeps at 125% damage', mult: 1.25, hits: 2 }, crossbow: { name: 'Pinning Bolt', text: '230% damage, and the foe is 25% slower for 8 seconds', mult: 2.3, status: ['chill', 25, 8] }, chakram: { name: 'Round Again', text: 'Four passes at 70% damage', mult: 0.7, hits: 4 },
+  wand: { name: 'Quickcast', text: 'Three sparks at 80% spell damage', mult: 0.8, hits: 3 }, unarmed: { name: 'Haymaker', text: '180% damage', mult: 1.8 },
 }
 export const specialOf = (w?: Equip) => w?.special ?? SPECIALS[w?.kind ?? 'unarmed']
 export const STATUS: Record<StatusId, { name: string; text: (p: number) => string; colour: string }> = {
@@ -51,13 +57,13 @@ export function mine(g: Game, foe?: Foe | null) {
     if (!id) continue
     const e = ITEMS[id].equip!
     if (e.def) for (let i = 0; i < 3; i++) def[i] += e.def[i]
-    if (slot === 'ammo' ? style === 'ranged' && s.ammo > 0 : slot === 'weapon' || !e.for || e.for === style) { acc += e.acc ?? 0; str += e.str ?? 0 }
+    if (slot === 'ammo' ? style === 'ranged' && s.ammo > 0 && !w?.noAmmo : slot === 'weapon' || !e.for || e.for === style) { acc += e.acc ?? 0; str += e.str ?? 0 }
   }
   const k = (x: string) => m[x] ?? 0
   const mon = foe ? MONSTER[foe.id] : undefined
   const task = foe ? isContract(g, foe.id) : false
   const accPct = k('acc.all') + k(`acc.${style}`) + (task ? k('acc.slayer') : 0)
-  const dmgPct = k('dmg.all') + k(`dmg.${style}`) + (task ? k('dmg.slayer') : 0) + (mon?.boss ? k('dmg.boss') : 0)
+  const dmgPct = k('dmg.all') + k(`dmg.${style}`) + (task ? k('dmg.slayer') : 0) + (mon?.boss ? k('dmg.boss') : 0) + (mon ? beastPct(g, mon.id) : 0)
   const accLevel = g.level(style === 'melee' ? 'attack' : style === 'ranged' ? 'ranged' : 'magic') + (stance === 'accurate' ? 3 : stance === 'balanced' ? 1 : 0)
   const st = s.fight?.status ?? {}
   const roll = (accLevel + 9) * (acc + 64) * (1 + accPct / 100) * (1 - (st.blind?.power ?? 0) / 100)
@@ -70,7 +76,7 @@ export function mine(g: Game, foe?: Foe | null) {
   } else {
     const L = g.level(style === 'melee' ? 'strength' : 'ranged') + (stance === 'aggressive' ? 3 : stance === 'balanced' ? 1 : 0)
     max = 12 * (1 + L * 0.105) * (1 + str / 70)
-    if (style === 'ranged' && s.ammo <= 0) { max *= 0.4; weak = true }
+    if (style === 'ranged' && !w?.noAmmo && s.ammo <= 0) { max *= 0.4; weak = true }
   }
   max *= (1 + dmgPct / 100) * (1 - (st.weaken?.power ?? 0) / 100)
   const speed = ((w?.speed ?? 2400) / (1 + (k('atkspeed') + (stance === 'rapid' ? 12 : 0)) / 100)) * (1 + (st.chill?.power ?? 0) / 100)
@@ -81,10 +87,12 @@ export function mine(g: Game, foe?: Foe | null) {
 }
 const IDX: Record<Style, 0 | 1 | 2> = { melee: 0, ranged: 1, magic: 2 }
 
+const OMEN = Object.fromEntries(OMENS.map((x) => [x.id, x]))
 /** the foe's numbers with its enrages, statuses and your curse applied */
 export function theirs(g: Game, foe: Foe) {
   const m = MONSTER[foe.id]
   let dmg = 0, acc = 0, def = 0, spd = 0
+  const o = foe.omen ? OMEN[foe.omen] : undefined
   for (const id of foe.enrage) { const e = m.abilities?.find((a) => a.id === id)?.enrage; if (e) { dmg += e['dmg.all'] ?? 0; spd += e.atkspeed ?? 0 } }
   const c = g.s.curse && g.s.fight && g.s.fight.curse > 0 ? SPELL[g.s.curse]?.foe : undefined
   if (c) { dmg += c['dmg.all'] ?? 0; acc += c['acc.all'] ?? 0; def += c['def.all'] ?? 0; spd += c.atkspeed ?? 0 }
@@ -92,9 +100,9 @@ export function theirs(g: Game, foe: Foe) {
   acc -= foe.status.blind?.power ?? 0
   const L = foe.level
   return {
-    m, max: Math.max(1, m.hit * foe.scale * (1 + dmg / 100)), roll: (L + 9) * (m.acc * foe.scale + 64) * (1 + acc / 100),
-    defRoll: m.def.map((d) => (L + 9) * (d * foe.scale + 64) * (1 + def / 100)) as [number, number, number],
-    speed: (m.speed / (1 + spd / 100)) * (1 + (foe.status.chill?.power ?? 0) / 100),
+    m, max: Math.max(1, m.hit * foe.scale * (o?.hit ?? 1) * (1 + dmg / 100)), roll: (L + 9) * (m.acc * foe.scale + 64) * (1 + acc / 100),
+    defRoll: m.def.map((d) => (L + 9) * (d * foe.scale + 64) * (o?.def ?? 1) * (1 + def / 100)) as [number, number, number],
+    speed: ((m.speed * (o?.speed ?? 1)) / (1 + spd / 100)) * (1 + (foe.status.chill?.power ?? 0) / 100),
   }
 }
 /** your chance to hit, and theirs, in percent */
@@ -110,13 +118,14 @@ export function ghost(id: string): Foe { const m = MONSTER[id]; return { id, hp:
 export function begin(g: Game) {
   const t = g.s.task!
   const d = t.kind === 'dungeon' ? DUNGEON[t.id] : undefined
-  g.s.fight = { foe: null, wait: 600, waitTotal: 600, next: 600, n: 0, energy: 0, status: {}, kills: 0, noEat: true, wind: false, curse: 0, ward: 0, started: g.s.clock, loot: [], xp: 0, dealt: 0, taken: 0, ...(d ? (d.endless ? { dungeon: d.id, floor: 1 } : { dungeon: d.id, wave: 0 }) : {}) }
+  g.s.fight = { foe: null, wait: 600, waitTotal: 600, next: 600, n: 0, energy: 0, status: {}, kills: 0, noEat: true, wind: false, curse: 0, ward: 0, started: g.s.clock, loot: [], xp: 0, dealt: 0, taken: 0, ...(d ? (d.endless ? { dungeon: d.id, floor: d.hunt ? Math.max(1, Math.min(g.s.hunt.from, huntTop(g))) : 1 } : { dungeon: d.id, wave: 0 }) : {}) }
   g.s.prayers = g.s.prayers.filter((p) => PRAYER[p].level <= g.level('prayer'))
 }
-export function foeFor(g: Game): { id: string; scale: number; level: number; hp: number } {
+export function foeFor(g: Game): { id: string; scale: number; level: number; hp: number; omen?: string } {
   const f = g.s.fight!, t = g.s.task!
   if (f.floor) {
     const d = DUNGEON[t.id]
+    if (d.hunt) return huntFoe(g, f.floor)
     const L = 8 + f.floor * 2
     const big = f.floor % 10 === 0
     const base = big ? BOSSES[Math.min(BOSSES.length - 1, Math.round(f.floor / 10) - 1)] : MONSTER[d.waves[Math.min(d.waves.length - 1, Math.floor((f.floor - 1) / 4) + (f.floor % 2))]]
@@ -129,7 +138,7 @@ export function foeFor(g: Game): { id: string; scale: number; level: number; hp:
 function spawn(g: Game) {
   const f = g.s.fight!
   const x = foeFor(g)
-  f.foe = { id: x.id, hp: x.hp, max: x.hp, scale: x.scale, level: x.level, next: MONSTER[x.id].speed * 0.8, n: 0, used: [], shield: 0, enrage: [], status: {} }
+  f.foe = { id: x.id, hp: x.hp, max: x.hp, scale: x.scale, level: x.level, next: MONSTER[x.id].speed * 0.8, n: 0, used: [], shield: 0, enrage: [], status: {}, ...(x.omen && { omen: x.omen }) }
   f.next = Math.min(f.next, 500)
   f.started = g.s.clock
   g.emit({ type: 'foe', id: x.id })
@@ -218,7 +227,8 @@ function keepAuras(g: Game) {
   }
 }
 function pay(g: Game, sp: Spell) {
-  if (g.rng.chance(g.mod('rune.save'))) return
+  const w = g.weapon()
+  if (g.rng.chance(g.mod('rune.save') + (w?.passive?.[0] === 'spark' ? w.passive[1] : 0))) return
   const el = g.weapon()?.element
   for (const [r, n] of sp.runes) if (!(el && r === `${el}_rune`)) g.take(r, n)
 }
@@ -229,7 +239,7 @@ function attack(g: Game) {
   f.next = a.speed
   f.n++
   if (a.style === 'magic') { if (a.spell) { pay(g, a.spell); g.addXp('magic', a.spell.xp * 0.4) } }
-  else if (a.style === 'ranged' && s.ammo > 0 && !g.rng.chance(g.mod('ammo.save'))) {
+  else if (a.style === 'ranged' && !a.weapon?.noAmmo && s.ammo > 0 && !g.rng.chance(g.mod('ammo.save'))) {
     if (--s.ammo <= 0) {
       const id = s.equip.ammo!
       const more = g.count(id)
@@ -247,7 +257,8 @@ function attack(g: Game) {
   if (pid === 'twin' && g.rng.chance(pw)) hits++
   for (let h = 0; h < hits; h++) {
     if (foe.ward === a.style) { g.emit({ type: 'hit', on: 'foe', n: 0, kind: 'block' }); continue }
-    if (!(special && sp.sure) && g.rng.next() > hitPct) { g.emit({ type: 'hit', on: 'foe', n: 0, kind: 'miss' }); continue }
+    const opening = pid === 'first' && !foe.struck
+    if (!(special && sp.sure) && !opening && g.rng.next() > hitPct) { f.combo = 0; g.emit({ type: 'hit', on: 'foe', n: 0, kind: 'miss' }); continue }
     let dmg = (0.12 + 0.88 * g.rng.next()) * a.max * (special ? sp.mult : 1)
     const crit = g.rng.chance(a.crit)
     if (crit) dmg *= 1.6
@@ -257,6 +268,9 @@ function attack(g: Game) {
     if (pid === 'execute' && foe.hp < (foe.max * pw) / 100) dmg *= 2
     if (pid === 'starfall' && f.n % pw === 0) dmg *= 3
     if (pid === 'rupture' && f.n % pw === 0) dmg *= 2
+    if (opening) dmg *= 1 + pw / 100
+    if (pid === 'combo') { dmg *= 1 + (Math.min(10, f.combo ?? 0) * pw) / 100; f.combo = (f.combo ?? 0) + 1 }
+    foe.struck = true
     if (foe.status.curse) dmg *= 1 + foe.status.curse.power / 100
     if (foe.status.chill && s.equip.weapon === 'hoarfrost_blade') dmg *= 1.1
     dmg = Math.max(1, Math.round(dmg))
@@ -266,11 +280,13 @@ function attack(g: Game) {
     if (pid === 'burn' && g.rng.chance(pw)) afflict(foe.status, 'burn', a.max * 0.11, 6)
     if (pid === 'chill' && g.rng.chance(pw)) afflict(foe.status, 'chill', 25, 6)
     if (pid === 'stun' && g.rng.chance(pw) && !b.m.boss) { afflict(foe.status, 'stun', 1, 2); foe.next += 2000 } else if (pid === 'stun' && b.m.boss && g.rng.chance(pw / 2)) foe.next += 1000
+    if (pid === 'reach' && !foe.wind && g.rng.chance(pw)) foe.next += b.m.boss ? 600 : 1000
     if (a.spell?.status && g.rng.chance(a.spell.status[3])) afflict(foe.status, a.spell.status[0], a.spell.status[1], a.spell.status[2])
     if (special && sp.status) afflict(foe.status, sp.status[0], ['bleed', 'burn', 'poison'].includes(sp.status[0]) ? (a.max * sp.status[1]) / 100 / 2 : sp.status[1], sp.status[2])
     const heal = (pid === 'leech' ? pw : 0) + g.mod('lifesteal') + (a.spell?.leech ?? 0) + (special ? sp.heal ?? 0 : 0)
     if (heal) mend(g, (Math.min(dmg, foe.hp) * heal) / 100)
     if (deal(g, dmg, special ? 'special' : crit ? 'crit' : 'hit')) return
+    if (pid === 'bounce' && g.rng.chance(pw) && deal(g, dmg * 0.5, 'hit')) return
     if (pid === 'wave' && f.n % 4 === 0 && deal(g, Math.round((dmg * pw) / 100), 'hit')) return
   }
 }
@@ -379,7 +395,7 @@ function fall(g: Game) {
   g.next(`Defeated by ${by}${lost ? `, and lost ${lost.toLocaleString('en-GB')} gold` : ''}`)
 }
 /** remembers how far up the Endless Stair you got */
-function endless(g: Game) { const f = g.s.fight!; if (f.floor) g.s.stats.endless = Math.max(g.s.stats.endless ?? 0, f.floor - 1) }
+function endless(g: Game) { const f = g.s.fight!; if (f.floor && !DUNGEON[f.dungeon!]?.hunt) g.s.stats.endless = Math.max(g.s.stats.endless ?? 0, f.floor - 1) }
 
 // ---------------------------------------------------------------- victory
 function slain(g: Game) {
@@ -415,6 +431,7 @@ function slain(g: Game) {
   }
   g.count_('kill', m.id, 1)
   if (s.fight !== f || s.task !== t) return
+  if (f.floor && DUNGEON[f.dungeon!].hunt) { huntWon(g, f.floor); f.floor++; s.hunt.from = f.floor; pause(f, 2600); return }
   if (f.floor) {
     f.floor++
     s.stats.endless = Math.max(s.stats.endless ?? 0, f.floor - 1)

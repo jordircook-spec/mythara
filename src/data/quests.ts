@@ -1,19 +1,12 @@
 /** The quest book: a twelve-chapter story and the errands, contests and secrets around it. */
-import type { Objective, Quest, SkillId } from '../engine/types'
+import type { Quest } from '../engine/types'
+import { act, ask, bring, dun, hunt, kill, lvl, puzzle, survey, talk, work } from './quests/kit'
+import { MASTER_QUESTS } from './quests/masters'
+import { TALES } from './quests/tales'
+import { TRADE_QUESTS } from './quests/trades'
+import { UNCOUNTED } from './quests/uncounted'
 
-const talk = (npc: string, ...lines: string[]): Objective => ({ do: 'talk', npc, lines })
-const ask = (npc: string, lines: string[], options: { text: string; reply: string; flag?: string; right?: boolean }[]): Objective => ({ do: 'choice', npc, lines, options })
-const bring = (item: string, n: number, text?: string): Objective => ({ do: 'bring', item, n, text })
-const kill = (monster: string, n: number, text?: string): Objective => ({ do: 'kill', monster, n, text })
-const hunt = (family: string, n: number, text: string): Objective => ({ do: 'kill', family, n, text })
-const act = (activity: string, n: number, text: string): Objective => ({ do: 'act', activity, n, text })
-const work = (skill: SkillId, n: number, text: string): Objective => ({ do: 'act', skill, n, text })
-const lvl = (skill: SkillId, level: number): Objective => ({ do: 'level', skill, level })
-const survey = (region: string, pct: number): Objective => ({ do: 'survey', region, pct })
-const puzzle = (npc: string, text: string, options: string[], answer: number[], hint: string): Objective => ({ do: 'puzzle', npc, text, options, answer, hint })
-const dun = (dungeon: string, n = 1): Objective => ({ do: 'dungeon', dungeon, n })
-
-export const QUESTS: Quest[] = [
+const FIRST: Quest[] = [
   // ------------------------------------------------------------ the main story
   { id: 'main_1', name: 'The Shard', kind: 'Beginner', line: 'main', region: 'hearthmere', giver: 'elder_maren', minutes: 10, blurb: 'You woke in a barley field with no name and something bright in your hand.',
     steps: [
@@ -182,4 +175,5 @@ export const QUESTS: Quest[] = [
     steps: [talk('fennick', 'I have a customer. A lady. Feathers. Lives in a very tall tree. She pays in things that people have lost.', 'She wants sapphires. Cut, not rough. She is particular.'), act('crafting.sapphire', 12, 'Cut 12 sapphires'), bring('sapphire', 8, 'Give Fennick 8 sapphires'), talk('fennick', 'She was thrilled. She gave me this for you. It is my own hat pin. I lost it in the spring.', 'I have decided not to ask.')],
     reward: { gold: 4500, xp: [['crafting', 5000]], items: [['emerald', 3], ['casket_2', 1]], mods: { gems: 10 }, modText: '+10% gems' }, outro: 'There is a very tall tree on the coast road. It glitters.' },
 ]
+export const QUESTS: Quest[] = [...FIRST.filter((q) => q.line === 'main'), ...UNCOUNTED, ...FIRST.filter((q) => q.line !== 'main'), ...TALES, ...TRADE_QUESTS, ...MASTER_QUESTS]
 export const QUEST = Object.fromEntries(QUESTS.map((q) => [q.id, q])) as Record<string, Quest>

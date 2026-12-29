@@ -24,7 +24,7 @@ export function stepText(o: Objective): string {
     case 'level': return `Reach ${SKILL[o.skill].name} ${o.level}`
     case 'survey': return `Survey ${REGION[o.region].name} to ${o.pct}%`
     case 'dungeon': return o.n === 1 ? `Clear ${DUNGEON[o.dungeon].name}` : `Clear ${DUNGEON[o.dungeon].name} ${o.n} times`
-    case 'wear': return o.text
+    case 'wear': case 'stat': return o.text
   }
 }
 /** the level a step quietly asks for, when the hero has not got it yet: the way in, or the easiest way to make or find what is wanted */
@@ -47,21 +47,28 @@ export function goStep(o: Objective) {
   else if (o.do === 'survey') go('skill', 'cartography')
   else if (o.do === 'dungeon') go('dungeons')
   else if (o.do === 'bring') open(() => <ItemSheet id={o.item} />)
+  else if (o.do === 'stat') { const [p, a] = o.page.split(':'); go(p, a) }
 }
 type F = 'active' | 'open' | 'locked' | 'done'
 const LINE: Record<Quest['line'], string> = { main: 'The Meridian', side: 'Side stories', skill: 'Lessons', faction: 'Factions', hidden: 'Hidden', boss: 'Great hunts' }
+const SHOWN = 12
 export function Quests() {
   const g = app.g
   const by = (s: F) => QUESTS.filter((q) => g.questState(q.id) === s && !(q.line === 'hidden' && s === 'locked'))
-  const [f, setF] = useState<F>(by('active').length ? 'active' : by('open').length ? 'open' : 'locked')
+  const all = { active: by('active'), open: by('open'), locked: by('locked'), done: by('done') }
+  const [f, setF] = useState<F>(all.active.length ? 'active' : all.open.length ? 'open' : 'locked')
+  const [find, setFind] = useState(''), [line, setLine] = useState<Quest['line'] | 'all'>('all'), [more, setMore] = useState<string[]>([])
   if (app.arg && QUEST[app.arg] && jumped !== app.arg) { jumped = app.arg; const q = QUEST[app.arg]; queueMicrotask(() => open(() => <QuestSheet q={q} />)) }
-  const list = by(f)
+  const word = find.trim().toLowerCase(), list = all[f].filter((q) => (line === 'all' || q.line === line) && (!word || `${q.name} ${q.blurb} ${q.kind} ${NPC[q.giver].name} ${REGION[q.region].name} ${(q.req?.skills ? Object.keys(q.req.skills) : []).join(' ')}`.toLowerCase().includes(word)))
+  const lines = (Object.keys(LINE) as Quest['line'][]).filter((l) => all[f].some((q) => q.line === l))
   return (
     <>
-      <Head region="hearthmere" icon="items/scroll" title="Journal" sub={`${by('done').length} of ${QUESTS.length} quests finished. ${Object.keys(g.s.questsDone).some((x) => x.startsWith('main')) ? '' : 'It starts with a shard and a barley field.'}`} />
-      <Tabs items={[['active', 'Under way', by('active').length || false], ['open', 'Available', by('open').length || false], ['locked', 'Not yet'], ['done', 'Finished']]} value={f} set={setF} />
-      {(Object.keys(LINE) as Quest['line'][]).map((l) => { const x = list.filter((q) => q.line === l); return x.length ? <div key={l}><h2 class="rule">{LINE[l]}</h2><div class="quests">{x.map((q) => <Row q={q} key={q.id} />)}</div></div> : null })}
-      {!list.length && <p class="dim centre">{f === 'active' ? 'Nothing under way. There is usually somebody who needs something.' : f === 'done' ? 'Finished quests are kept here, with their stories.' : 'Nothing here right now. New levels bring new quests.'}</p>}
+      <Head region="hearthmere" icon="items/scroll" title="Journal" sub={`${all.done.length} of ${QUESTS.length} quests finished. ${Object.keys(g.s.questsDone).some((x) => x.startsWith('main')) ? '' : 'It starts with a shard and a barley field.'}`}><div class="xprow"><Bar pct={(all.done.length / QUESTS.length) * 100} cls="gold" label="Quests finished" /></div></Head>
+      <Tabs items={[['active', 'Under way', all.active.length || false], ['open', 'Available', all.open.length || false], ['locked', `Not yet ${all.locked.length}`], ['done', `Finished ${all.done.length}`]]} value={f} set={(x) => { setF(x); setMore([]) }} />
+      {all[f].length > 8 && <div class="tools"><label class="search"><Icon n="search" s={18} /><input id="quest-find" type="search" placeholder="Find a quest, a person or a place" value={find} onInput={(e) => setFind(e.currentTarget.value)} aria-label="Find a quest" /></label></div>}
+      {lines.length > 1 && <div class="row chips scroll">{(['all', ...lines] as const).map((l) => <button type="button" key={l} class={line === l ? 'on' : ''} onClick={() => setLine(l)}>{l === 'all' ? 'All' : LINE[l]} <small>{l === 'all' ? all[f].length : all[f].filter((q) => q.line === l).length}</small></button>)}</div>}
+      {lines.map((l) => { const x = list.filter((q) => q.line === l), cut = !word && line === 'all' && !more.includes(l) && x.length > SHOWN; return x.length ? <div key={l}><h2 class="rule">{LINE[l]}</h2><div class="quests">{(cut ? x.slice(0, SHOWN) : x).map((q) => <Row q={q} key={q.id} />)}</div>{cut && <div class="row centre"><Btn onClick={() => setMore([...more, l])}>Show all {x.length}</Btn></div>}</div> : null })}
+      {!list.length && <p class="dim centre">{word ? 'No quest here answers to that.' : f === 'active' ? 'Nothing under way. There is usually somebody who needs something.' : f === 'done' ? 'Finished quests are kept here, with their stories.' : 'Nothing here right now. New levels bring new quests.'}</p>}
     </>
   )
 }

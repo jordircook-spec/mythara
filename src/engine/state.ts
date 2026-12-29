@@ -37,6 +37,10 @@ export interface Foe {
   ward?: Style
   enrage: string[]
   status: StatusMap
+  /** what is different about it, on the Great Hunt */
+  omen?: string
+  /** has been hit at least once */
+  struck?: boolean
   wind?: { ability: string; left: number; total: number; braced?: boolean }
 }
 export interface Fight {
@@ -47,6 +51,8 @@ export interface Fight {
   next: number
   n: number
   energy: number
+  /** hits in a row, for claws */
+  combo?: number
   status: StatusMap
   kills: number
   dungeon?: string
@@ -70,6 +76,7 @@ export interface Plot { crop?: string; at?: number; compost?: 0 | 1 | 2; seedN?:
 export interface Buff { id: string; left: number }
 export interface QuestState { step: number; n: number; flags: string[] }
 export interface DailyTask { id: string; text: string; stat: string; goal: number; from: number; claimed?: boolean; icon: string }
+export interface Job { text: string; stat: string; goal: number; from: number; icon: string }
 export interface Save {
   v: number
   id: string
@@ -148,6 +155,18 @@ export interface Save {
   /** what the player wrote on the last blank page */
   page: string
   plan: { item: string; n: number; tries: number } | null
+  /** the enchanter's table: what is set where, and how strong each sigil has been made */
+  table: { sockets: Record<string, string>; ranks: Record<string, number> }
+  harbour: { name: string; ship: { hull?: number; sails?: number; hold?: number; lantern?: number }; out: { id: string; at: number; ms: number } | null; been: Record<string, number>; curios: Record<string, 1>; log: { id: string; at: number; line: number; curio?: 1 }[] }
+  /** goes that have paid out today, best scores and best medals */
+  fair: { goes: Record<string, number>; best: Record<string, number>; medals: Record<string, number> }
+  guilds: { rep: Record<string, number>; done: Record<string, number>; jobs: Record<string, Job[]> }
+  /** works finished in each kingdom, what has been handed over for the next, and the day its crates were last opened */
+  road: { works: Record<string, number>; given: Record<string, Record<string, number>>; sent: number }
+  /** the month the page is for, how far each line is, and the years each festival was finished in */
+  almanac: { key: string; tasks: { from: number; claimed?: 1 }[]; stamps: Record<string, number[]> }
+  /** the best rank ever, and this week's best and highest mark paid */
+  hunt: { best: number; week: string; top: number; paid: number; from: number }
 }
 
 export function newSave(name: string, now: number, seed = (now ^ (Math.random() * 2 ** 31)) >>> 0): Save {
@@ -161,5 +180,7 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
     upgrades: {}, rooms: {}, trophies: [], talents: {}, stars: 0, pets: {}, petOut: [], quests: {}, questsDone: {}, contract: null, contractsRow: 0, log: { travellers_cloak: 1, meridian_shard: 1, shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 },
     kills: {}, best: {}, achieved: {}, stats: {}, daily: { day: '', tasks: [], week: '', weekly: [] }, season: { id: 'embers', xp: 0, claimed: [], tokens: 0, frames: ['plain'], banners: ['hearthmere'], titles: [] }, shop: { day: '', bought: {} }, trades: [],
     settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true }, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, page: '', plan: null,
+    table: { sockets: {}, ranks: {} }, harbour: { name: 'Unsinkable II', ship: {}, out: null, been: {}, curios: {}, log: [] }, fair: { goes: {}, best: {}, medals: {} }, guilds: { rep: {}, done: {}, jobs: {} },
+    road: { works: {}, given: {}, sent: 0 }, almanac: { key: '', tasks: [], stamps: {} }, hunt: { best: 0, week: '', top: 0, paid: 0, from: 1 },
   }
 }

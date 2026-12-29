@@ -2,6 +2,7 @@
 import type { Activity, Crop, Drop, Qty, SkillId } from '../engine/types'
 import { ITEMS } from './items'
 import { ARMOUR, GEMS, HIDES, METALS, ROBES, WEAPONS, WOODS } from './tiers'
+import { TRADE_ACTS } from './trades'
 
 /** Experience per hour a level deserves before any bonus. Every recipe's experience comes from this one line. */
 export const hourly = (level: number) => 5200 + 620 * level + 4.2 * level * level
@@ -47,7 +48,7 @@ const FORAGE: [string, string, number, number, string, string, string][] = [
   ['silk_cocoon', 'Silk Hollow', 41, 6.6, 'gallowmoor', 'The moths left long ago. Probably.', 'emberwort_seed'], ['glowcap', 'Glowcap Terraces', 54, 8.4, 'gloomdeep', 'The only garden in the kingdoms that lights itself.', 'frostsage_seed'], ['moonpetal', 'Moonlit Clearings', 67, 10.2, 'verdant', 'They open when you look away.', 'nightbloom_seed'], ['starbloom', 'Hanging Meadows', 80, 12.6, 'skyreach', 'Reach up. Then further up.', 'dragonmoss_seed'], ['voidlotus', 'Edge of the Tear', 92, 15.6, 'rift', 'Do not step where the reflections are.', 'soulvine_seed'],
 ]
 FORAGE.forEach(([id, name, lv, s, region, desc, seed], i) =>
-  act('foraging', id, name, lv, s, { region, desc, outputs: [[id, 1, lv < 20 ? 3 : 2]], special: 'seeds', drops: [d(seed, 26, 1, 2), ...(id === 'honeycomb' ? [d('pumpkin_seed', 30, 1, 3)] : []), ...(i < 7 ? [d(['oak_sapling', 'apple_sapling', 'willow_sapling', 'maple_sapling', 'sunfruit_sapling', 'yew_sapling', 'magic_sapling'][i], 160, 1, 1, true)] : [d('starfruit_sapling', 190)])] }))
+  act('foraging', id, name, lv, s, { region, desc, outputs: [[id, 1, lv < 20 ? 3 : 2]], special: 'seeds', drops: [d(seed, 26, 1, 2), ...(id === 'honeycomb' ? [d('pumpkin_seed', 30, 1, 3)] : []), ...(id === 'flax' ? [d('hops_seed', 22, 1, 3)] : []), ...(id === 'silk_cocoon' ? [d('grapes_seed', 30, 1, 3)] : []), ...(i < 7 ? [d(['oak_sapling', 'apple_sapling', 'willow_sapling', 'maple_sapling', 'sunfruit_sapling', 'yew_sapling', 'magic_sapling'][i], 160, 1, 1, true)] : [d('starfruit_sapling', 190)])] }))
 
 const GAME: [string, string, number, number, string, string, [string, number, number?][], Drop[], string][] = [
   ['rabbit', 'Vale Rabbit', 1, 4, 'hearthmere', 'Quick, but not especially bright.', [['raw_meat', 1], ['pelt_leather', 1]], [d('bones', 2)], 'pets/hunt_rabbit'],
@@ -85,6 +86,7 @@ for (const [id, name, lv, s, region, desc, icon, gold, drops] of MARKS)
 // ---------------------------------------------------------------- cartography
 export const SURVEYS: [string, string, number, number][] = [
   ['hearthmere', 'Winnow Vale', 1, 6], ['whisperwood', 'Whisperwood', 6, 7], ['copperfang', 'Copperfang Hills', 12, 7], ['coast', 'Saltmarrow Coast', 18, 8], ['barrows', 'The Drowned Barrows', 26, 8], ['gallowmoor', 'Gallowmoor', 34, 9], ['highlands', 'Cairnbrow Highlands', 41, 9], ['sunscar', 'Sunscar Expanse', 48, 10], ['frostveil', 'Hushwinter Reach', 55, 10],
+  ['brasswork', 'The Brasswork', 45, 10], ['sunkenreach', 'The Sunken Reach', 70, 12], ['farfall', 'Farfall', 97, 15],
   ['verdant', 'The Verdant Maw', 61, 11], ['gloomdeep', 'Gloomdeep', 67, 11], ['cinderforge', 'Cinderforge Caldera', 73, 12], ['shattered', 'The Shattered City', 80, 12], ['skyreach', 'Skyreach Isles', 87, 13], ['rift', 'The Abyssal Rift', 94, 14],
 ]
 for (const [id, name, lv, s] of SURVEYS)
@@ -190,10 +192,13 @@ const BUILD: [string, string, number, number, Qty[], [number, number], string][]
 for (const [id, name, lv, s, inputs, gold, desc] of BUILD) act('construction', id, name, lv, s, { group: 'Commissions', inputs, gold, desc, icon: `items/${inputs[0][0]}`, rate: 2.2 })
 
 // ---------------------------------------------------------------- prayer
-for (const id of ['bones', 'big_bones', 'ancient_bones', 'demon_ashes', 'dragon_bones']) {
+for (const id of ['bones', 'big_bones', 'ancient_bones', 'demon_ashes', 'dragon_bones', 'candle', 'moon_candle']) {
   const b = ITEMS[id]
-  ACTIVITIES.push({ id: `prayer.${id}`, skill: 'prayer', name: `Lay ${b.name} to Rest`, level: 1, ms: 1800, xp: b.bones!, icon: b.icon, inputs: [[id, 1]], special: `faith:${Math.max(1, Math.round(b.bones! / 5))}`, desc: `${b.bones} experience and ${Math.max(1, Math.round(b.bones! / 5))} faith each.` })
+  ACTIVITIES.push({ id: `prayer.${id}`, skill: 'prayer', name: id.endsWith('candle') ? `Light a ${b.name}` : `Lay ${b.name} to Rest`, level: 1, ms: 1800, xp: b.bones!, icon: b.icon, inputs: [[id, 1]], special: `faith:${Math.max(1, Math.round(b.bones! / 5))}`, desc: `${b.bones} experience and ${Math.max(1, Math.round(b.bones! / 5))} faith each.` })
 }
+
+// ---------------------------------------------------------------- the twelve newer trades: see trades.ts
+for (const [skill, key, name, level, seconds, more] of TRADE_ACTS) act(skill, key, name || ITEMS[more.outputs![0][0]].name, level, seconds, more)
 
 export const ACTIVITY = Object.fromEntries(ACTIVITIES.map((a) => [a.id, a])) as Record<string, Activity>
 export const BY_SKILL = ACTIVITIES.reduce<Record<string, Activity[]>>((m, a) => ((m[a.skill] ??= []).push(a), m), {})
@@ -207,6 +212,7 @@ const crop = (id: string, name: string, kind: Crop['kind'], level: number, minut
 }
 export const CROPS: Crop[] = [
   crop('potato', 'Potatoes', 'allotment', 1, 5, ['potato', 8, 14], 6, 'potato_seed', 'items/potato'), crop('wheat', 'Wheat', 'allotment', 3, 8, ['wheat', 12, 20], 6, 'wheat_seed', 'items/wheat'), crop('carrot', 'Carrots', 'allotment', 7, 12, ['carrot', 10, 16], 8, 'carrot_seed', 'items/carrot'), crop('cabbage', 'Cabbages', 'allotment', 15, 18, ['cabbage', 9, 15], 8, 'cabbage_seed', 'items/cabbage'),
+  crop('hops', 'Hops', 'allotment', 14, 18, ['hops', 10, 18], 9, 'hops_seed', 'items/hops'), crop('grapes', 'Frost Grapes', 'allotment', 42, 45, ['grapes', 9, 16], 11, 'grapes_seed', 'items/grapes'),
   crop('tomato', 'Tomatoes', 'allotment', 24, 25, ['tomato', 10, 17], 10, 'tomato_seed', 'items/tomato'), crop('pumpkin', 'Pumpkins', 'allotment', 36, 40, ['pumpkin', 6, 11], 10, 'pumpkin_seed', 'items/pumpkin'), crop('strawberry', 'Strawberries', 'allotment', 48, 60, ['strawberry', 12, 20], 12, 'strawberry_seed', 'items/strawberry'), crop('melon', 'Melons', 'allotment', 62, 90, ['melon', 7, 12], 12, 'melon_seed', 'items/melon'),
   crop('dawnleaf', 'Dawnleaf', 'herb', 5, 20, ['dawnleaf', 5, 9], 10, 'dawnleaf_seed', 'items/dawnleaf'), crop('bitterroot', 'Bitterroot', 'herb', 15, 30, ['bitterroot', 5, 9], 11, 'bitterroot_seed', 'items/bitterroot'), crop('silverthyme', 'Silverthyme', 'herb', 26, 40, ['silverthyme', 5, 9], 12, 'silverthyme_seed', 'items/silverthyme'), crop('emberwort', 'Emberwort', 'herb', 38, 50, ['emberwort', 5, 9], 13, 'emberwort_seed', 'items/emberwort'),
   crop('frostsage', 'Frostsage', 'herb', 50, 65, ['frostsage', 5, 10], 14, 'frostsage_seed', 'items/frostsage'), crop('nightbloom', 'Nightbloom', 'herb', 62, 80, ['nightbloom', 5, 10], 15, 'nightbloom_seed', 'items/nightbloom'), crop('dragonmoss', 'Dragonmoss', 'herb', 75, 100, ['dragonmoss', 5, 10], 16, 'dragonmoss_seed', 'items/dragonmoss'), crop('soulvine', 'Soulvine', 'herb', 87, 120, ['soulvine', 5, 10], 17, 'soulvine_seed', 'items/soulvine'),

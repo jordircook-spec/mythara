@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { ITEMS } from '../../data/items'
 import { ACHIEVEMENT, PET } from '../../data/meta'
 import { MONSTER } from '../../data/monsters'
+import { KINGDOM } from '../../data/road'
 import { SKILL } from '../../data/skills'
 import type { GameEvent, Tally } from '../../engine/game'
 import type { SkillId } from '../../engine/types'
@@ -14,6 +15,7 @@ import { dur, fmt } from '../format'
 import { Art, artUrl, Btn, Cell, Gold, hasArt, Icon, rar } from '../kit'
 import { app, begin, bump, go, heard, settle } from '../store'
 import { HEROES } from './character'
+import { light } from './kingdoms'
 
 export function Begin({ done }: { done: () => void }) {
   const [name, setName] = useState(''), [look, setLook] = useState(0)
@@ -70,6 +72,14 @@ export function AwayReport({ t }: { t: Tally }) {
   )
 }
 /** what was in it */
+/** a work goes up: the kingdom is a little less grey than it was */
+export function Raised() {
+  const [e, set] = useState<{ id: string; n: number } | null>(null), [lit, setLit] = useState(false)
+  useEffect(() => { const f = (x: GameEvent) => { if (x.type === 'work') { set({ id: x.id, n: x.n }); setLit(false); setTimeout(() => setLit(true), 350) } }; heard.add(f); return () => { heard.delete(f) } }, [])
+  if (!e) return null
+  const k = KINGDOM[e.id], w = k.works[e.n - 1], done = e.n >= k.works.length
+  return <div class="veil top" onClick={() => set(null)}><div class={`raised ${done ? 'whole' : ''}`} style={{ '--c': k.colour }}><div class="view" style={{ backgroundImage: artUrl(`kingdoms/${e.id}`), filter: light(lit ? e.n : e.n - 1, k.works.length) }} /><div class="words"><small>{done ? 'It stands again' : `${k.name}, ${e.n} of ${k.works.length}`}</small><h2>{done ? k.name : w.name}</h2><p>{done ? k.after : w.line}</p>{w.text && !done && <em>{w.text}</em>}{done && <em>{k.whole.text}. You are {k.whole.title}.</em>}<Btn kind="gold" onClick={() => set(null)}>{done ? 'Look at it a while longer' : 'Go on'}</Btn></div></div></div>
+}
 export function Opened() {
   const [e, set] = useState<Extract<GameEvent, { type: 'opened' }> | null>(null)
   useEffect(() => { const f = (x: GameEvent) => { if (x.type === 'opened') set(x) }; heard.add(f); return () => { heard.delete(f) } }, [])
