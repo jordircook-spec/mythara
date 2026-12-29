@@ -1,5 +1,5 @@
 /** The desktop app: one window, the game in it, and its saves in a folder of their own that Steam can keep a copy of. */
-const { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } = require('electron')
 const { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } = require('node:fs')
 const { join, normalize, sep } = require('node:path')
 const { pathToFileURL } = require('node:url')
@@ -33,6 +33,7 @@ app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(
 app.on('window-all-closed', () => app.quit())
 const ours = (e) => e.senderFrame?.url.startsWith('starmend://game/')
 app.whenReady().then(() => {
+  session.defaultSession.setSpellCheckerEnabled(false); session.defaultSession.setSpellCheckerLanguages([])
   Menu.setApplicationMenu(null)
   mkdirSync(saves(), { recursive: true })
   protocol.handle('starmend', (r) => {
