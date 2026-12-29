@@ -23,10 +23,10 @@ export function Lamp() {
       {keeper ? <p>You are a Lantern Keeper. Your lamp never needs filling: <b>+{OIL_PCT}% experience</b>, all the time.</p> : <>
         <Bar cls="gold tall" pct={(left / OIL_MAX) * 100} label="Oil in the lamp">{left > 0 ? `${dur(left)} left` : 'Empty'}</Bar>
         <p>While there is oil, everything you do teaches {OIL_PCT}% more, whether you are here or not. It only burns while your hero is working.</p>
-        {adverts && <Btn kind="gold" off={!!status.busy || left > OIL_MAX - OIL_EACH / 2} onClick={() => watch()}>{status.busy === 'advert' ? 'Finding one…' : left > OIL_MAX - OIL_EACH / 2 ? 'The lamp is full' : `Watch an advert for ${OIL_EACH / 3_600_000} hours of oil`}</Btn>}
-        <p class="dim">Adverts never play unless you press this.</p></>}
+        <Btn kind="gold" off={!!status.busy || left > OIL_MAX - OIL_EACH / 2} onClick={() => watch()}>{status.busy === 'advert' ? 'Finding one…' : left > OIL_MAX - OIL_EACH / 2 ? 'The lamp is full' : adverts ? `Watch an advert for ${OIL_EACH / 3_600_000} hours of oil` : `Pour in ${OIL_EACH / 3_600_000} hours of oil`}</Btn>
+        {adverts && <p class="dim">Adverts never play unless you press this.</p>}</>}
     </Panel>
-    <Panel title="Lantern Keeper"><div class="offer"><Show heroes={[11]} frames={['lamplit']} /><div><ul><li>The lamp is always lit, with no adverts</li><li>The Lamplighter, and the Lamplit Frame</li><li>Paid once. It is not a subscription.</li></ul><Buy x="keeper" /></div></div></Panel>
+    <Panel title="Lantern Keeper"><div class="offer"><Show heroes={[11]} frames={['lamplit']} /><div><ul><li>The lamp is always lit{adverts ? ', with no adverts' : ''}</li><li>The Lamplighter, and the Lamplit Frame</li><li>Paid once. It is not a subscription.</li></ul><Buy x="keeper" /></div></div></Panel>
     <Panel title="Three more heroes"><Show heroes={[8, 9, 10]} frames={['starlit', 'cinder', 'rime']} /><p>Three more people to be, with a frame each. They look different. They are not stronger.</p><Buy x="looks" /></Panel>
     <Panel title="Leave a tip"><p>It gets you nothing but thanks. It helps keep the lamps on here.</p><Buy x="tip" kind="" /></Panel>
     <Panel title="Fair is fair"><p>Nothing here can win a fight for you. Weapons, armour, pets, gold and time are never for sale. The oil is the only help there is, and anybody can have it for nothing.</p>

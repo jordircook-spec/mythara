@@ -1,0 +1,57 @@
+{
+  "name": "Starmend: Forgotten Kingdoms",
+  "subtitle": "Idle fantasy adventure RPG",
+  "promo": "Nine ruined kingdoms are waiting to be raised. Set your hero to work, close the game, and come back to what they have done.",
+  "keywords": "idle,rpg,fantasy,skills,offline,crafting,quest,boss,incremental,adventure,fishing,mining,dungeon,pet",
+  "category": [
+    "Games: Role-Playing",
+    "Games: Simulation"
+  ],
+  "description": [
+    "The sky broke four hundred years ago, and people have been finding the pieces ever since. Last night, one landed in your barley.",
+    "Starmend is a big, unhurried fantasy adventure that keeps going when you put it down. Choose what your hero does, close the game, and come back to what they have made, caught, mined and fought.",
+    "37 SKILLS, ALL OF THEM USEFUL\nFish, mine, brew, tinker, sail, keep bees, read the stars. Everything you gather feeds something else, and every skill runs from 1 to 99, then on to 200, where a legendary weapon waits.",
+    "112 CREATURES AND 21 BOSSES\nPick your style, your spells and your supper, then work your way down to the thing at the bottom of the Rift.",
+    "161 QUESTS\nWritten by hand, full of odd people with odd problems. Some of them are even grateful.",
+    "NINE KINGDOMS TO RAISE\nTurn ruins back into places, one great work at a time, and see them change on the map.",
+    "AND PLENTY TO WANDER INTO\nA harbour with your own ship, a fairground with eight games, guilds, dungeons, a night sky to mend, pets, a house, and Hi Scores against everybody else.",
+    "MADE TO BE FAIR\nEverything in the game is free to play. No energy, no timers to pay past, no loot boxes to buy. Weapons, armour, gold and time are never for sale. Adverts only play if you press the button for one.",
+    "WORKS WITHOUT SIGNAL\nPlay on a plane, down a mine or up a mountain. Only the Hi Scores need the internet.",
+    "OPTIONAL PURCHASES\nLantern Keeper: paid once, no adverts, a lamp that is always lit (+10% experience) and a new look. Three more heroes: new looks only. A tip, if you are feeling kind."
+  ],
+  "review": "No sign-in is needed. Everything can be reached from a new game. The Lamp is under More: it holds the optional rewarded advert, the two one-time purchases, the tip, and Restore. Hi Scores (under More) let a player show a chosen name; names are checked against a word list, any name can be reported from the player's page, names reported by several players are hidden until looked at, and players can delete themselves with Leave the Hi Scores.",
+  "age": {
+    "Cartoon or fantasy violence": "Infrequent or mild",
+    "Everything else on the list": "None",
+    "Gambling, contests or loot boxes": "No",
+    "Made for kids": "No"
+  },
+  "privacy": {
+    "Gameplay content (Hi Scores)": "Linked to the player, for how the app works, not for tracking",
+    "User ID (the Hi Scores name)": "Linked to the player, for how the app works, not for tracking",
+    "Device ID, coarse location, advertising data (AdMob, only if an advert is watched)": "Not linked to the player, for adverts, not for tracking"
+  },
+  "purchases": [
+    {
+      "id": "com.starmendgame.keeper",
+      "type": "Non-consumable",
+      "name": "Lantern Keeper",
+      "about": "No adverts, a lamp always lit, and a new look",
+      "price": 4.99
+    },
+    {
+      "id": "com.starmendgame.looks",
+      "type": "Non-consumable",
+      "name": "Three More Heroes",
+      "about": "Three new looks and frames. Not stronger.",
+      "price": 2.99
+    },
+    {
+      "id": "com.starmendgame.tip",
+      "type": "Consumable",
+      "name": "A Tip",
+      "about": "A thank you to the maker",
+      "price": 0.99
+    }
+  ]
+}

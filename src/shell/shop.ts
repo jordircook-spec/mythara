@@ -44,7 +44,8 @@ export const buy = (x: Thing) => alone(x, async () => {
 export const restore = () => alone('restore', async () => { const { ids } = await Shop.restore(); own(ids); toast(ids.length ? { tone: 'good', text: 'Everything you bought is back' } : { tone: 'plain', text: 'Nothing has been bought with this Apple account' }) })
 export const watch = () => alone('advert', async () => {
   let state: Awaited<ReturnType<typeof Adverts.watch>>['state'] = 'none'
-  try { state = (await Adverts.watch({ unit: store.adverts.rewarded })).state } catch { /* said below */ }
+  // with no advert account set up, the oil is simply free
+  try { state = store.adverts.rewarded ? (await Adverts.watch({ unit: store.adverts.rewarded })).state : 'earned' } catch { /* said below */ }
   if (state === 'earned') { const r = app.g.pourOil(); toast(r.ok ? { tone: 'gold', icon: 'items/last_lantern', text: 'The lamp burns brighter', sub: '+10% experience for another 2 hours' } : { tone: 'plain', text: r.why }) }
   else toast({ tone: 'plain', text: state === 'closed' ? 'It has to be watched to the end to count' : state === 'refused' ? 'No adverts without your say-so' : 'There is no advert to show just now', sub: state === 'none' ? 'Try again in a while' : undefined })
 })
