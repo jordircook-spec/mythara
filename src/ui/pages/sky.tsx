@@ -62,7 +62,7 @@ function Chart({ c, lit }: { c: Constellation; lit: number }) {
 }
 function Mended({ id, shut }: { id: string; shut: () => void }) {
   const c = SKY.find((x) => x.id === id)!, last = SKY[SKY.length - 1].id === id
-  return <div class="veil top nightveil" onClick={shut}><div class="mended"><small>{last ? 'The sky is whole' : 'Back in the sky'}</small><h2>{c.name}</h2><Figure c={c} lit={99} big fresh /><p class="lore">{last ? 'All over the kingdoms people have come outside to look up. Nobody is saying anything.' : c.lore}</p><p class="boon">{c.text}</p><Btn kind="gold" onClick={shut}>Look down again</Btn></div></div>
+  return <div class="veil over nightveil" onClick={shut}><div class="mended"><small>{last ? 'The sky is whole' : 'Back in the sky'}</small><h2>{c.name}</h2><Figure c={c} lit={99} big fresh /><p class="lore">{last ? 'All over the kingdoms people have come outside to look up. Nobody is saying anything.' : c.lore}</p><p class="boon">{c.text}</p><Btn kind="gold" onClick={shut}>Look down again</Btn></div></div>
 }
 
 // ---------------------------------------------------------------- letters

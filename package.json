@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:buttons": "vite build && node tests/buttons.mjs",
     "test:devices": "vite build && node tests/devices.mjs",
+    "test:moments": "vite build && node tests/moments.mjs",
     "test:offline": "vite build && node tests/offline.mjs",
     "test:hiscores": "node tests/hiscores.mjs",
     "test:scores": "vite build && node tests/scores.mjs",
