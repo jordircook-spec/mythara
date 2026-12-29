@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Buys things and watches an advert in the real app, on pretend iPhones.  apps/test.sh <where it was built> <a save> <where to put what was seen>
-# The practice App Store (apps/ios/App/ShopTests/Practice.storekit) does not open on every iOS, so each one there is gets a turn.
+# The practice App Store (apps/ios/App/ShopTests/Practice.storekit) does not open on every iOS. It is known to on 26.2 and before, so those get
+# the first turn; 26.3 to 26.5 only let in an app that says it is a practice one (apps/ios/App/Practice.entitlements, pretend phones only).
 set -uo pipefail
 data="$1"; out="$3"; TEST_RUNNER_SAVE="$(cat "$2")"; export TEST_RUNNER_SAVE; mkdir -p "$out"
 here="$(cd "$(dirname "$0")" && pwd)"; bad=0
@@ -10,9 +11,12 @@ found = []
 for where, there in json.load(sys.stdin)["devices"].items():
     v = re.search(r"iOS-(\d+)-(\d+)", where); phone = [d for d in there if re.match(r"iPhone 1\d Pro Max|iPhone 1\d Pro$|iPhone 1\d$", d["name"])]
     if v and phone: found.append(((int(v[1]), int(v[2])), sorted(phone, key=lambda d: d["name"])[-1]["udid"]))
-for v, u in sorted(found, reverse=True): print(f"{v[0]}.{v[1]} {u}")'; }
+for v, u in sorted(found, key=lambda f: ((26, 2) < f[0] < (26, 6), -f[0][0], -f[0][1])): print(f"{v[0]}.{v[1]} {u}")'; }
+say() { echo "$(date -u +%H:%M:%S) $*"; }
 run() {
   local what="$1" on="$2" name="$3" ok
+  # from the beginning: nobody has played or bought anything on this phone
+  { xcrun simctl boot "$on"; xcrun simctl bootstatus "$on" -b; xcrun simctl uninstall "$on" com.starmendgame.app; } < /dev/null > /dev/null 2>&1; say "$name: the phone is on"
   rm -rf "$data/$name.xcresult"
   xcodebuild test-without-building -project "$here/ios/App/App.xcodeproj" -scheme App -destination "id=$on" -derivedDataPath "$data" -only-testing:"$what" -resultBundlePath "$data/$name.xcresult" \
     -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600 < /dev/null > "$data/$name.log" 2>&1; ok=$?
@@ -26,17 +30,18 @@ for t in json.load(open(sys.argv[1] + '/manifest.json')):
 PY
   return $ok
 }
-echo "pretend iPhones: $(phones | tr '\n' ' ')"
+say "pretend iPhones: $(phones | tr '\n' ' ')"
 
-tried=no
+tried=no; good=''
 while read -r ios on; do
   if run ShopTests "$on" "shop-$ios"; then how=passed; else how=failed; fi
-  if grep -q "NO PRACTICE SHOP" "$out/shop-$ios.txt"; then echo "buying, iOS $ios: the practice shop would not open here"; xcrun simctl shutdown "$on" 2> /dev/null; continue; fi
-  echo "buying, iOS $ios: $how"; tried=yes; [ $how = passed ] || bad=1; xcrun simctl shutdown "$on" 2> /dev/null; break
+  if grep -q "NO PRACTICE SHOP" "$out/shop-$ios.txt"; then say "buying, iOS $ios: the practice shop would not open here"; xcrun simctl shutdown "$on" 2> /dev/null; continue; fi
+  say "buying, iOS $ios: $how"; tried=yes; good="$ios $on"; [ $how = passed ] || bad=1; break
 done < <(phones | head -4)
 [ $tried = yes ] || echo "::warning::Buying was NOT tried: the practice shop would not open on any iOS here"
 
-read -r ios on < <(phones | head -1)
-if run AdvertTests "$on" "advert-$ios" || run AdvertTests "$on" "advert-$ios"; then echo "advert, iOS $ios: passed"; else echo "advert, iOS $ios: failed"; bad=1; fi
+# on the same phone, as it is already on
+read -r ios on <<< "${good:-$(phones | head -1)}"
+if run AdvertTests "$on" "advert-$ios" || run AdvertTests "$on" "advert-$ios"; then say "advert, iOS $ios: passed"; else say "advert, iOS $ios: failed"; bad=1; fi
 grep -hE "^(Test Case|PRICES)|error:" "$out"/shop-*.txt "$out"/advert-*.txt | cut -c1-500 | sort -u
 exit $bad

@@ -7,7 +7,7 @@ play() {
   local on="$1" name="$2" said; shift 2
   xcrun simctl boot "$on" 2>/dev/null || true; xcrun simctl bootstatus "$on" -b > /dev/null
   xcrun simctl status_bar "$on" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-  xcrun simctl install "$on" "$app"
+  xcrun simctl uninstall "$on" "$id" 2> /dev/null || true; xcrun simctl install "$on" "$app"
   local prefs; prefs="$(xcrun simctl get_app_container "$on" "$id" data)/Library/Preferences/$id.plist"; mkdir -p "$(dirname "$prefs")"
   python3 - "$prefs" "$save" <<'PY'
 import plistlib, sys
@@ -18,7 +18,7 @@ PY
     # these Macs can be very slow: wait until the page says that it is up (src/shell/try.ts), not for so many seconds
     said=''; for _ in $(seq 45); do said="$(xcrun simctl spawn "$on" defaults read "${prefs%.plist}" CapacitorStorage.drawn 2> /dev/null || true)"; [ "${said%% *}" = "$page" ] && break; sleep 2; done
     [ "${said%% *}" = "$page" ] || blank="$blank $name-$page"
-    sleep 4; xcrun simctl io "$on" screenshot "$out/$name-$page.png" 2> /dev/null; echo "$name $page: up after ${said#* } ms"
+    sleep 4; xcrun simctl io "$on" screenshot "$out/$name-$page.png" 2> /dev/null; echo "$(date -u +%H:%M:%S) $name $page: up after ${said#* } ms"
   done
   sleep 20; xcrun simctl terminate "$on" "$id" || true; sleep 2
   python3 - "$prefs" "$out/$name.json" <<'PY'
