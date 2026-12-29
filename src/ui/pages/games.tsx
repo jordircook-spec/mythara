@@ -216,7 +216,7 @@ function Eggs({ over }: Play) {
     if (s.end) { s.end -= dt; if (s.end <= 0.01 && s.end > -1) { s.end = -2; over(s.n) } return }
     s.t += dt; s.next -= dt
     s.x = Math.max(8, Math.min(92, s.x + ((s.keys.r ? 1 : 0) - (s.keys.l ? 1 : 0)) * dt * 110))
-    if (s.next <= 0) { s.next = Math.max(0.36, 1.05 - s.t * 0.0135); const r = Math.random(); s.eggs.push({ id: uid++, x: 12.5 + Math.floor(Math.random() * 4) * 25, y: 19, v: 34 + Math.min(42, s.t * 0.75), k: r < 0.07 ? 1 : r < 0.2 ? 2 : 0 }) }
+    if (s.next <= 0) { s.next = Math.max(0.42, 1.05 - s.t * 0.0105); const r = Math.random(); s.eggs.push({ id: uid++, x: 12.5 + Math.floor(Math.random() * 4) * 25, y: 19, v: 34 + Math.min(36, s.t * 0.6), k: r < 0.07 ? 1 : r < 0.2 ? 2 : 0 }) }
     for (const e of s.eggs) {
       const was = e.y
       e.y += e.v * dt
