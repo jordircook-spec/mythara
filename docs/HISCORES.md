@@ -2,7 +2,7 @@
 
 Every player who picks a name gets a place on every board: overall, this week, each of the 37 skills, and nine boards for deeds such as bosses beaten and quests finished. Friends can follow each other and race.
 
-The scores live in a small online database. The game shows no Hi Scores page, and sends nothing to anybody, until that database is set up.
+The scores live in a small online database. In this repository they are switched on: the address and public key are in `src/data/online.ts`. Take those out and there is no Hi Scores page, and nothing is ever sent to anybody.
 
 ## Setting it up (about ten minutes, works on a phone)
 

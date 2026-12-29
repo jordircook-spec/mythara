@@ -51,9 +51,11 @@ export async function join(g: Game, name: string): Promise<Answer> {
   if (r.ok) g.s.scores = { ...had, key, name: r.name ?? name, friends: had?.friends ?? [] }
   return r
 }
-let sent = '', sentAt = 0
-/** sends what has changed. Quietly does nothing for somebody who has not joined, or who was here a minute ago. */
-export async function post(g: Game, now = Date.now()): Promise<Answer | null> {
+let sent = '', sentAt = 0, flying: Promise<Answer | null> | null = null
+/** sends what has changed. Quietly does nothing for somebody who has not joined, or who was here a minute ago.
+ *  Anybody who asks while one is on its way waits for that one, so a board read afterwards has it on. */
+export const post = (g: Game, now = Date.now()) => flying ??= send(g, now).finally(() => { flying = null })
+async function send(g: Game, now: number): Promise<Answer | null> {
   const me = g.s.scores
   if (!me || !server() || now - sentAt < 45_000) return null
   const what = sheet(g), text = me.key + JSON.stringify(what)

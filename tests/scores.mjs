@@ -27,7 +27,7 @@ await Promise.all(Array.from({ length: 4 }, async (_, w) => { for (let i = w; i 
 } }))
 const phone = async (local, on = true) => {
   const c = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, deviceScaleFactor: process.env.SHOTS ? 2 : 1, reducedMotion: 'reduce' })
-  await c.addInitScript(([t, o]) => { if (!location.protocol.startsWith('http')) return; if (!localStorage.getItem('starmend.save')) localStorage.setItem('starmend.save', t); if (o) globalThis.starmendScores = o }, [local, on && { url: api.url, key: 'sb_publishable_test' }])
+  await c.addInitScript(([t, o]) => { if (!location.protocol.startsWith('http')) return; if (!localStorage.getItem('starmend.save')) localStorage.setItem('starmend.save', t); if (o) globalThis.starmendScores = o }, [local, on ? { url: api.url, key: 'sb_publishable_test' } : { url: '', key: '' }])
   const p = await c.newPage()
   p.on('pageerror', (e) => check(`no errors: ${e.message}`, false))
   return { c, p }
@@ -63,6 +63,12 @@ try {
   await p.goto(`${url}#scores`); await p.waitForSelector('.mine')
   await p.click('[title="Your name and friends"]'); await p.waitForSelector('.sheet #score-name'); await shot(p, 'scores-mine'); await p.click('text=Leave the Hi Scores'); await p.click('text=Yes, take me off'); await p.waitForSelector('.joinup')
   check('leaving takes the name down', (await db.rpc('read_hero', { name: 'Wren of Winnow' })) === null)
+  { // the game's own timer sends the score in the same breath as the page: the page has to wait for it, however slow it is
+    const { c, p } = await phone(save); let posts = 0
+    await p.route('**/rpc/post_scores', async (r) => { posts++; await new Promise((f) => setTimeout(f, 1500)); await r.continue() })
+    await p.goto(`${url}#scores`); await p.waitForSelector('.podium'); await p.fill('#score-name', 'Slow Coach'); await p.click('text=Join the Hi Scores')
+    await p.waitForSelector('.mine', { timeout: 8000 }).catch(() => {}); check('a slow scorekeeper still gives a place at once', (await p.locator('.mine').count()) === 1 && posts === 1, posts); await c.close()
+  }
   await api.stop(); await p.click('.tabs >> text=Deeds'); await p.waitForSelector('text=Try again'); check('when the scorekeeper is out, it says so', true); await shot(p, 'scores-out')
   await c.close()
 } catch (e) { check(`finished: ${e.message.split('\n')[0]}`, false) } finally { await browser.close(); await web.close(); await api.stop().catch(() => {}); await db.stop() }

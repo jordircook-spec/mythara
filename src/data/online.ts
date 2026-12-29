@@ -3,7 +3,7 @@
  * Both are meant to be seen; the key only lets somebody call the functions in that file, which check everything they are given.
  * While either is empty there is no Hi Scores page and nothing is ever sent anywhere.
  */
-export const HISCORES = { url: '', key: '' }
+export const HISCORES = { url: 'https://pcogllsgqunzhyeafifl.supabase.co', key: 'sb_publishable_MbK1vZw0BKl8YyZsCugEqA_Mw3FyRjg' }
 
 /** the boards besides the skills: what is counted, and what it is counted in */
 export interface Deed { id: string; name: string; unit: string; icon: string; blurb: string }
