@@ -6,8 +6,9 @@ src/engine/    the rules: no screen, no browser, no clock of its own
 src/ui/        what you see: Preact components that read the engine
 src/audio/     sounds, synthesised when they are needed
 art/           the forge that renders every picture (Blender + numpy)
-tools/         validation, balance simulation, sample characters
-tests/         rules (vitest) and every button (Playwright)
+server/        the Hi Scores database, one SQL file
+tools/         validation, balance simulation, sample characters, the trailers
+tests/         rules (vitest), and buttons, screen sizes and Hi Scores (Playwright)
 ```
 
 ## The engine
@@ -20,7 +21,7 @@ Randomness comes from one seeded generator stored in the save, so a result can b
 
 ### Time that can be trusted
 
-Growing crops, expeditions and offline work are measured against `save.clock`, which only counts credited time. `credit()` compares the device clock with the web server's `Date` header when it can be reached. Moving the device clock forward earns nothing beyond what really passed; moving it back never removes progress. This stops casual clock changes. A determined player can still edit their own save, which is fine for a single-player game and is the first thing a server has to take over before there is any ranking or trading.
+Growing crops, expeditions and offline work are measured against `save.clock`, which only counts credited time. `credit()` compares the device clock with the web server's `Date` header when it can be reached. Moving the device clock forward earns nothing beyond what really passed; moving it back never removes progress. This stops casual clock changes. A determined player can still edit their own save, which is fine for a single-player game. The Hi Scores do not take the game's word for it: the database has its own clock and limits. Trading would need a server that owns the save.
 
 ### Saves
 
@@ -37,8 +38,11 @@ Add a row; no other code changes.
 | an item | `src/data/items.ts` |
 | something to do in a skill | `src/data/activities.ts` |
 | a monster or boss and its drops | `src/data/monsters.ts` |
-| a quest | `src/data/quests.ts` |
+| a quest | `src/data/quests.ts` and the files beside it |
 | a region, shop, dungeon, expedition | `src/data/world.ts` |
+| a kingdom, a festival, a hunt prize | `src/data/road.ts` |
+| a fairground prize, a voyage, a guild | `src/data/fair.ts`, `harbour.ts`, `guilds.ts` |
+| a level 200 weapon | `src/data/legends.ts` |
 | an achievement, pet, room, talent | `src/data/meta.ts` |
 
 `npm run validate` then checks every reference, that every item can be obtained and has a use, that nothing is locked behind itself, and that every picture exists. The "where to find it" lists in the game are derived from the same tables (`registry.ts`), so they cannot go out of date.
@@ -49,6 +53,10 @@ An `id` is permanent and never shown: saves and picture files are filed under it
 
 `art/forge` models every item, creature and place in code and renders it with Blender; `emblems.py` and `map.py` paint the rest. `pack.py` puts small pictures on shared sheets and writes `src/ui/art.json`, the manifest the interface looks pictures up in. To replace one with a painting, drop a PNG of the same name in the cache and pack again.
 
+## Hi Scores
+
+`server/hiscores.sql` is the whole server: three tables nobody can touch, and seven functions the game may call. They check names, give each hero a secret key of their own, and refuse more experience than there was time for. `src/engine/online.ts` decides when to send and what to do when nobody answers; the game never waits for it. [Setting it up and what is kept](HISCORES.md).
+
 ## Towards multiplayer
 
-The engine runs unchanged in Node, which the tests and the balance tool already do. A server can hold the save, call the same methods and be the only one to advance time. What is missing is accounts, a database and an API; none of that is built.
+The engine runs unchanged in Node, which the tests and the balance tool already do. A server can hold the save, call the same methods and be the only one to advance time. What is missing is accounts and a server that owns each save; none of that is built.

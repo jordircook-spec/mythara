@@ -1,9 +1,9 @@
-"""The two pictures people tap to watch: a moment of each film with a play sign. poster.py <seconds>   (writes docs/readme/trailer-phone.jpg and trailer-pc.jpg,
+"""The two pictures people tap to watch: a moment of each film with a play sign. poster.py [seconds]   (writes docs/readme/trailer-phone.jpg and trailer-pc.jpg,
 and the same two without the sign for the watch page, whose player brings its own)"""
 import subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter
 
-at = sys.argv[1] if len(sys.argv) > 1 else '84.6'
+at = sys.argv[1] if len(sys.argv) > 1 else '77.6'
 for shape, wide, r, y in (('phone', 540, 58, .66), ('pc', 1280, 62, .70)):
     out = f'docs/readme/trailer-{shape}.jpg'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', at, '-i', f'promo/starmend-trailer-{shape}.mp4', '-frames:v', '1', '-vf', f'scale={wide}:-2', '-q:v', '2', out], check=True)
