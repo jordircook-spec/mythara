@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Plays the built app on a pretend iPhone and iPad and takes its picture.  apps/play.sh <App.app> <a save> <where to put pictures>
 set -euo pipefail
-app="$1"; save="$2"; out="$3"; id=com.starmendgame.app; mkdir -p "$out"
+app="$1"; save="$2"; out="$3"; id=com.starmendgame.app; mkdir -p "$out"; blank=''
 pick() { xcrun simctl list devices available | grep -E "$1" | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'; }
 play() {
-  local on="$1" name="$2"; shift 2
+  local on="$1" name="$2" said; shift 2
   xcrun simctl boot "$on" 2>/dev/null || true; xcrun simctl bootstatus "$on" -b > /dev/null
   xcrun simctl status_bar "$on" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
   xcrun simctl install "$on" "$app"
@@ -14,11 +14,13 @@ import plistlib, sys
 plistlib.dump({'CapacitorStorage.starmend.save': open(sys.argv[2]).read()}, open(sys.argv[1], 'wb'))
 PY
   for page in "$@"; do
-    xcrun simctl launch --terminate-running-process "$on" "$id" -CapacitorStorage.open "$page" > /dev/null; sleep "${WAIT:-9}"
-    xcrun simctl io "$on" screenshot "$out/$name-$page.png" 2> /dev/null; echo "$name $page"
+    xcrun simctl launch --terminate-running-process "$on" "$id" -CapacitorStorage.open "$page" > /dev/null
+    # these Macs can be very slow: wait until the page says that it is up (src/shell/try.ts), not for so many seconds
+    said=''; for _ in $(seq 45); do said="$(xcrun simctl spawn "$on" defaults read "${prefs%.plist}" CapacitorStorage.drawn 2> /dev/null || true)"; [ "${said%% *}" = "$page" ] && break; sleep 2; done
+    [ "${said%% *}" = "$page" ] || blank="$blank $name-$page"
+    sleep 4; xcrun simctl io "$on" screenshot "$out/$name-$page.png" 2> /dev/null; echo "$name $page: up after ${said#* } ms"
   done
-  sleep 25; xcrun simctl io "$on" screenshot "$out/$name-last.png" 2> /dev/null
-  xcrun simctl terminate "$on" "$id" || true; sleep 2
+  sleep 20; xcrun simctl terminate "$on" "$id" || true; sleep 2
   python3 - "$prefs" "$out/$name.json" <<'PY'
 import json, plistlib, sys
 d = plistlib.load(open(sys.argv[1], 'rb')); said = json.loads(d.get('CapacitorStorage.tried', '{}')); json.dump(said, open(sys.argv[2], 'w'), indent=1)
@@ -30,3 +32,4 @@ PY
 }
 play "$(pick 'iPhone 1[67] Pro Max')" iphone home skill-fishing combat world kingdoms scores options lamp
 play "$(pick 'iPad Pro 13')" ipad home world lamp
+[ -z "$blank" ] || { echo "these never came up:$blank"; exit 1; }

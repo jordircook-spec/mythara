@@ -1,0 +1,67 @@
+{
+  "identifier" : "57A12ED1",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "57A10001",
+      "localizations" : [
+        {
+          "description" : "The lamp is always lit, with no adverts.",
+          "displayName" : "Lantern Keeper",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.starmendgame.keeper",
+      "referenceName" : "Lantern Keeper",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "57A10002",
+      "localizations" : [
+        {
+          "description" : "Three more people to be, with a frame each.",
+          "displayName" : "Three More Heroes",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.starmendgame.looks",
+      "referenceName" : "Three More Heroes",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "57A10003",
+      "localizations" : [
+        {
+          "description" : "Helps keep the lamps on here.",
+          "displayName" : "Leave a Tip",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.starmendgame.tip",
+      "referenceName" : "Leave a Tip",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "en_GB",
+    "_storefront" : "GBR",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 2,
+    "minor" : 0
+  }
+}

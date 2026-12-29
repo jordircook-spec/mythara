@@ -29,7 +29,7 @@ jobs:
           - { mac: macos-26-intel, xcode: /Applications/Xcode.app }
           - { mac: macos-15, xcode: /Applications/Xcode_26.3.app }
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions: { contents: write }
     env: { TRY: '1', DEVELOPER_DIR: '${{ matrix.xcode }}/Contents/Developer' }
     steps:
@@ -43,20 +43,26 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project apps/ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee device.log | grep -E "error:|BUILD" || { tail -60 device.log; exit 1; }
-      - name: Build for the simulator
+      - name: Build for the simulator, with its tests
+        id: simulator
         run: |
           set -o pipefail
-          xcodebuild -project apps/ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee simulator.log | grep -E "error:|BUILD" || { tail -60 simulator.log; exit 1; }
+          xcodebuild -project apps/ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS="$(uname -m)" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- build-for-testing 2>&1 | tee simulator.log | grep -E "error:|BUILD" || { tail -60 simulator.log; exit 1; }
       - name: Play it
         run: |
           mkdir -p shots; set -o pipefail
           bash apps/play.sh build/Build/Products/Debug-iphonesimulator/App.app saves/mid.txt shots 2>&1 | tee shots/play.txt
+      - name: Buy things, and watch an advert
+        if: ${{ !cancelled() && steps.simulator.outcome == 'success' }}
+        run: |
+          mkdir -p shots; set -o pipefail
+          bash apps/test.sh build saves/mid.txt shots 2>&1 | tee shots/tests.txt
       # the pictures and the ends of the logs, on a branch of their own that is replaced every time
       - name: Show what happened
         if: always()
         run: |
           mkdir -p shots seen; cp shots/*.txt shots/*.json seen/ 2>/dev/null || true
-          for f in device simulator; do [ -f $f.log ] && { grep -E "error|warning: .*tarmend|BUILD" $f.log | sort -u | head -60; tail -40 $f.log; } > seen/$f.txt || true; done
+          for f in device simulator; do [ -f $f.log ] && { grep -E "error: |warning: .*tarmend|\*\* .*BUILD" $f.log | sort -u | head -60; echo ----; tail -40 $f.log; } | cut -c1-600 > seen/$f.txt || true; done
           for f in shots/*.png; do [ -f "$f" ] && sips -s format jpeg -Z 1500 "$f" --out "seen/$(basename "$f" .png).jpg" > /dev/null || true; done
           echo "run ${{ github.run_id }} of ${{ github.sha }}" > seen/run.txt
           cd seen; git init -q -b seen; git add -A

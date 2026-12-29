@@ -4,7 +4,7 @@
   --ink:#ece3d2;--dim:#a99b86;--faint:#7d705f;--gold:#e0b65c;--gold2:#f7dc94;--bronze:#a9743a;--red:#c9473a;--green:#7fb35a;--blue:#5b9bd8;--purple:#a272d8;
   --common:#b3aca0;--uncommon:#7cc45c;--rare:#5ba6f0;--epic:#b981f2;--legendary:#f0b23c;--mythic:#f05a4c;--divine:#8ff0ea;
   --serif:'Cinzel',Georgia,serif;--sans:'Alegreya Sans','Segoe UI',system-ui,sans-serif;
-  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--r:10px;
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--lft:env(safe-area-inset-left,0px);--rgt:env(safe-area-inset-right,0px);--r:10px;
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -34,7 +34,7 @@ span.gold{display:inline-flex;align-items:center;gap:.3em;color:var(--gold2);fon
 .rn{color:var(--q,inherit)}
 
 /* frame of the page */
-.shell{display:flex}
+.shell{display:flex;padding-left:var(--lft);padding-right:var(--rgt)}
 .side{display:none}
 .stage{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(6px + var(--top)) 14px 6px;background:linear-gradient(#1f1a16,#15120f);border-bottom:1px solid var(--line2);z-index:4}
@@ -281,10 +281,15 @@ div.empty:not(.rowcard):not(.plot){display:grid;justify-items:center;text-align:
   .links{flex:1;overflow-y:auto;padding:8px 8px 20px;scrollbar-width:thin;scrollbar-color:#4a3a29 transparent}.links h3{margin:14px 10px 4px;font-size:.86rem;color:var(--faint)}
   .links button{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:3px 10px;border-radius:7px;color:#cfc3ae}.links button span{flex:1}.links button:hover{background:#ffffff0c}.links .on{background:#3a2c1b;color:var(--gold2)}.links .sk b{color:var(--dim);font-variant-numeric:lining-nums tabular-nums}.links .busy{box-shadow:inset 3px 0 0 var(--gold)}.links .busy b{color:var(--gold2)}
   .top,.bottom{display:none}.two{grid-template-columns:1fr 1fr;align-items:start}
+  /* tablets draw the clock and the battery over the page: keep the name clear of them, and a shadow under them once the page is scrolled */
+  nav.side{padding-top:var(--top)}.links{padding-bottom:calc(20px + var(--bot))}
+  main::before{content:'';display:block;position:sticky;top:0;z-index:3;height:var(--top);max-width:none;margin:0 -26px calc(-1*var(--top));background:linear-gradient(#0f0d0be6,#0f0d0b99 60%,transparent);pointer-events:none}
   main{padding:0 26px 30px}.head,.arena,.vista,main>.tabs,.regions,.keepers{margin-left:-26px!important;margin-right:-26px!important}.head .over,.head .xprow{padding-left:26px;padding-right:26px}.head .over{padding-top:110px}
-  main>.tabs{padding-left:26px;padding-right:26px}.acts{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}.now{padding-left:26px;padding-right:20px}
+  main>.tabs{padding-left:26px;padding-right:26px}.acts{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}.now{padding-left:26px;padding-right:20px;padding-bottom:calc(10px + var(--bot))}.now.idle{padding-bottom:calc(7px + var(--bot))}.now .bar{bottom:var(--bot)}
   .toasts{left:auto;right:20px;transform:none}.map{margin-left:auto!important;margin-right:auto!important;max-width:min(1180px,112vh)!important;border:1px solid var(--line2);border-top:0;border-radius:0 0 12px 12px}.mob{max-height:320px}
 }
+/* a phone on its side: less picture, more page */
+@media(max-height:480px){.head .over{padding-top:20px}.bottom button{min-height:44px;padding:3px 2px}.bottom .art{width:22px!important;height:22px!important}}
 html.still *,html.still *::before{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 

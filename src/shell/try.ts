@@ -13,6 +13,11 @@ export async function tried() {
     await ask('reminders', () => LocalNotifications.checkPermissions())
     await ask('owned', () => Shop.owned())
     await ask('products', () => Shop.products({ ids: Object.values(store.products) }))
-    if (value === 'lamp') { await ask('choices', () => Adverts.choices()); await ask('advert', () => Adverts.watch({ unit: store.adverts.rewarded })) }
+    if (value === 'lamp') await ask('choices', () => Adverts.choices())
   })()
+  // the page is up: say so, and how long it took, so that nobody takes a picture of the front door
+  const look = setInterval(() => {
+    if (!document.querySelector('#main h1')) return
+    clearInterval(look); void Preferences.set({ key: 'drawn', value: `${value ?? 'home'} ${Math.round(performance.now())}` })
+  }, 250)
 }

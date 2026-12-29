@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Buys things and watches an advert in the real app, on pretend iPhones.  apps/test.sh <where it was built> <a save> <where to put what was seen>
+# The practice App Store (apps/ios/App/ShopTests/Practice.storekit) does not open on every iOS, so each one there is gets a turn.
+set -uo pipefail
+data="$1"; out="$3"; TEST_RUNNER_SAVE="$(cat "$2")"; export TEST_RUNNER_SAVE; mkdir -p "$out"
+here="$(cd "$(dirname "$0")" && pwd)"; bad=0
+phones() { xcrun simctl list devices available -j | python3 -c '
+import json, re, sys
+found = []
+for where, there in json.load(sys.stdin)["devices"].items():
+    v = re.search(r"iOS-(\d+)-(\d+)", where); phone = [d for d in there if re.match(r"iPhone 1\d Pro Max|iPhone 1\d Pro$|iPhone 1\d$", d["name"])]
+    if v and phone: found.append(((int(v[1]), int(v[2])), sorted(phone, key=lambda d: d["name"])[-1]["udid"]))
+for v, u in sorted(found, reverse=True): print(f"{v[0]}.{v[1]} {u}")'; }
+run() {
+  local what="$1" on="$2" name="$3" ok
+  rm -rf "$data/$name.xcresult"
+  xcodebuild test-without-building -project "$here/ios/App/App.xcodeproj" -scheme App -destination "id=$on" -derivedDataPath "$data" -only-testing:"$what" -resultBundlePath "$data/$name.xcresult" \
+    -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600 < /dev/null > "$data/$name.log" 2>&1; ok=$?
+  { grep -E "Test (Case|Suite).*(passed|failed|skipped)|error:|PRICES|NO PRACTICE" "$data/$name.log" | sort -u; echo ----; tail -160 "$data/$name.log"; } | cut -c1-700 > "$out/$name.txt"
+  xcrun xcresulttool export attachments --path "$data/$name.xcresult" --output-path "$data/$name-seen" > /dev/null 2>&1 && python3 - "$data/$name-seen" "$out" <<'PY'
+import json, os, shutil, sys
+for t in json.load(open(sys.argv[1] + '/manifest.json')):
+    for a in t.get('attachments', []):
+        n = a.get('suggestedHumanReadableName', ''); f = os.path.join(sys.argv[1], a['exportedFileName'])
+        if n.endswith('.png'): shutil.copy(f, os.path.join(sys.argv[2], 'test-' + n.split('_')[0] + '.png'))
+PY
+  return $ok
+}
+echo "pretend iPhones: $(phones | tr '\n' ' ')"
+
+tried=no
+while read -r ios on; do
+  if run ShopTests "$on" "shop-$ios"; then how=passed; else how=failed; fi
+  if grep -q "NO PRACTICE SHOP" "$out/shop-$ios.txt"; then echo "buying, iOS $ios: the practice shop would not open here"; xcrun simctl shutdown "$on" 2> /dev/null; continue; fi
+  echo "buying, iOS $ios: $how"; tried=yes; [ $how = passed ] || bad=1; xcrun simctl shutdown "$on" 2> /dev/null; break
+done < <(phones | head -4)
+[ $tried = yes ] || echo "::warning::Buying was NOT tried: the practice shop would not open on any iOS here"
+
+read -r ios on < <(phones | head -1)
+if run AdvertTests "$on" "advert-$ios" || run AdvertTests "$on" "advert-$ios"; then echo "advert, iOS $ios: passed"; else echo "advert, iOS $ios: failed"; bad=1; fi
+grep -hE "^(Test Case|PRICES)|error:" "$out"/shop-*.txt "$out"/advert-*.txt | cut -c1-500 | sort -u
+exit $bad
