@@ -1,4 +1,4 @@
-/** Twelve more trades: what they gather and make. Items here join items.ts; activities here join activities.ts. */
+/** Fourteen more trades: what they gather and make. Items here join items.ts; activities here join activities.ts. */
 import type { Activity, Drop, Equip, ItemDef, ItemType, Mods, Qty, Rarity, SkillId, SkillReq } from '../engine/types'
 import { CHAKRAM, CROSSBOW, WAND, guard, power } from './tiers'
 
@@ -47,6 +47,18 @@ export const TRADE_ITEMS: Row[] = [
   ['ambergris', 'Ambergris', 'resource', RA, 330, 'Do not ask the perfumer what it is. Do not ask the whale.'],
   ['amber', 'Amber', 'gem', RA, 290, 'There is a midge in it. It looks surprised.'],
   ['stormglass', 'Stormglass', 'resource', L, 720, 'What lightning makes when it hits a beach at the edge of the map.'],
+  // ------------------------------------------------------------ wild things
+  ['soft_tuft', 'Soft Tuft', 'resource', C, 12, 'You did not pull it. It was a present.'],
+  ['night_plume', 'Night Plume', 'resource', C, 44, 'It makes no noise at all, however you wave it.'],
+  ['shed_antler', 'Shed Antler', 'resource', UC, 76, 'He was finished with it.'],
+  ['otter_pebble', 'Otter’s Pebble', 'resource', UC, 104, 'Every otter has a favourite one. This one has been given to you, and it is a very serious matter.'],
+  ['warm_scale', 'Warm Scale', 'resource', UC, 150, 'Good in a pocket in January.'],
+  ['snow_whisker', 'Snow Whisker', 'resource', RA, 208, 'You never saw the rest of her.'],
+  ['blunt_claw', 'Blunt Claw', 'resource', RA, 290, 'Worn round at the end with digging. He would like it known that it still works.'],
+  ['storm_quill', 'Storm Quill', 'resource', E, 405, 'Hold it at the end with no lightning.'],
+  ['star_mane', 'Star Mane', 'resource', L, 650, 'Plaited, with care, by somebody with hooves.'],
+  ['calling_stone', 'Calling Stone', 'resource', C, 17, 'It has a hole worn through it. If you look through the hole at the right time of day, something looks back.'],
+  ['singing_stone', 'Singing Stone', 'resource', RA, 175, 'It has stopped waiting to be asked.'],
   // ------------------------------------------------------------ made things
   ['wool_cloth', 'Woollen Cloth', 'resource', C, 74, 'Warm even when wet, which is lucky.'],
   ['sailcloth', 'Sailcloth', 'resource', UC, 100, 'Linen, waxed and stitched until it can argue with the wind.'],
@@ -82,6 +94,7 @@ const TOOL_ROWS: [string, string, SkillId, number, number, Rarity, number, strin
   ['patched_sail', 'Patched Sail', 'sailing', 11, 10, C, 240, 'More patch than sail. It still goes.'], ['storm_sail', 'Storm Sail', 'sailing', 43, 22, UC, 2400, 'Reefed three times and still pulling.'], ['star_sail', 'Aurora Sail', 'sailing', 77, 36, E, 15000, 'It fills at night, when there is no wind.'],
   ['wire_snare', 'Wire Snare', 'hunter', 10, 8, C, 160, 'Humane, provided it works.'], ['box_trap', 'Box Trap', 'hunter', 42, 18, UC, 1800, 'A box, a stick and an excellent carrot.'], ['clockwork_trap', 'Clockwork Trap', 'hunter', 74, 30, E, 11000, 'It resets itself and keeps score.'],
   ['maple_lute', 'Maple Lute', 'minstrelsy', 26, 12, UC, 900, 'It stays in tune if you are kind to it.'], ['silver_flute', 'Silver Flute', 'minstrelsy', 54, 24, RA, 4200, 'Rats follow it. Children follow the rats.'], ['star_harp', 'Star Harp', 'minstrelsy', 82, 38, E, 18000, 'Strung with aurora. It plays the room.'],
+  ['reed_whistle', 'Reed Whistle', 'taming', 10, 10, C, 200, 'Five reeds and a good deal of patience.'], ['horn_whistle', 'Horn Whistle', 'taming', 42, 22, UC, 2200, 'It carries for nine miles. Things nine miles away look up.'], ['star_whistle', 'Star Whistle', 'taming', 76, 36, E, 15000, 'You cannot hear it. You are not who it is for.'],
 ]
 for (const [id, name, skill, level, speed, rarity, value, desc] of TOOL_ROWS) TRADE_ITEMS.push([id, name, 'tool', rarity, value, desc, { tier: level, tool: { skill, level, speed } }])
 
@@ -123,6 +136,9 @@ wear('divers_helm', 'Diver’s Helm', 'head', 30, UC, 860, 'It fogs up when you 
 wear('glass_rose', 'Glass Rose', 'amulet', 85, E, 18000, 'It opened when you put it on.', '+8% rare find, +6% gold', { rare: 8, 'gold.all': 6 })
 wear('music_box', 'Tiny Music Box', 'amulet', 45, RA, 3600, 'It plays your tune. You did not know you had one.', 'Pets learn 25% faster, +3% experience in everything', { 'pet.xp': 25, 'xp.all': 3 })
 
+wear('tamers_gloves', 'Tamer’s Gloves', 'gloves', 30, UC, 720, 'Bitten in eleven places. All of them were misunderstandings.', 'Taming is 8% faster, with +6% trust', { 'speed.taming': 8, 'success.taming': 6 }, 0.07)
+wear('callers_mantle', 'Caller’s Mantle', 'cape', 68, RA, 5600, 'If you stand still in it, things come and sit down beside you.', 'Spirits stay 25% longer and hit 25% harder, +3% magic damage', { 'spirit.time': 25, 'spirit.power': 25, 'dmg.magic': 3 }, 0.13)
+
 // ---------------------------------------------------------------- drinks: one at a time, for a good long while
 export const DRINKS: [string, string, number, Rarity, number, string, number, Mods, string, Qty[]][] = [
   ['small_beer', 'Small Beer', 1, C, 24, 'Safer than the well.', 60, { 'xp.gathering': 3 }, '+3% gathering experience', [['wheat', 3]]],
@@ -152,6 +168,23 @@ export const SCROLLS: [string, string, number, Rarity, number, string, number, M
   ['scroll_ninth', 'Scroll of the Ninth Hour', 94, L, 3600, 'The hour between eight and ten, returned.', 40, { 'speed.all': 4, 'xp.all': 6, rare: 8 }, 'Everything is 4% faster, +6% experience, +8% rare find', [['vellum', 4], ['star_ink', 4], ['eclipse_shard', 2]]],
 ]
 for (const [id, name, , rarity, value, desc, minutes, mods, text] of SCROLLS) TRADE_ITEMS.push([id, name, 'scroll', rarity, value, desc, { buff: { mods, minutes, text } }])
+
+// ---------------------------------------------------------------- spirits: one at a time. It helps while you work, and in a fight it strikes as well
+export const SPIRITS: [string, string, number, Rarity, number, string, number, Mods, string, [every: number, hit: number], Qty[]][] = [
+  ['spirit_cat', 'Hearth Cat', 1, C, 42, 'She was somebody’s, once. She has decided to be yours until supper.', 60, { 'xp.all': 2 }, '+2% experience in everything', [9, 12], [['calling_stone', 1], ['soft_tuft', 2]]],
+  ['spirit_badger', 'Old Badger', 10, C, 80, 'He dug the first hole. He has opinions about all the others.', 60, { 'speed.mining': 5, 'speed.archaeology': 5 }, 'Mining and digging are 5% faster', [9, 13], [['calling_stone', 1], ['soft_tuft', 4]]],
+  ['spirit_owl', 'Night Owl', 19, C, 170, 'She was awake anyway.', 75, { 'speed.stargazing': 6, 'xp.magic': 5, rare: 2 }, 'Stargazing is 6% faster, +5% magic experience, +2% rare find', [9, 14], [['calling_stone', 2], ['night_plume', 2]]],
+  ['spirit_fox', 'Red Fox', 28, UC, 200, 'If anything goes missing, it was not him. He will tell you who it was.', 75, { 'success.thieving': 5, 'success.taming': 5, 'gold.all': 3 }, 'Stealing is 5% safer, +5% trust, +3% gold', [8, 13], [['calling_stone', 2], ['night_plume', 1], ['soft_tuft', 5]]],
+  ['spirit_stag', 'Green Stag', 37, UC, 300, 'Where he puts his feet, there is moss. Mind the carpet.', 90, { 'speed.woodcutting': 6, 'speed.foraging': 6 }, 'Woodcutting and foraging are 6% faster', [9, 16], [['calling_stone', 2], ['shed_antler', 2]]],
+  ['spirit_otter', 'River Otter', 46, UC, 420, 'She does the fish. You do the paperwork.', 90, { 'speed.fishing': 7, 'speed.diving': 7 }, 'Fishing and diving are 7% faster', [8, 15], [['calling_stone', 3], ['otter_pebble', 2]]],
+  ['spirit_salamander', 'Fire Salamander', 55, RA, 700, 'Lives in the oven. Do not dust him.', 90, { 'speed.smithing': 7, 'speed.cooking': 7, 'speed.glassblowing': 7 }, 'Smithing, cooking and glassblowing are 7% faster', [9, 18], [['singing_stone', 1], ['warm_scale', 2]]],
+  ['spirit_leopard', 'Snow Leopard', 63, RA, 860, 'You will only ever see the place where she just was.', 90, { atkspeed: 3, evade: 3 }, '+3% attack speed, +3% dodge', [7, 15], [['singing_stone', 1], ['snow_whisker', 2]]],
+  ['spirit_bear', 'Great Bear', 71, RA, 1150, 'He stands in front of you. It is not something you have to ask for.', 120, { 'hp.pct': 7, dr: 3 }, '+7% health, 3% damage reduction', [10, 23], [['singing_stone', 1], ['blunt_claw', 2]]],
+  ['spirit_thunderbird', 'Thunderbird', 79, E, 1700, 'Hold on to your hat. Then let go of your hat.', 120, { 'speed.gathering': 5, crit: 2 }, 'Gathering is 5% faster, +2% critical chance', [9, 23], [['singing_stone', 2], ['storm_quill', 2]]],
+  ['spirit_drake', 'Red Drake', 87, E, 2400, 'She burned down nine villages, some time ago. She is very sorry and would like to help.', 120, { 'dmg.all': 6, 'dmg.boss': 4 }, '+6% damage, and 4% more to bosses', [9, 25], [['singing_stone', 2], ['storm_quill', 2], ['warm_scale', 4]]],
+  ['spirit_ninth', 'The Ninth Horse', 95, L, 4000, 'Eight riders went out, and nine horses. Nobody ever asked who the ninth was waiting for.', 120, { 'speed.all': 4, 'xp.all': 5, rare: 5 }, 'Everything is 4% faster, +5% experience, +5% rare find', [8, 25], [['singing_stone', 3], ['star_mane', 2]]],
+]
+for (const [id, name, , rarity, value, desc, minutes, mods, text, [every, hit]] of SPIRITS) TRADE_ITEMS.push([id, name, 'spirit', rarity, value, desc, { icon: `pets/${id}`, buff: { mods, minutes, text }, ally: { every, hit } }])
 
 // ---------------------------------------------------------------- sigils: pressed into the Enchanter's Table
 export const SIGILS: [string, string, number, Rarity, number, string, 'blade' | 'ward' | 'craft', Mods, string, Qty[]][] = [
@@ -249,6 +282,34 @@ const ROUTES: [string, string, number, number, string, string, Make[] | undefine
 ]
 for (const [id, name, lv, s, region, desc, outputs, gold, drops] of ROUTES) act('sailing', id, name, lv, s, { region, desc, outputs, gold, drops, rate: 1.14, ...(!outputs && { icon: 'items/casket_1' }) })
 
+// ---------------------------------------------------------------- taming
+const WILD: [string, string, number, number, string, string, Make[], Drop[]][] = [
+  ['cats', 'Barn Cats', 1, 3.2, 'hearthmere', 'You do not tame a cat. You are interviewed by one.', [['soft_tuft', 1]], [d('raw_shrimp', 8), d('feather', 4, 1, 3)]],
+  ['badgers', 'Hedge Badgers', 10, 4, 'hearthmere', 'Come back at dusk and bring peanuts.', [['soft_tuft', 1, 3]], [d('mushroom', 5, 1, 2), d('rough_sapphire', 90)]],
+  ['owls', 'Whisper Owls', 20, 5, 'whisperwood', 'They know who. They are being polite.', [['night_plume', 1]], [d('birds_nest', 60), d('soft_tuft', 5)]],
+  ['stags', 'Moor Stags', 31, 6, 'gallowmoor', 'Look at the ground. No, HIS bit of ground.', [['shed_antler', 1]], [d('soft_tuft', 3, 1, 3)]],
+  ['otters', 'Harbour Otters', 41, 6.8, 'coast', 'They hold hands so as not to drift apart. One of them has taken yours.', [['otter_pebble', 1]], [d('raw_salmon', 6, 1, 2), d('pearl', 14)]],
+  ['salamanders', 'Forge Salamanders', 52, 8, 'cinderforge', 'They come out of the fire to see who is making all that noise.', [['warm_scale', 1, 2]], [d('ember_core', 40), d('coal', 3, 2, 5)]],
+  ['leopards', 'Snow Leopards', 62, 9.4, 'frostveil', 'You have been here for three days. She has been here for four, behind you.', [['snow_whisker', 1]], [d('comet_ice', 14), d('frost_core', 90)]],
+  ['bears', 'Honey Bears', 72, 10.8, 'verdant', 'The trick is the honey. The other trick is running.', [['blunt_claw', 1]], [d('moon_honey', 8), d('honeycomb', 3, 1, 3)]],
+  ['thunderbirds', 'Thunderbirds', 82, 12.8, 'skyreach', 'Stand on the highest thing there is and hold up something shiny. Everybody has told you not to do this.', [['storm_quill', 1]], [d('storm_core', 60), d('griffin_feather', 12)]],
+  ['horses', 'Star Horses', 92, 15.4, 'farfall', 'They have never been ridden. They would like to be asked how they are.', [['star_mane', 1]], [d('stardust', 3, 1, 4), d('star_fragment', 60)]],
+]
+for (const [id, name, lv, s, region, desc, outputs, drops] of WILD) act('taming', id, name, lv, s, { region, desc, outputs, drops, icon: `pets/wild_${id}`, success: [72, 0.7], fail: { stunMs: 1500, ...(lv > 25 && { damage: 4 + lv * 0.6 }), text: lv > 25 ? 'Scratched!' : 'It walked off.' }, rate: 1.12 })
+
+// ---------------------------------------------------------------- summoning
+act('summoning', 'calling_stone', 'Calling Stones', 1, 2.8, { group: 'Stones', inputs: [['rune_essence', 2], ['soft_tuft', 1]], outputs: [['calling_stone', 2]], desc: 'Hold it in both hands and think of an animal you miss.', rate: 1.6 })
+act('summoning', 'singing_stone', 'Singing Stones', 48, 4.6, { group: 'Stones', inputs: [['calling_stone', 2], ['stardust', 1], ['pure_essence', 2]], outputs: [['singing_stone', 1]], rate: 1.9 })
+for (const [id, name, lv, , , , , , , , inputs] of SPIRITS) act('summoning', id, name, lv, 3 + lv * 0.075, { group: lv < 50 ? 'Spirits' : 'Great spirits', inputs, outputs: [[id, 1]], rate: 2.2 })
+const ERRANDS: [string, string, number, number, Qty[], [number, number], string][] = [
+  ['lostcat', 'Find a Lost Cat', 5, 3.2, [['calling_stone', 1], ['soft_tuft', 1]], [46, 62], 'It was on top of the wardrobe. It is always on top of the wardrobe.'],
+  ['owlpost', 'Post by Owl', 24, 4.8, [['calling_stone', 1], ['night_plume', 1]], [118, 152], 'Next day delivery, if it is dark.'],
+  ['noisywell', 'Quiet a Noisy Well', 50, 6.6, [['calling_stone', 2], ['otter_pebble', 2]], [390, 510], 'Somebody only wanted to be let out.'],
+  ['lastwalk', 'One More Walk', 67, 8.4, [['singing_stone', 1], ['snow_whisker', 1]], [640, 820], 'An old man, and a dog he had when he was six. They went twice round the pond.'],
+  ['rain', 'Rain for a Dry Farm', 86, 12, [['singing_stone', 1], ['storm_quill', 2]], [1700, 2150], 'Say how much rain. SAY HOW MUCH RAIN.'],
+]
+for (const [id, name, lv, s, inputs, gold, desc] of ERRANDS) act('summoning', id, name, lv, s, { group: 'Errands', inputs, gold, desc, icon: `items/${inputs[1][0]}`, rate: 2.1 })
+
 // ---------------------------------------------------------------- tailoring
 act('tailoring', 'mending', 'Mend Shirts', 1, 2.6, { group: 'Commissions', inputs: [['flax', 1]], gold: [9, 15], icon: 'items/flax', desc: 'The mill hands go through a lot of elbows.', rate: 1.5 })
 act('tailoring', 'linen', 'Fine Linen', 4, 2.8, { group: 'Cloth', inputs: [['flax', 3]], outputs: [['linen', 1]], rate: 1.6 })
@@ -261,6 +322,7 @@ const SEWN: [string, number, number, string, Qty[]][] = [
   ['storm_sail', 43, 6, 'Sails', [['sailcloth', 12], ['silk', 2]]], ['stargazers_hood', 52, 6.4, 'Work clothes', [['silk', 5], ['stardust', 10]]], ['moonwool_cloak', 64, 7.6, 'Cloaks', [['moonweave', 6]]], ['griffin_cloak', 74, 9, 'Cloaks', [['griffin_feather', 14], ['moonweave', 3]]],
   ['star_sail', 77, 9.6, 'Sails', [['aurora_thread', 16], ['sailcloth', 20]]], ['aurora_gloves', 82, 9.4, 'Work clothes', [['aurora_thread', 14], ['moonweave', 4]]], ['aurora_cloak', 88, 11, 'Cloaks', [['aurora_thread', 24], ['starcloth', 4]]], ['fleece_of_dawn', 96, 15, 'Cloaks', [['starwool', 30], ['stardust', 60], ['aurora_thread', 20]]],
 ]
+SEWN.push(['tamers_gloves', 30, 5, 'Work clothes', [['pelt_leather', 8], ['soft_tuft', 12]]], ['callers_mantle', 68, 8.2, 'Cloaks', [['night_plume', 24], ['snow_whisker', 4], ['moonweave', 2]]])
 for (const [id, lv, s, group, inputs] of SEWN) act('tailoring', id, '', lv, s, { group, inputs, outputs: [[id, 1]], rate: 2.1 })
 const SEWING: [string, string, number, number, Qty[], [number, number], string][] = [
   ['quilt', 'Feather Quilts', 47, 6.4, [['wool_cloth', 3], ['feather', 30]], [330, 440], 'Whoever gets one is not seen until spring.'], ['courtdress', 'Court Dresses', 68, 9, [['silk', 5], ['pearl', 6]], [1250, 1600], 'It takes three people to put on and one very brave one to say it looks tight.'], ['banners', 'War Banners', 85, 11, [['moonweave', 3], ['griffin_feather', 1]], [2600, 3300], 'Both sides ordered from you. You used the same blue.'],
@@ -357,3 +419,6 @@ act('firemaking', 'moon_candle', 'Moon Candles', 66, 6, { group: 'Candles', inpu
 act('crafting', 'maple_lute', 'Maple Lute', 28, 6, { group: 'Instruments', inputs: [['maple_logs', 6], ['bowstring', 6]], outputs: [['maple_lute', 1]], rate: 2.1 })
 act('crafting', 'silver_flute', 'Silver Flute', 56, 8, { group: 'Instruments', inputs: [['silver_bar', 8], ['pearl', 3]], outputs: [['silver_flute', 1]], rate: 2.2 })
 act('crafting', 'star_harp', 'Star Harp', 84, 13, { group: 'Instruments', inputs: [['magic_plank', 6], ['aurora_thread', 12], ['drowned_star', 1]], outputs: [['star_harp', 1]], rate: 2.3 })
+act('crafting', 'reed_whistle', 'Reed Whistle', 11, 4, { group: 'Instruments', inputs: [['pine_logs', 3], ['bowstring', 2]], outputs: [['reed_whistle', 1]], rate: 1.9 })
+act('crafting', 'horn_whistle', 'Horn Whistle', 43, 7, { group: 'Instruments', inputs: [['shed_antler', 5], ['silver_bar', 2]], outputs: [['horn_whistle', 1]], rate: 2.1 })
+act('crafting', 'star_whistle', 'Star Whistle', 77, 11, { group: 'Instruments', inputs: [['star_fragment', 2], ['gold_bar', 8], ['snow_whisker', 6]], outputs: [['star_whistle', 1]], rate: 2.3 })

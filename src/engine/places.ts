@@ -59,14 +59,14 @@ export function press(g: Game, id: string): Ok {
   g.s.table.ranks[id] = r + 1
   g.stat('pressed')
   if (r + 1 === RANK_COST.length) g.stat('sigilsFull')
-  if (!r) { const free = SOCKETS.find((k) => k.kind === ITEMS[id].sigil!.socket && !g.s.table.sockets[k.id] && g.level('enchanting') >= k.level); if (free) g.s.table.sockets[free.id] = id }
+  if (!r) { const free = SOCKETS.find((k) => k.kind === ITEMS[id].sigil!.socket && !g.s.table.sockets[k.id] && g.ever('enchanting') >= k.level); if (free) g.s.table.sockets[free.id] = id }
   g.dirty()
   g.check()
   return yes
 }
 export function place(g: Game, socket: string, id: string | null): Ok {
   const k = SOCKET[socket], t = g.s.table
-  if (g.level('enchanting') < k.level) return no(`Needs Enchanting ${k.level}`)
+  if (g.ever('enchanting') < k.level) return no(`Needs Enchanting ${k.level}`)
   if (!id) { delete t.sockets[socket]; g.dirty(); return yes }
   if (!rankOf(g, id)) return no('Press it into the table first')
   if (ITEMS[id].sigil!.socket !== k.kind) return no('It does not fit there')
@@ -80,7 +80,7 @@ export function place(g: Game, socket: string, id: string | null): Ok {
 export function improve(g: Game, id: PartId): Ok {
   const h = g.s.harbour, t = PART[id].tiers[h.ship[id] ?? 0]
   if (!t) return no('There is nothing left to improve')
-  if (g.level('sailing') < t.level) return no(`Needs Sailing ${t.level}`)
+  if (g.ever('sailing') < t.level) return no(`Needs Sailing ${t.level}`)
   if (g.s.gold < t.gold) return no('Not enough gold')
   for (const [i, n] of t.cost) if (!g.has(i, n)) return no(`You need ${n} ${ITEMS[i].name}`)
   for (const [i, n] of t.cost) g.take(i, n)
@@ -99,7 +99,7 @@ export const lamp = (g: Game) => LAMP_PCT[g.s.harbour.ship.lantern ?? 0]
 export const curioPct = (g: Game, id: string) => (id in g.s.harbour.curios ? 0 : Math.min(100, CURIO_PCT * (1 + lamp(g) / 100) * (1 + (g.s.harbour.been[id] ?? 0) * 0.75)))
 export function canSail(g: Game, id: string): Ok {
   const v = VOYAGE[id], h = g.s.harbour
-  if (g.level('sailing') < v.level) return no(`Needs Sailing ${v.level}`)
+  if (g.ever('sailing') < v.level) return no(`Needs Sailing ${v.level}`)
   if ((h.ship.hull ?? 0) < v.hull) return no(`Needs a better hull: ${PART.hull.tiers[v.hull - 1].name}`)
   return yes
 }
@@ -154,7 +154,7 @@ export function newJob(g: Game, id: GuildId, not: string[] = []): Job {
       const a = pickAct(g, id === 'makers' ? ARTISAN.filter((k) => k !== 'construction') : FIELD)
       if (a) { const n = round(TEN / Math.max(2400, g.rate(a).ms)); j = job(`${SKILL[a.skill].name}: ${a.name}, ${n} times`, `act:${a.id}`, n, a.icon) }
     } else if (id === 'fighters') {
-      const cb = g.combatLevel(), foes = MONSTERS.filter((m) => !m.boss && g.s.regions[m.region] && !(m.slayer && m.slayer > g.level('slayer')) && m.level <= cb * 1.1 + 6 && m.level >= Math.min(cb * 0.5, 80)), roll = g.rng.next()
+      const cb = g.combatLevel(), foes = MONSTERS.filter((m) => !m.boss && g.s.regions[m.region] && !(m.slayer && m.slayer > g.ever('slayer')) && m.level <= cb * 1.1 + 6 && m.level >= Math.min(cb * 0.5, 80)), roll = g.rng.next()
       const big = BOSSES.filter((m) => g.s.kills[m.id] && g.s.regions[m.region]), halls = DUNGEONS.filter((d) => !d.endless && !d.key && g.meets(d.req) && d.level <= cb)
       if (roll < 0.2 && big.length) { const m = g.rng.pick(big); j = job(`Defeat ${m.name} ${3} times`, `kill:${m.id}`, 3, m.art) }
       else if (roll < 0.32 && halls.length) { const d = g.rng.pick(halls); j = job(`Clear ${d.name}`, `dungeon:${d.id}`, 1, `dungeons/${d.id}`) }

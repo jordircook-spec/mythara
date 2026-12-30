@@ -869,8 +869,65 @@ def candle_():
     lathe(spline([(0, 0), (.09, .1), (.05, .28), (0, .44)], 14), lit('#ffc050', 6), 12, loc=(0, 0, .95))
 
 
+def clan_hall():
+    """the room a clan builds: one long table, one big fire, and a banner for everybody"""
+    P = B.put
+    wd = lambda c='#7a5232': mat(c, 0, .7, tuple(x * .6 for x in srgb(c)[:3]), 3, bump=[('noise', 5, .25)], wear='#d8b080', coat=.15)
+
+    def props(y):
+        st = mat('#6a6058', 0, .9, '#4a423c', 2, bump=[('plates', 2.4, .9)], wear='#c8b8a0')
+        box((4.2, 1.2, .5), st, .08, loc=(0, y + .7, .25)), box((.7, 1.1, 2.4), st, .08, loc=(-1.75, y + .8, 1.4)), box((.7, 1.1, 2.4), st, .08, loc=(1.75, y + .8, 1.4))
+        box((4.6, 1.3, .5), wd('#5a3a24'), .06, loc=(0, y + .7, 2.75)), box((3.2, 1.0, 2.4), st, .1, loc=(0, y + .9, 4.1))
+        box((3.0, .2, 2.2), mat('#1c1210', 0, 1), .02, loc=(0, y + 1.2, 1.5))
+        for q in range(4):
+            tube([(-.95 + q * .1, y + .4, .62 + .12 * q), (.85 + q * .05, y + .5, .66 + .13 * (3 - q))], .12, wd('#4a2c1c'), 9)
+        P(lambda: B.flames((0, 0, 0), 1.2, .6, '#ff8420', '#ffe490', 22, 3, 2.2), (0, y + .35, .8))
+        point((0, y - .6, 1.4), 260, '#ffb060', .5)
+        # the table, laid for twenty
+        box((1.7, 12.5, .14), wd('#8a5a34'), .04, loc=(0, y - 8, .92))
+        r = R(5)
+        for k in range(6):
+            for s in (-1, 1):
+                box((.14, .14, .86), wd('#5a3a24'), .03, loc=(s * .66, y - 2.6 - 2.1 * k, .43))
+        for s in (-1, 1):
+            box((.42, 12.3, .1), wd('#6a4428'), .03, loc=(s * 1.42, y - 8, .52))
+            for k in range(7):
+                box((.36, .12, .5), wd('#5a3a24'), .03, loc=(s * 1.42, y - 2.4 - 1.9 * k, .25))
+            for k in range(9):
+                yy = y - 2.2 - 1.32 * k
+                lathe([(0, 0), (.2, 0), (.24, .03), (0, .02)], mat('#c8ccd4', 1, .3, wear='#ffffff'), 22, loc=(s * .52, yy, 1.0))
+                lathe([(.07, 0), (.09, .02), (.085, .2), (.07, .2), (.07, .03), (0, .03)], gold() if k % 3 else mat('#8a5228', 1, .4, wear='#ffcf94'), 18, loc=(s * .3, yy + .22, 1.0))
+                ball(.09 + .03 * (k % 2), mat(['#c87a30', '#a83a28', '#d8a850'][k % 3], 0, .5, bump=[('noise', 12, .4)]), 14, 8, loc=(s * .52, yy, 1.07), scale=(1.2, 1, .7))
+        for k in range(5):
+            tube([(0, y - 2.9 - 2.4 * k, 1.0), (0, y - 2.9 - 2.4 * k, 1.22)], .045, mat('#f4ead0', 0, .5, sss=.3), 10)
+            ball(.035, mat('#fff', 0, 1, emit='#ffd070', emit_s=30, dirt=0), 8, 6, loc=(0, y - 2.9 - 2.4 * k, 1.28), scale=(.7, .7, 1.6))
+            point((0, y - 2.9 - 2.4 * k, 1.5), 26, '#ffc060', .1)
+        # everybody's colours
+        cs = ['#a8323a', '#2c5a9a', '#3a7a4a', '#c8902c', '#6a3a8a', '#2c8088']
+        for k in range(6):
+            for s in (-1, 1):
+                yy, c = y - 1.4 - 2.3 * k, cs[(k + (3 if s > 0 else 0)) % 6]
+                tube([(s * 2.9, yy, 4.55), (s * 1.75, yy, 4.55)], .035, gold(), 7)
+                plate([(-.46, 0), (.46, 0), (.46, -1.45), (0, -1.85), (-.46, -1.45)], .03, mat(c, 0, .9, bump=[('weave', 14, .5)], sheen=.3), .008, 1, loc=(s * 2.3, yy, 4.5))
+                lathe([(0, -.02), (.2, -.02), (.2, .02), (0, .02)], mat('#f4e0a8', 0, .6), 26, 'Y', loc=(s * 2.3, yy - .03, 3.75))
+        P(lambda: G.shield('runic'), (0, y + .32, 4.15), (0, 0, 0), .62)
+        for s in (-1, 1):
+            P(lambda: G.sword('runic'), (s * .72, y + .34, 4.15), (0, s * .8, 0), .62)
+            P(G.crown, (s * 1.6, y + .05, 3.18), (0, 0, 0), .26, 'sun', 7, .7)
+        P(lambda: B.beast(B.skin('#8a6a44', '#6a4a2c'), .8, .55, .95, .16, 'hound', 'whip', '#201008', '#a8845a', hs=1.2, es=.3), (1.0, y - .9, 0), (0, 0, .5), .72)
+    inside = hall('#a89a88', '#7a6450', '#ffdcae', props, '#5a4434', 'point', torch=True, trim=('#c89a48', .8, .35), amb='#c8bcb0', ceil=5.8, width=3.3)
+
+    def build(w, h):
+        bg, opt = inside(w, h)
+        for x in (-1.1, 1.1):
+            for q in range(4):
+                point((x, .5 + 3.2 * q, 4.4), 55, '#ffe8c8', .6).visible_glossy = False
+        return bg, dict(opt, exposure=1.25, bloom=.3)
+    return build
+
+
 def scenes():
-    J = {}
+    J = {'halls/clan': scene(clan_hall(), (1024, 576), 22)}
     for k, f in regions().items():
         J['regions/' + k] = scene(f)
     for k, f in halls().items():

@@ -82,4 +82,4 @@ export function play(name: string, gap = 40) {
 }
 /** one bell of a tune, by its place in the row */
 export function chime(i: number) { if (!ctx || volume <= 0 || document.hidden || ctx.state !== 'running') return; try { bell([523, 659, 784, 1047][i] ?? 440, 0, 0.7, 0.16) } catch { /* as above */ } }
-export const SKILL_SOUND: Record<string, string> = { woodcutting: 'chop', mining: 'mine', fishing: 'splash', foraging: 'rustle', hunter: 'rustle', archaeology: 'dig', thieving: 'coins', cartography: 'rustle', firemaking: 'fire', cooking: 'sizzle', smithing: 'anvil', fletching: 'craft', crafting: 'craft', herblore: 'brew', runecrafting: 'rune', construction: 'chop', prayer: 'rune', farming: 'dig' }
+export const SKILL_SOUND: Record<string, string> = { woodcutting: 'chop', mining: 'mine', fishing: 'splash', foraging: 'rustle', hunter: 'rustle', archaeology: 'dig', thieving: 'coins', cartography: 'rustle', firemaking: 'fire', cooking: 'sizzle', smithing: 'anvil', fletching: 'craft', crafting: 'craft', herblore: 'brew', runecrafting: 'rune', construction: 'chop', prayer: 'rune', farming: 'dig', taming: 'rustle', summoning: 'rune' }

@@ -157,6 +157,7 @@ export function untilNext(g: Game): number {
     n = Math.min(n, f.next, f.foe.wind ? f.foe.wind.left : f.foe.next)
     for (const st of [f.status, f.foe.status]) for (const k in st) { const x = st[k as StatusId]!; n = Math.min(n, x.tick, x.left) }
     if (f.curse > 0) n = Math.min(n, f.curse)
+    if (f.ally !== undefined) n = Math.min(n, Math.max(1, f.ally))
   }
   if (f.ward > 0) n = Math.min(n, f.ward)
   return n
@@ -187,6 +188,7 @@ export function tick(g: Game, ms: number) {
   if (foe.wind) foe.wind.left -= ms
   else foe.next -= ms
   if (f.next <= 0.5) { attack(g); if (s.fight !== f || f.foe !== foe) return }
+  if (companion(g, ms) || s.fight !== f || f.foe !== foe) return
   if (foe.wind) { if (foe.wind.left <= 0.5) { const a = MONSTER[foe.id].abilities!.find((x) => x.id === foe.wind!.ability)!; const braced = foe.wind.braced; foe.wind = undefined; land(g, a, braced) } }
   else if (foe.next <= 0.5) foeAttack(g)
 }
@@ -290,10 +292,24 @@ function attack(g: Game) {
     if (pid === 'wave' && f.n % 4 === 0 && deal(g, Math.round((dmg * pw) / 100), 'hit')) return
   }
 }
+/** the spirit beside you strikes on its own clock, and always hits; true when that ends the fight */
+function companion(g: Game, ms: number): boolean {
+  const f = g.s.fight!, a = g.spirit()?.ally
+  if (!a) { delete f.ally; return false }
+  f.ally = (f.ally ?? a.every * 500) - ms
+  if (f.ally > 0.5) return false
+  f.ally = a.every * 1000
+  return deal(g, spiritHit(g, f.foe), 'ally')
+}
+/** what one strike from the spirit does */
+export function spiritHit(g: Game, foe?: Foe | null): number {
+  const a = g.spirit()?.ally
+  return a ? Math.max(1, Math.round((mine(g, foe).max * a.hit * (1 + g.mod('spirit.power') / 100)) / 100)) : 0
+}
 function mend(g: Game, n: number) { const s = g.s, max = g.maxHp(); if (s.hp >= max) return; s.hp = Math.min(max, s.hp + n) }
 
 /** damage to the foe; true when it dies */
-function deal(g: Game, n: number, kind: 'hit' | 'crit' | 'dot' | 'special'): boolean {
+function deal(g: Game, n: number, kind: 'hit' | 'crit' | 'dot' | 'special' | 'ally'): boolean {
   const s = g.s, f = s.fight!, foe = f.foe!
   n = Math.max(1, Math.round(n))
   g.emit({ type: 'hit', on: 'foe', n, kind })

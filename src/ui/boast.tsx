@@ -51,9 +51,9 @@ export async function card(): Promise<HTMLCanvasElement> {
   const facts: [string, string][] = [[fmt(g.total()), 'Total level'], [String(g.combatLevel()), 'Combat'], [`${Object.keys(s.log).length}`, 'Items found'], [`${Object.keys(s.achieved).length}`, 'Achievements']]
   facts.forEach(([a, b], i) => { const x = 60 + 240 * i; c.fillStyle = '#1c1815'; c.strokeStyle = '#5a4630'; c.lineWidth = 2; c.beginPath(); c.roundRect(x, 730, 225, 124, 14); c.fill(); c.stroke(); text(a, x + 112, 792, serif(50), '#f7dc94'); text(b, x + 112, 832, sans(27), '#a99b86') })
   // best skills
-  const best = [...SKILL_IDS].sort((a, b) => s.xp[b] - s.xp[a]).slice(0, 6)
+  const best = [...SKILL_IDS].sort((a, b) => g.life(b) - g.life(a)).slice(0, 6)
   await Promise.all(best.map((k, i) => pic(c, `skills/${k}`, 74 + 160 * i, 884, 104).catch(() => {})))
-  best.forEach((k, i) => text(String(g.shown(k)), 126 + 160 * i, 1026, serif(38), g.shown(k) >= 99 ? '#f7dc94' : '#ece3d2'))
+  best.forEach((k, i) => text(String(g.ever(k, 200)), 126 + 160 * i, 1026, serif(38), g.ever(k) >= 99 ? '#f7dc94' : '#ece3d2'))
   // rarest finds
   const finds = Object.keys(s.log).filter((i) => ITEMS[i] && RANK.indexOf(ITEMS[i].rarity) >= 2).sort((a, b) => RANK.indexOf(ITEMS[b].rarity) - RANK.indexOf(ITEMS[a].rarity) || ITEMS[b].value - ITEMS[a].value).slice(0, 7)
   finds.forEach((id, i) => { const x = 60 + 138 * i, y = 1052; c.fillStyle = '#1c1815'; c.strokeStyle = GLOW[ITEMS[id].rarity]; c.lineWidth = 3; c.beginPath(); c.roundRect(x, y, 126, 126, 12); c.fill(); c.stroke() })

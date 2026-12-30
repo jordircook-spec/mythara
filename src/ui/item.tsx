@@ -15,7 +15,7 @@ import { makeable } from '../engine/plan'
 import { PlanSheet } from './plan'
 
 export const SLOT_NAME: Record<Slot, string> = { weapon: 'Weapon', shield: 'Shield', head: 'Head', body: 'Body', legs: 'Legs', gloves: 'Gloves', boots: 'Boots', cape: 'Cape', amulet: 'Amulet', ring: 'Ring', ammo: 'Quiver' }
-export const TYPE_NAME: Record<ItemDef['type'], string> = { resource: 'Material', bar: 'Bar', weapon: 'Weapon', armour: 'Armour', jewellery: 'Jewellery', ammo: 'Arrows', tool: 'Tool', food: 'Food', potion: 'Potion', rune: 'Rune', seed: 'Seed', herb: 'Herb', bones: 'Bones', gem: 'Gem', relic: 'Relic', treasure: 'Treasure', tome: 'Tome', token: 'Token', drink: 'Drink', scroll: 'Scroll', sigil: 'Sigil' }
+export const TYPE_NAME: Record<ItemDef['type'], string> = { resource: 'Material', bar: 'Bar', weapon: 'Weapon', armour: 'Armour', jewellery: 'Jewellery', ammo: 'Arrows', tool: 'Tool', food: 'Food', potion: 'Potion', rune: 'Rune', seed: 'Seed', herb: 'Herb', bones: 'Bones', gem: 'Gem', relic: 'Relic', treasure: 'Treasure', tome: 'Tome', token: 'Token', drink: 'Drink', scroll: 'Scroll', sigil: 'Sigil', spirit: 'Spirit' }
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
 /** stats, with the change from what is worn now */
@@ -53,7 +53,7 @@ export function ItemSheet({ id }: { id: string }) {
         {worn && <Btn onClick={() => { g.unequip(e!.slot); bump() }}>Take off</Btn>}
         {e && n > 0 && !worn && <Btn kind="gold" off={!can!.ok} onClick={() => act(g.equip(id), 'block')}>{e.slot === 'ammo' ? 'Fill quiver' : 'Equip'}</Btn>}
         {worn && e!.slot === 'ammo' && n > 0 && <Btn kind="gold" onClick={() => act(g.equip(id), 'block')}>Add {fmt(n)} to quiver</Btn>}
-        {(d.heal || d.buff || d.use) && n > 0 && <Btn kind="gold" onClick={() => act(g.use(id), 'eat')}>{{ potion: 'Drink', drink: 'Drink', scroll: 'Read aloud' }[d.type as 'drink'] ?? 'Eat'}</Btn>}
+        {(d.heal || d.buff || d.use) && n > 0 && <Btn kind="gold" onClick={() => act(g.use(id), d.type === 'spirit' || d.type === 'scroll' ? 'rune' : 'eat')}>{{ potion: 'Drink', drink: 'Drink', scroll: 'Read aloud', spirit: 'Call' }[d.type as 'drink'] ?? 'Eat'}</Btn>}
         {d.sigil && <Btn kind="gold" onClick={() => go('table')}>Take it to the Enchanter’s Table</Btn>}
         {d.heal && n > 0 && g.s.food.map((f, i) => <Btn key={i} onClick={() => act(g.setFood(i, id))}>{f?.id === id ? `Refill slot ${i + 1}` : `Pack in slot ${i + 1}`}</Btn>)}
         {d.type === 'tome' && n > 0 && <Btn kind="gold" off={!!g.s.flags[id]} onClick={() => act(g.use(id), 'rune')}>Read</Btn>}
@@ -76,6 +76,7 @@ export function ItemSheet({ id }: { id: string }) {
       {d.heal && <p class="passive">Heals {fmt(g.healOf(id))}</p>}
       {d.sigil && <p class="passive">{d.sigil.text}, for each time it is made stronger, up to five. Goes in a {KIND_NAME[d.sigil.socket]} place.</p>}
       {d.buff && <p class="passive">{d.buff.text} for {d.buff.minutes} minutes</p>}
+      {d.ally && <p class="passive">In battle it strikes too, every {d.ally.every} seconds, for {d.ally.hit}% of your own hardest hit. It never misses. One spirit at a time.</p>}
       {d.use && <p class="passive">{[d.use.heal && `Restores ${d.use.heal} health`, d.use.faith && `Restores ${d.use.faith} faith`, d.use.cure && `Cures ${d.use.cure.join(' and ')}`].filter(Boolean).join('. ')}</p>}
       {n > 0 && !d.untradeable && <div class="sellbox">
         {n > 1 && <div class="row"><input id="sell-n" type="number" inputMode="numeric" min={1} max={n} value={qty} onInput={(x) => { setAmount(Math.floor(+x.currentTarget.value) || 1); setSure(false) }} aria-label="How many" /><Btn kind="sm" onClick={() => setAmount(Math.max(1, Math.floor(n / 2)))}>Half</Btn><Btn kind="sm" onClick={() => setAmount(Math.max(1, n - 1))}>All but one</Btn><Btn kind="sm" onClick={() => setAmount(n)}>All</Btn></div>}

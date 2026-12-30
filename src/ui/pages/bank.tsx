@@ -43,7 +43,7 @@ export function Satchel() {
   const g = app.g, s = g.s
   const have = (f: (d: ItemDef) => boolean) => s.order.filter((id) => f(ITEMS[id]))
   const open_ = have((d) => !!d.opens || d.id.startsWith('treasure_map'))
-  const potions = have((d) => d.type === 'potion'), meals = have((d) => d.type === 'food' && !!d.buff), special = have((d) => ['tome', 'token'].includes(d.type) || /_key$/.test(d.id))
+  const potions = have((d) => d.type === 'potion' || d.type === 'drink' || d.type === 'scroll'), meals = have((d) => d.type === 'food' && !!d.buff), spirits = have((d) => !!d.ally), special = have((d) => ['tome', 'token'].includes(d.type) || /_key$/.test(d.id))
   return (
     <>
       <Head region="hearthmere" icon="items/casket_1" title="Satchel" sub="What you carry: food for battle, potions at work, and things waiting to be opened." />
@@ -52,12 +52,13 @@ export function Satchel() {
         <p class="dim">{g.mod('autoeat') ? `You eat by yourself when your health falls below ${[0, 30, 40, 50][g.mod('autoeat')]}%.` : 'You only eat when you tap the food. Quick Hands, sold in every shop’s Upgrades, makes you eat by yourself.'}</p>
       </Panel>
       <Panel title="Working on you now">
-        {s.buffs.length || s.hearth.left > 0 ? <div class="list">{s.hearth.left > 0 && <div class="rowcard"><Art k="items/ember_core" s={44} /><span><b>Hearthfire</b><small>+{g.hearthPct()}% experience, {dur(s.hearth.left)} left</small></span></div>}{s.buffs.map((b) => <div class="rowcard" key={b.id}><Art k={ITEMS[b.id].icon} s={44} /><span><b>{ITEMS[b.id].name}</b><small>{ITEMS[b.id].buff!.text}, {dur(b.left)} left</small></span><Btn kind="icon" title="End it early" onClick={() => { g.cancelBuff(b.id); bump() }}><Icon n="close" /></Btn></div>)}</div> : <p class="dim">Nothing yet. Potions, hot meals and a lit hearth all help, and all keep working while you are away.</p>}
-        <label class="check"><input id="auto-potion" type="checkbox" checked={s.auto.potion} onChange={(e) => { s.auto.potion = e.currentTarget.checked; bump() }} />Drink another potion when one wears off</label>
+        {s.buffs.length || s.hearth.left > 0 ? <div class="list">{s.hearth.left > 0 && <div class="rowcard"><Art k="items/ember_core" s={44} /><span><b>Hearthfire</b><small>+{g.hearthPct()}% experience, {dur(s.hearth.left)} left</small></span></div>}{s.buffs.map((b) => <div class="rowcard" key={b.id}><Art k={ITEMS[b.id].icon} s={44} /><span><b>{ITEMS[b.id].name}</b><small>{ITEMS[b.id].buff!.text}, {dur(b.left)} left</small></span><Btn kind="icon" title="End it early" onClick={() => { g.cancelBuff(b.id); bump() }}><Icon n="close" /></Btn></div>)}</div> : <p class="dim">Nothing yet. Potions, drinks, scrolls, spirits, hot meals and a lit hearth all help, and all keep working while you are away.</p>}
+        <label class="check"><input id="auto-potion" type="checkbox" checked={s.auto.potion} onChange={(e) => { s.auto.potion = e.currentTarget.checked; bump() }} />Use another potion, scroll or spirit when one wears off</label>
         <label class="check"><input id="auto-meal" type="checkbox" checked={s.auto.meal} onChange={(e) => { s.auto.meal = e.currentTarget.checked; bump() }} />Eat another hot meal when one wears off</label>
       </Panel>
       <Panel title="Ready to open">{open_.length ? <div class="cells">{open_.map((id) => <Cell key={id} id={id} n={g.count(id)} s={60} />)}</div> : <p class="dim">Birds’ nests, caskets and treasure maps wait here.</p>}</Panel>
-      {(potions.length > 0 || meals.length > 0) && <Panel title="Potions and hot meals"><div class="cells">{[...potions, ...meals].map((id) => <Cell key={id} id={id} n={g.count(id)} />)}</div></Panel>}
+      {(potions.length > 0 || meals.length > 0) && <Panel title="Potions, drinks, scrolls and hot meals"><div class="cells">{[...potions, ...meals].map((id) => <Cell key={id} id={id} n={g.count(id)} />)}</div></Panel>}
+      {spirits.length > 0 && <Panel title="Spirits you can call" right={<small class="dim">One at a time</small>}><div class="cells">{spirits.map((id) => <Cell key={id} id={id} n={g.count(id)} />)}</div></Panel>}
       {special.length > 0 && <Panel title="Keys, tomes and tokens"><div class="cells">{special.map((id) => <Cell key={id} id={id} n={g.count(id)} />)}</div></Panel>}
       <Btn onClick={() => go('bank')}>Everything else is in the bank</Btn>
     </>

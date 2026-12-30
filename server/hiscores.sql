@@ -131,7 +131,7 @@ create or replace function public.post_scores(key text, sent jsonb) returns json
 declare
   me public.hs_heroes%rowtype;
   top constant bigint := 40000000000;            -- no skill can hold more than this
-  an_hour constant bigint := 2000000;            -- more than twice what the best hero in the game can learn
+  an_hour constant bigint := 3000000;            -- about twice what the best hero in the game can learn
   hours numeric; was numeric; now_all numeric := 0; k text; v bigint; levels int := 0; b text;
   monday date := pg_catalog.date_trunc('week', pg_catalog.now() at time zone 'utc')::date;
 begin

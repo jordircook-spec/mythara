@@ -131,3 +131,9 @@
 .rivalhead{display:flex;gap:16px;align-items:center;margin-bottom:6px}.rivalhead>span:last-child{display:grid;gap:3px}.rivalhead b{font:700 1.25rem var(--serif);color:var(--gold2)}.rivalhead small{color:var(--dim)}
 .versus{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:5px}.versus button{display:flex;align-items:center;gap:7px;min-height:44px;padding:3px 9px 3px 4px;border-radius:8px;border:1px solid var(--line);background:#17130f;font-variant-numeric:lining-nums tabular-nums}.versus b{font-size:1.05rem}.versus i{margin-left:auto;color:var(--dim);font-style:normal}.versus .ahead i{color:#9ada7a}.versus .behind b{color:#ffb48a}
 @media(max-width:420px){.joinrow{flex-direction:column}.joinrow>.frame{display:none}.mine{flex-wrap:wrap}}
+
+/* ---------------- starting a skill again */
+.dawns{display:inline-flex;gap:3px;vertical-align:middle}.dawns i{width:9px;height:9px;transform:rotate(45deg);border-radius:2px;border:1px solid #a07c3a;background:#0006}.dawns i.on{border-color:#ffe39a;background:linear-gradient(135deg,#fff3c4,#ff9d4a);box-shadow:0 0 6px #ffb45a99}
+.n>.dawns{margin-left:6px}.n>.dawns i{width:6px;height:6px}.n>.dawns i:not(.on){display:none}.lvl .dawns{width:100%;justify-content:flex-end;margin-top:6px}
+.beyond.dawn{background:linear-gradient(100deg,#4a2618,#17130f 72%)}.beyond.dawn .dawns{display:flex;flex-direction:row;margin:3px 0 4px}.beyond.dawn .dawns i{width:12px;height:12px}
+.plainlist{margin:4px 0 12px;padding-left:20px;line-height:1.55}.plainlist.good li{color:#c9e79a}

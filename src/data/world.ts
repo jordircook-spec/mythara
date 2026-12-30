@@ -96,6 +96,8 @@ export const NPCS: Npc[] = [
   { id: 'finch', name: 'Finch', role: 'Minstrel', region: 'hearthmere', art: 'people/finch', hello: ['You look like a man, woman or other with a song in them. We can get it out.', 'I know three chords. That is one more than you need.'] },
   { id: 'pompery', name: 'Mistress Pompery', role: 'Fairground owner', region: 'hearthmere', art: 'people/pompery', hello: ['ROLL up. Sorry. Roll up. I forget I am indoors.', 'Nothing here is rigged, dear, except the tents.'] },
   { id: 'pim', name: 'Pim', role: 'Out of place', region: 'farfall', art: 'people/pim', hello: ['Hello. You are quite tall for a person. Or I am quite short for a star.', 'Is this your outside? It is very big. Who dusts it?'] },
+  { id: 'bracken', name: 'Bracken Lowe', role: 'Beast friend', region: 'whisperwood', art: 'people/bracken', hello: ['Shh. No, do not stop. Just walk as if you had been going to stop anyway.', 'The cat on my shoulder is not mine. The shoulder is hers.'] },
+  { id: 'yarrow', name: 'Yarrow Vane', role: 'Caller', region: 'barrows', art: 'people/yarrow', hello: ['I called, and you came. It does not usually work on people.', 'Nobody is ever really gone, dear. Some of them are only out of earshot.'] },
   { id: 'the_echo', name: 'The Echo', role: 'Unknown', region: 'rift', art: 'people/the_echo', hello: ['You took your time. So did I.', 'We have had this conversation. You were better at it.'] },
 ]
 export const NPC = Object.fromEntries(NPCS.map((n) => [n.id, n])) as Record<string, Npc>

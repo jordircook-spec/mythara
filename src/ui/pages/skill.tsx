@@ -6,7 +6,7 @@ import { BEYOND, LEGEND } from '../../data/legends'
 import { OPENABLES } from '../../data/loot'
 import { PRAYERS } from '../../data/magic'
 import { BOSSES, MONSTER } from '../../data/monsters'
-import { LAUREL_XP } from '../../data/road'
+import { DAWN_GIFT, DAWNS, dawnMods, LAUREL_XP } from '../../data/road'
 import { SKILL } from '../../data/skills'
 import { REGION } from '../../data/world'
 import { laurelPct, laurels } from '../../engine/road'
@@ -18,7 +18,7 @@ import { act, app, bump, close, go, open, since, useGame } from '../store'
 import { ItemSheet } from '../item'
 import { PrayerBook } from './combat'
 
-export const SCENE: Partial<Record<SkillId, string>> = { woodcutting: 'whisperwood', mining: 'copperfang', fishing: 'coast', foraging: 'verdant', hunter: 'frostveil', archaeology: 'sunscar', farming: 'hearthmere', thieving: 'gallowmoor', cartography: 'highlands', firemaking: 'whisperwood', cooking: 'hearthmere', smithing: 'cinderforge', fletching: 'whisperwood', crafting: 'sunscar', herblore: 'gloomdeep', runecrafting: 'skyreach', construction: 'hearthmere', attack: 'copperfang', strength: 'highlands', defence: 'shattered', hitpoints: 'verdant', ranged: 'frostveil', magic: 'skyreach', prayer: 'barrows', slayer: 'gallowmoor', beekeeping: 'verdant', ranching: 'highlands', diving: 'sunkenreach', stargazing: 'skyreach', sailing: 'coast', tailoring: 'verdant', brewing: 'copperfang', glassblowing: 'sunscar', enchanting: 'skyreach', tinkering: 'brasswork', inscription: 'gallowmoor', minstrelsy: 'whisperwood' }
+export const SCENE: Partial<Record<SkillId, string>> = { woodcutting: 'whisperwood', mining: 'copperfang', fishing: 'coast', foraging: 'verdant', hunter: 'frostveil', archaeology: 'sunscar', farming: 'hearthmere', thieving: 'gallowmoor', cartography: 'highlands', firemaking: 'whisperwood', cooking: 'hearthmere', smithing: 'cinderforge', fletching: 'whisperwood', crafting: 'sunscar', herblore: 'gloomdeep', runecrafting: 'skyreach', construction: 'hearthmere', attack: 'copperfang', strength: 'highlands', defence: 'shattered', hitpoints: 'verdant', ranged: 'frostveil', magic: 'skyreach', prayer: 'barrows', slayer: 'gallowmoor', beekeeping: 'verdant', ranching: 'highlands', diving: 'sunkenreach', stargazing: 'skyreach', sailing: 'coast', tailoring: 'verdant', brewing: 'copperfang', glassblowing: 'sunscar', enchanting: 'skyreach', tinkering: 'brasswork', inscription: 'gallowmoor', minstrelsy: 'whisperwood', taming: 'highlands', summoning: 'barrows' }
 const seen: Record<string, string> = {}
 const quick: Record<string, number> = {}
 
@@ -29,7 +29,7 @@ export function startOrStop(id: string) {
 }
 /** what lies past 99: a bonus for every level, and the weapon at 200 */
 function Beyond({ k }: { k: SkillId }) {
-  const g = app.g, lv = g.shown(k), n = Math.max(0, lv - 99), w = ITEMS[LEGEND[k]], name = (id: string) => SKILL[id as SkillId]?.name ?? id
+  const g = app.g, lv = g.ever(k, TOP_LEVEL), n = Math.max(0, lv - 99), w = ITEMS[LEGEND[k]], name = (id: string) => SKILL[id as SkillId]?.name ?? id
   return <button type="button" class={`beyond ${n ? 'on' : ''} ${lv >= TOP_LEVEL ? 'got' : ''}`} onClick={() => open(() => <ItemSheet id={w.id} />)}>
     <Art k={w.icon} s={72} /><span><small>{lv >= TOP_LEVEL ? 'The summit, reached' : 'Level 200'}</small><b>{w.name}</b>
       <em>{n ? <>From {n} level{n > 1 ? 's' : ''} past 99: {Object.entries(BEYOND[k]).map(([m, v]) => modText(m, v * n, name)).join(', ')}</> : <>Each level past 99 adds {Object.entries(BEYOND[k]).map(([m, v]) => fine(m, v, name)).join(' and ')}, for good</>}</em></span></button>
@@ -38,6 +38,26 @@ function Beyond({ k }: { k: SkillId }) {
 function Laurels({ k }: { k: SkillId }) {
   const g = app.g, n = laurels(g, k)
   return <div class={`laurels ${n ? 'on' : ''}`}><span class="wreath" aria-hidden="true">{n}</span><span><b>{n ? `${fmt(n)} ${n === 1 ? 'laurel' : 'laurels'}` : 'Past the summit'}</b><Bar pct={laurelPct(g, k)} cls="mini gold" label="Next laurel" /><small>One for every {fmt(LAUREL_XP)} experience past level 200. Each is +1% {SKILL[k].name} experience and +0.1% gold, for good.</small></span></div>
+}
+/** a finished skill can go back to the beginning, for a bonus that stays */
+export const Dawns = ({ n }: { n: number }) => <span class="dawns" role="img" aria-label={`${n} of ${DAWNS} dawns`}>{Array.from({ length: DAWNS }, (_, i) => <i class={i < n ? 'on' : ''} key={i} />)}</span>
+function Again({ k }: { k: SkillId }) {
+  const g = app.g, n = g.s.dawns[k] ?? 0, why = g.noDawn(k), name = (id: string) => SKILL[id as SkillId]?.name ?? id
+  return <button type="button" class={`beyond dawn ${n ? 'on' : ''}`} onClick={() => open(() => <AgainSheet k={k} />)}>
+    <Art k={`skills/${k}`} s={72} /><span><small>{n >= DAWNS ? 'Every dawn there is' : n ? `Dawn ${n} of ${DAWNS}` : 'Start again'}</small><b>{n >= DAWNS ? `${SKILL[k].name}, five times over` : why ? `Back to 99 for the next one` : `Begin ${SKILL[k].name} again`}</b><Dawns n={n} />
+      <em>{n ? <>Yours for good: {Object.entries(dawnMods(k)).map(([m, v]) => modText(m, v * n, name)).join(', ')}</> : <>Go back to level 1, keep everything you own, and learn faster for ever after</>}</em></span></button>
+}
+export function AgainSheet({ k }: { k: SkillId }) {
+  const g = useGame(), [sure, setSure] = useState(false), n = g.s.dawns[k] ?? 0, why = g.noDawn(k), name = (id: string) => SKILL[id as SkillId]?.name ?? id, ever = g.ever(k, TOP_LEVEL), first = k === 'hitpoints' ? 10 : 1
+  const fight = ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic', 'prayer'].includes(k)
+  return <Sheet title={<>Start {SKILL[k].name} again<small>{n} of {DAWNS} dawns</small></>} icon={`skills/${k}`}
+    foot={!why && <Btn kind={sure ? 'red' : 'gold'} onClick={() => { if (!sure) { setSure(true); return } if (act(g.startAgain(k), 'level')) { setSure(false); close() } }}>{sure ? `Yes, go back to level ${first}` : 'Start again'}</Btn>}>
+    <Dawns n={n} />
+    {why ? <p class="lockline"><Icon n={n >= DAWNS ? 'star' : 'lock'} s={15} />{why}</p> : null}
+    {n < DAWNS && <><h3>What you get, for good</h3><ul class="plainlist good">{Object.entries(dawnMods(k)).map(([m, v]) => <li key={m}>{modText(m, v, name)}</li>)}<li>{n + 1} {ITEMS[DAWN_GIFT].name}{n ? 's' : ''}, to open</li></ul>
+      <h3>What starts over</h3><ul class="plainlist"><li>Your {SKILL[k].name} level goes back to {first}</li><li>{fight ? 'You will fight as somebody of that level until it grows again' : 'What it unlocked, you unlock again on the way up'}</li></ul></>}
+    <h3>What you keep</h3><ul class="plainlist"><li>Every item, tool, cape and weapon, and the right to use them</li>{SKILL[k].mastery && <li>All your mastery, and the pool</li>}<li>Your total level, places, quests and talents</li><li>All your experience. It still counts towards level 200 and the Hi Scores{ever > g.shown(k) ? `: ${ever} all told` : ''}</li></ul>
+  </Sheet>
 }
 /** the way from a skill to the place it serves */
 const Way = ({ to, icon, title, text }: { to: string; icon: string; title: string; text: string }) => <button type="button" class="rowcard big way" onClick={() => go(to)}><Art k={icon} s={64} /><span><b>{title}</b><small>{text}</small></span><i>Go</i></button>
@@ -131,15 +151,16 @@ export function SkillPage({ id }: { id: SkillId }) {
   const g = app.g, p = progress(g.s.xp[id])
   return (
     <div class="skillpage" style={{ '--c': def.colour }}>
-      <Head region={SCENE[id]!} icon={`skills/${id}`} title={def.name} sub={def.desc} right={<div class="lvl"><b>{p.level}</b><span>/{p.level < 99 ? 99 : TOP_LEVEL}</span></div>}>
+      <Head region={SCENE[id]!} icon={`skills/${id}`} title={def.name} sub={def.desc} right={<div class="lvl"><b>{p.level}</b><span>/{p.level < 99 ? 99 : TOP_LEVEL}</span>{g.s.dawns[id] ? <Dawns n={g.s.dawns[id]!} /> : null}</div>}>
         <div class="xprow"><Bar pct={p.pct} cls="xp tall" label="Experience">{p.level >= TOP_LEVEL ? full(g.s.xp[id]) : `${full(p.into)} / ${full(p.need)} XP to level ${p.level + 1}`}</Bar><Pace id={id} /></div>
       </Head>
       <div class="tools">
         {def.mastery && <button type="button" class="pool" onClick={() => open(() => <PoolSheet k={id} />)}><Icon n="star" s={16} /><span>Mastery pool</span><Bar pct={g.poolPct(id)} cls="star" label="Mastery pool" /><b>{pct(g.poolPct(id))}</b></button>}
         <Btn kind="sm" onClick={() => open(() => <Milestones k={id} />)}>Milestones</Btn>
       </div>
-      {p.level >= 99 && <Beyond k={id} />}
-      {p.level >= TOP_LEVEL && <Laurels k={id} />}
+      {g.ever(id) >= 99 && <Beyond k={id} />}
+      {g.ever(id, TOP_LEVEL) >= TOP_LEVEL && <Laurels k={id} />}
+      {g.ever(id) >= 99 && <Again k={id} />}
       {id === 'sailing' && <Way to="harbour" icon="ships/ship_3" title="The Harbour" text="Your ship, ten places to sail her, and what she brings home." />}
       {id === 'enchanting' && <Way to="table" icon="skills/enchanting" title="The Enchanter’s Table" text="Press sigils into the stone, and they work on you wherever you go." />}
       {id === 'stargazing' && <Way to="sky" icon="items/star_fragment" title="The Sky" text="Put the fallen stars back where they were." />}
@@ -232,11 +253,11 @@ function Train({ id }: { id: SkillId }) {
   const g = app.g
   const how: Partial<Record<SkillId, string>> = { attack: 'Fight with a melee weapon in the Accurate stance.', strength: 'Fight with a melee weapon in the Aggressive stance.', defence: 'Fight in any defensive stance: Defensive, Longrange or Warding.', hitpoints: 'Hitpoints grows with every point of damage you deal, whatever you fight with.', ranged: 'Fight with a bow and arrows.', magic: 'Fight with a staff. Curses and wards teach a little as well.' }
   const lv = g.combatLevel()
-  const near = Object.values(MONSTER).filter((m) => !m.boss && g.s.regions[m.region] && (m.slayer ?? 0) <= g.level('slayer') && m.level <= lv + 6).sort((a, b) => b.level - a.level).slice(0, 6)
+  const near = Object.values(MONSTER).filter((m) => !m.boss && g.s.regions[m.region] && (m.slayer ?? 0) <= g.ever('slayer') && m.level <= lv + 6).sort((a, b) => b.level - a.level).slice(0, 6)
   return <>
     <Panel title="How to train"><p>{how[id]}</p><div class="row"><Btn kind="gold" onClick={() => go('combat')}>Go to combat</Btn><Btn onClick={() => go('equipment')}>Change equipment</Btn></div></Panel>
     <Panel title="Good opponents for you"><div class="miles">{near.map((m) => <button type="button" class="got" key={m.id} onClick={() => go('combat', m.id)}><b>{m.level}</b><Art k={m.art} s={40} /><span>{m.name}<small>{REGION[m.region].name}</small></span></button>)}</div></Panel>
-    <Panel title="The cape"><div class="contract"><Art k={`capes/${id}`} s={96} /><div><h3>{SKILL[id].name} cape</h3><p>Given at level 99. {SKILL[id].cape.text}.</p><p class="dim">{full(Math.max(0, xpFor(99) - g.s.xp[id]))} experience to go.</p></div></div></Panel>
+    <Panel title="The cape"><div class="contract"><Art k={`capes/${id}`} s={96} /><div><h3>{SKILL[id].name} cape</h3><p>Given at level 99. {SKILL[id].cape.text}.</p><p class="dim">{g.ever(id) >= 99 ? 'It is yours.' : `${full(Math.max(0, xpFor(99) - g.s.xp[id]))} experience to go.`}</p></div></div></Panel>
   </>
 }
 void BOSSES, void ModList

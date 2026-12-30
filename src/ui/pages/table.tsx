@@ -10,7 +10,7 @@ const Ranks = ({ n }: { n: number }) => <span class="pips star" aria-label={`Str
 export const tableBadge = () => SIGILS.filter((d) => ready(d.id)).length
 const ready = (id: string) => { const g = app.g, c = RANK_COST[P.rankOf(g, id)]; return c !== undefined && g.has(id, c) }
 export function Table() {
-  const g = app.g, t = g.s.table, lv = g.level('enchanting'), pow = g.mod('sigil.power'), scale = (id: string) => P.rankOf(g, id) * (1 + pow / 100)
+  const g = app.g, t = g.s.table, lv = g.ever('enchanting'), pow = g.mod('sigil.power'), scale = (id: string) => P.rankOf(g, id) * (1 + pow / 100)
   return (
     <>
       <Head region="rooms/shrine" icon="skills/enchanting" title="The Enchanter’s Table" sub="Six places cut into the stone. Whatever you set in them works on you, wherever you are." />
@@ -25,7 +25,7 @@ export function Table() {
   )
 }
 function Choose({ k }: { k: Socket }) {
-  const g = useGame(), t = g.s.table, now = t.sockets[k.id], shut = g.level('enchanting') < k.level, l = SIGILS.filter((d) => d.sigil!.socket === k.kind && P.rankOf(g, d.id))
+  const g = useGame(), t = g.s.table, now = t.sockets[k.id], shut = g.ever('enchanting') < k.level, l = SIGILS.filter((d) => d.sigil!.socket === k.kind && P.rankOf(g, d.id))
   return (
     <Sheet title={<>{KIND_NAME[k.kind]} place<small>{shut ? `Opens at Enchanting ${k.level}` : 'Choose what to set here'}</small></>} icon="skills/enchanting" foot={now ? <Btn onClick={() => { if (act(P.place(g, k.id, null), 'rustle')) close() }}>Take it out</Btn> : undefined}>
       {shut ? <p class="lore">The stone is still smooth here. It knows you are not ready, and is being polite about it.</p>

@@ -7,11 +7,11 @@ import type { SkillId } from './types'
 import { Rng, hash } from './rng'
 
 type T = Omit<DailyTask, 'from'>
-const POOL: SkillId[] = ['woodcutting', 'mining', 'fishing', 'foraging', 'hunter', 'thieving', 'cooking', 'smithing', 'crafting', 'fletching', 'firemaking', 'herblore', 'runecrafting', 'beekeeping', 'ranching', 'diving', 'stargazing', 'sailing', 'tailoring', 'brewing', 'glassblowing', 'enchanting', 'tinkering', 'inscription', 'minstrelsy']
+const POOL: SkillId[] = ['woodcutting', 'mining', 'fishing', 'foraging', 'hunter', 'thieving', 'cooking', 'smithing', 'crafting', 'fletching', 'firemaking', 'herblore', 'runecrafting', 'beekeeping', 'ranching', 'diving', 'stargazing', 'sailing', 'tailoring', 'brewing', 'glassblowing', 'enchanting', 'tinkering', 'inscription', 'minstrelsy', 'taming', 'summoning']
 const WORDS: Partial<Record<SkillId, (n: number) => string>> = {
   woodcutting: (n) => `Fell ${n} trees`, mining: (n) => `Mine ${n} times`, fishing: (n) => `Cast your line ${n} times`, foraging: (n) => `Forage ${n} times`, hunter: (n) => `Track game ${n} times`, thieving: (n) => `Pick ${n} pockets`, cooking: (n) => `Cook ${n} meals`, smithing: (n) => `Work the forge ${n} times`, crafting: (n) => `Craft ${n} things`, fletching: (n) => `Fletch ${n} times`, firemaking: (n) => `Burn ${n} logs`, herblore: (n) => `Brew ${n} potions`, runecrafting: (n) => `Bind runes ${n} times`,
   beekeeping: (n) => `Tend the hives ${n} times`, ranching: (n) => `See to the herd ${n} times`, diving: (n) => `Dive ${n} times`, stargazing: (n) => `Watch the sky ${n} times`, sailing: (n) => `Make ${n} short sailings`, tailoring: (n) => `Sew ${n} times`,
-  brewing: (n) => `Brew ${n} times`, glassblowing: (n) => `Blow glass ${n} times`, enchanting: (n) => `Enchant ${n} times`, tinkering: (n) => `Tinker ${n} times`, inscription: (n) => `Write ${n} pages`, minstrelsy: (n) => `Play ${n} songs`,
+  brewing: (n) => `Brew ${n} times`, glassblowing: (n) => `Blow glass ${n} times`, enchanting: (n) => `Enchant ${n} times`, tinkering: (n) => `Tinker ${n} times`, inscription: (n) => `Write ${n} pages`, minstrelsy: (n) => `Play ${n} songs`, taming: (n) => `Befriend ${n} wild beasts`, summoning: (n) => `Call or carve ${n} times`,
 }
 function build(g: Game, seed: string, minutes: number, extra: T[], count: number): DailyTask[] {
   const rng = new Rng(hash(seed + g.s.id))

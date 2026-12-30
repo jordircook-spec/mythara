@@ -566,7 +566,7 @@ def flames(p, h=.5, r=.2, c='#ff8020', c2='#ffe080', n=9, seed=0, s=5):
 
 
 # ------------------------------------------------------------------ four legs and more
-def beast(m, L=1.0, H=.8, bulk=1.0, neck=.3, head='wolf', tail='bush', eye='#ffd020', fur=None, mane=None, hs=1.0, leg=1.0, seed=0, claw='#2a2422', extra=None, k=.1, fl=.09, es=3.5):
+def beast(m, L=1.0, H=.8, bulk=1.0, neck=.3, head='wolf', tail='bush', eye='#ffd020', fur=None, mane=None, hs=1.0, leg=1.0, seed=0, claw='#2a2422', extra=None, k=.1, fl=.09, es=3.5, fangs=True):
     """Wolves, bears, boars, hounds, stags: walks towards the viewer's left. Body along x."""
     c = Clay((-1.65, -.75, -.05), (1.45, .75, 1.95), 150, k)
     b = bulk
@@ -648,8 +648,9 @@ def beast(m, L=1.0, H=.8, bulk=1.0, neck=.3, head='wolf', tail='bush', eye='#ffd
     if head == 'cat':
         ball(.03 * S, nose, 14, 8, loc=tuple(P + Vector((-.315 * S, 0, -.05 * S))), scale=(.7, 1.2, .8))
         for s in (-1, 1):
-            cone(.016 * S, 0, .09 * S, tm, 6, loc=tuple(P + Vector((-.27 * S, s * .04 * S, -.14 * S))), rot=(math.pi, 0, 0))
-            plate(spline([(-.06 * S, 0), (.07 * S, 0), (.05 * S, .12 * S), (-.02 * S, .14 * S)], 20, True), .03, m, .008, 1, loc=tuple(P + Vector((.02, s * .12 * S, .11 * S))), rot=(-s * .3, 0, s * .7))
+            if fangs:
+                cone(.016 * S, 0, .09 * S, tm, 6, loc=tuple(P + Vector((-.27 * S, s * .04 * S, -.14 * S))), rot=(math.pi, 0, 0))
+            plate(spline([(-.06 * S, 0), (.07 * S, 0), (.05 * S, .12 * S), (-.02 * S, .14 * S)], 20, True), .03, m, .008, 1, loc=tuple(P + Vector((.02, s * .12 * S, .11 * S))), rot=(-s * .3, 0, s * .7), scale=(1, 1, 1 if fangs else 1.3))
     if head in ('wolf', 'hound', 'fox'):
         ball(.036 * S, nose, 14, 8, loc=tuple(P + Vector((-(.1 + sn + .045) * S, 0, -.06 * S))))
         for s in (-1, 1):
@@ -1854,7 +1855,9 @@ def npcs():
     D['cartographer'] = P_(lambda: person('#6a5034', '#8a6a40', None, '#80ffe0', props=lambda A: put(lambda: Q.tmap(0), tuple(A['hand'][0] + Vector((.1, -.14, .06))), (-.5, 0, 0), .3)), .25)
     D['the_echo'] = P_(lambda: person('#2a3a5a', '#3a5a80', None, '#80e8ff', trim='#a0e0ff', props=lambda A: put(lambda: Q.charm('#90e8ff', '#50d8ff', 'shard'), tuple(A['hand'][0] + Vector((0, -.14, .2))), (0, 0, 0), .2)), .2)
     from .zoo import npcs as more
+    from .menagerie import npcs as yet_more
     D.update(more(person, animal, mask))
+    D.update(yet_more(person, animal, mask))
     return D
 
 

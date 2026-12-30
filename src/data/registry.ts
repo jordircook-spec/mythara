@@ -72,7 +72,7 @@ for (const i of Object.values(ITEMS)) if (i.sigil) add(USES, i.id, { text: 'Pres
 add(SOURCES, 'slayer_mark', { text: 'Finishing slayer contracts', icon: 'skills/slayer', go: ['skill', 'slayer'] })
 for (const s of ['compost', 'rich_compost']) add(USES, s, { text: 'Spread on a plot', icon: ITEMS[s].icon, go: ['skill', 'farming'] })
 
-export const MOD_KEYS = new Set(`xp.all xp.combat xp.gathering xp.artisan speed.all speed.gathering speed.artisan double.all save.all mastery.all acc.melee acc.ranged acc.magic acc.all acc.slayer dmg.melee dmg.ranged dmg.magic dmg.all dmg.slayer dmg.boss def.all dr hp.pct crit lifesteal regen atkspeed evade thorns gold.all gold.monster gold.thieving gold.minstrelsy star.find voyage.speed drink.time scroll.time sigil.power fair.tickets guild.rep rare food.heal farm.yield slayer.marks prayer.cost faith.max rune.save ammo.save potion.time house.discount expedition.speed hearth nest gems seeds maps immune.poison immune.chill ward.ember bank.slots offline.hours queue.slots food.slots loadouts autoeat pet.xp pet.chance pet.slots trophy.slots second.wind`.split(' '))
+export const MOD_KEYS = new Set(`xp.all xp.combat xp.gathering xp.artisan speed.all speed.gathering speed.artisan double.all save.all mastery.all acc.melee acc.ranged acc.magic acc.all acc.slayer dmg.melee dmg.ranged dmg.magic dmg.all dmg.slayer dmg.boss def.all dr hp.pct crit lifesteal regen atkspeed evade thorns gold.all gold.monster gold.thieving gold.minstrelsy star.find voyage.speed drink.time scroll.time spirit.time spirit.power sigil.power fair.tickets guild.rep rare food.heal farm.yield slayer.marks prayer.cost faith.max rune.save ammo.save potion.time house.discount expedition.speed hearth nest gems seeds maps immune.poison immune.chill ward.ember bank.slots offline.hours queue.slots food.slots loadouts autoeat pet.xp pet.chance pet.slots trophy.slots second.wind`.split(' '))
 for (const k of SKILL_IDS) for (const p of ['xp', 'speed', 'double', 'save', 'success', 'mastery']) MOD_KEYS.add(`${p}.${k}`)
 
 /** every broken reference in the databases, in words; an empty list means the data is sound */
@@ -179,6 +179,8 @@ export function artKeys(): string[] {
   for (const t of TRACK) k.add(t.icon)
   for (const s of SKILL_IDS) k.add(`skills/${s}`)
   for (const v of VOYAGES) { k.add(`voyages/${v.id}`); k.add(`curios/${v.id}`) }
+  for (const m of ['mossback', 'toll', 'squall', 'gloam']) k.add(`monsters/${m}`)
+  k.add('halls/clan')
   for (const x of GAMES) k.add(`fair/${x.id}`)
   for (const x of KINGDOMS) k.add(`kingdoms/${x.id}`)
   for (const f of ALMANAC) k.add(`almanac/${f.id}`)

@@ -7,7 +7,7 @@ import { ACTIVITY, PLOTS, CROP } from '../data/activities'
 import { GAME } from '../data/fair'
 import { GUILD } from '../data/guilds'
 import { PART, VOYAGE } from '../data/harbour'
-import { ALMANAC, FESTIVAL, KINGDOM } from '../data/road'
+import { ALMANAC, DAWNS, FESTIVAL, KINGDOM } from '../data/road'
 import { RANK_COST, SOCKET } from '../data/table'
 import { ITEMS } from '../data/items'
 import '../data/capes'
@@ -89,6 +89,9 @@ export function repair(raw: unknown): Save {
   s.name = base.name || 'Adventurer'
   const item = (id: string) => id in ITEMS
   for (const k of SKILL_IDS) s.xp[k] = num(s.xp[k], k === 'hitpoints' ? xpFor(10) : 0, xpFor(TOP_LEVEL) * 20, base.xp[k])
+  const skill = (id: string) => (SKILL_IDS as string[]).includes(id)
+  s.past = counts(r.past, skill, xpFor(TOP_LEVEL) * 20) as Save['past']
+  s.dawns = Object.fromEntries(Object.entries(counts(r.dawns, skill, DAWNS)).map(([k, n]) => [k, Math.floor(n)]).filter(([, n]) => n)) as Save['dawns']
   s.mastery = counts(r.mastery, (id) => id in ACTIVITY)
   s.pool = counts(r.pool, (id) => (SKILL_IDS as string[]).includes(id))
   s.bank = {}

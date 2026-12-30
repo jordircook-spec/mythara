@@ -16,5 +16,6 @@ export const DEEDS: Deed[] = [
   { id: 'log', name: 'Collection', unit: 'things', icon: 'items/tome_of_storms', blurb: 'Different things found, made or fallen over.' },
   { id: 'kills', name: 'Creatures beaten', unit: 'creatures', icon: 'items/steel_sword', blurb: 'Mostly rats. It is always mostly rats.' },
   { id: 'laurels', name: 'Laurels', unit: 'laurels', icon: 'season/cup_1', blurb: 'For carrying on after level 200.' },
+  { id: 'dawns', name: 'Dawns', unit: 'dawns', icon: 'items/last_lantern', blurb: 'Finished a skill, and began it again.' },
   { id: 'medals', name: 'Fair medals', unit: 'medals', icon: 'items/fair_ticket', blurb: 'Won at the Fairground, with their own hands.' },
 ]

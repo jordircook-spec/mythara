@@ -2,6 +2,7 @@
 import { HISCORES } from '../data/online'
 import { SKILL_IDS } from '../data/skills'
 import type { Game } from './game'
+import type { SkillId } from './types'
 
 export interface Looks { skin: number; frame: string; title: string }
 export interface Place { rank: number; name: string; look: Looks; score: number; tie: number; you?: boolean }
@@ -32,16 +33,16 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 export const sheet = (g: Game) => {
   const s = g.s
   return {
-    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, Math.floor(s.xp[k])])),
+    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, Math.floor(g.life(k))])),
     more: {
       quests: Object.keys(s.questsDone).length, works: g.measure('works'), hunt: s.hunt.best, points: g.points(), log: Object.keys(s.log).length,
-      bosses: g.measure('bosskills'), kills: g.measure('kills'), laurels: g.measure('laurels'), medals: g.measure('medalsNow'),
+      bosses: g.measure('bosskills'), kills: g.measure('kills'), laurels: g.measure('laurels'), medals: g.measure('medalsNow'), dawns: g.measure('dawns'),
     } as Record<string, number>,
     look: { skin: s.look.skin, frame: s.look.frame, title: s.look.title },
   }
 }
 /** what a board would say about this hero right now, without asking anybody */
-export const mine = (g: Game, board: string): [score: number, tie: number] => board === 'overall' ? [g.total(), Math.floor(g.totalXp())] : board in g.s.xp ? [Math.floor(g.s.xp[board as keyof typeof g.s.xp]), 0] : [sheet(g).more[board] ?? 0, 0]
+export const mine = (g: Game, board: string): [score: number, tie: number] => board === 'overall' ? [g.total(), Math.floor(g.totalXp())] : board in g.s.xp ? [Math.floor(g.life(board as SkillId)), 0] : [sheet(g).more[board] ?? 0, 0]
 
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('')
 /** joins, or changes the name of somebody who has */

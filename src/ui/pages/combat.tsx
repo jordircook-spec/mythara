@@ -50,7 +50,7 @@ function Foe({ m }: { m: Monster }) {
   const danger = d > 18 ? 'Deadly' : d > 8 ? 'Dangerous' : d > -4 ? 'Even' : 'Easy'
   return <button type="button" class={`foe ${m.boss ? 'boss' : ''} ${cur ? 'on' : ''} ${ok.ok ? '' : 'shut'}`} onClick={() => open(() => <MonsterSheet m={m} />)}>
     <Art k={m.art} s="100%" /><b>{m.name}</b><small>Level {m.level}{m.boss ? ' boss' : ''}</small>
-    {ok.ok ? <em class={`d-${danger}`}>{danger}</em> : <em class="d-lock"><Icon n="lock" s={13} />{m.slayer && g.level('slayer') < m.slayer ? `Slayer ${m.slayer}` : 'Locked'}</em>}
+    {ok.ok ? <em class={`d-${danger}`}>{danger}</em> : <em class="d-lock"><Icon n="lock" s={13} />{m.slayer && g.ever('slayer') < m.slayer ? `Slayer ${m.slayer}` : 'Locked'}</em>}
     {k > 0 && <i>{fmt(k)}</i>}{g.s.contract?.monster === m.id && <u>Contract</u>}
   </button>
 }
@@ -113,7 +113,7 @@ function Arena() {
   const sp = specialOf(a.weapon)
   const bg = f.floor ? 'dungeons/endless' : d ? `dungeons/${d.id}` : `regions/${MONSTER[t.id]?.region ?? 'hearthmere'}`
   const shaking = performance.now() - app.shake < 260
-  const maxFaith = g.maxFaith()
+  const maxFaith = g.maxFaith(), pal = g.spirit()
   return (
     <section class={`arena ${shaking ? 'shake' : ''} ${m?.boss ? 'isboss' : ''}`} style={{ backgroundImage: artUrl(bg) }}>
       <div class="line"><b>{d ? d.name : REGION[MONSTER[t.id].region].name}</b><span>{f.floor ? `Floor ${f.floor}` : d ? `${f.wave! + 1} of ${d.waves.length}` : `${fmt(f.kills)} defeated`}{t.goal ? ` of ${t.goal}` : ''}</span></div>
@@ -128,7 +128,7 @@ function Arena() {
             : <div class="waiting">{f.resting ? <><b>Catching your breath</b><Bar cls="hp green" pct={(s.hp / (max * 0.9)) * 100} label="Resting" /></> : <><b>{d ? 'Moving on' : 'Looking for another'}</b><Bar cls="mini gold" f={() => { const x = app.g.s.fight; return x ? 1 - (x.wait - since()) / Math.max(1, x.waitTotal) : 0 }} label="Next opponent" /></>}</div>}
         </div>
         <div class="side myside">
-          <div class="mob"><Portrait s="100%" plain /><Floats on="me" /></div><Status st={f.status} />
+          <div class="mob"><Portrait s="100%" plain />{pal && <span class="pal" title={`${pal.name} strikes every ${pal.ally!.every} seconds`}><Art k={pal.icon} s="100%" /></span>}<Floats on="me" /></div><Status st={f.status} />
           <div class="plate"><b>{s.name}</b><small>{o ? `You hit ${o.me}%, it hits ${o.foe}%` : ''}</small></div>
           <Bar cls={`hp green ${hp / max < 0.3 ? 'low' : ''}`} pct={(hp / max) * 100} label="Your health">{fmt(hp)} / {fmt(max)}</Bar>
           <Bar cls="mini swing" f={() => { const x = app.g.s.fight; return x?.foe ? 1 - (x.next - since()) / a.speed : 0 }} label="Your attack" />

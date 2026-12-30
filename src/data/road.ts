@@ -281,6 +281,12 @@ export const HUNT_LIFE: { n: number; mods: Mods; text: string }[] = [
 ]
 
 // ---------------------------------------------------------------- past level 200
+/** Starting again. A skill at 99 can go back to level 1 up to this many times. */
+export const DAWNS = 5
+/** what each dawn is worth, for good: a lot in its own skill, and a little in everything */
+export const dawnMods = (k: SkillId): Mods => ({ [`xp.${k}`]: 8, ...(!['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic', 'prayer', 'slayer', 'farming'].includes(k) && { [`speed.${k}`]: 2 }), 'xp.all': 0.3 })
+/** the chest given each time, one more of them for every dawn */
+export const DAWN_GIFT = 'casket_4'
 /** experience past level 200 for each laurel */
 export const LAUREL_XP = 20_000_000
 /** what each laurel is worth, in its own skill and everywhere */

@@ -25,7 +25,7 @@ export function Harbour() {
 }
 function P_ready(id: PartId) {
   const g = app.g, t = PART[id].tiers[g.s.harbour.ship[id] ?? 0]
-  return !!t && g.level('sailing') >= t.level && g.s.gold >= t.gold && t.cost.every(([i, n]) => g.has(i, n))
+  return !!t && g.ever('sailing') >= t.level && g.s.gold >= t.gold && t.cost.every(([i, n]) => g.has(i, n))
 }
 /** the ship herself: in the harbour, away, or back with something under a sheet */
 function Ship() {
@@ -37,7 +37,7 @@ function Ship() {
       <div>
         <button type="button" class="shipname" onClick={() => open(() => <Rename />)} aria-label={`${h.name}. Change her name`}><b>{h.name}</b><small>Change her name</small></button>
         <small>{hull ? PART.hull.tiers[hull - 1].name : 'At the moment, mostly a plan'}</small>
-        {!hull ? <p>She needs a hull before she needs anything else. {g.level('sailing') < PART.hull.tiers[0].level ? <>Learn some <Link to="skill" arg="sailing">Sailing</Link> first: level {PART.hull.tiers[0].level} will do.</> : 'Everything she needs is listed below.'}</p>
+        {!hull ? <p>She needs a hull before she needs anything else. {g.ever('sailing') < PART.hull.tiers[0].level ? <>Learn some <Link to="skill" arg="sailing">Sailing</Link> first: level {PART.hull.tiers[0].level} will do.</> : 'Everything she needs is listed below.'}</p>
           : !o ? <p>In harbour and bored. Pick somewhere to go.</p>
             : back ? <><p>Back from {VOYAGE[o.id].name}, and sitting low in the water.</p><Btn kind="gold" onClick={() => act(P.unload(g), 'open')}>Unload her</Btn></>
               : <><p>On her way to {VOYAGE[o.id].name} and back</p><Bar pct={(1 - left / o.ms) * 100} cls="gold tall" label="Voyage">{dur(left, true)}</Bar></>}
@@ -51,7 +51,7 @@ function Rename() {
   return <Sheet title="What is she called?" icon="skills/sailing" foot={<Btn kind="gold" off={!ok} onClick={save}>Paint it on</Btn>}><label class="field">Her name<input id="ship-name" maxLength={24} value={n} onInput={(e) => setN(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') save() }} /></label><p class="dim">The first <i>Unsinkable</i> is a story for another evening.</p></Sheet>
 }
 function PartRow({ id }: { id: PartId }) {
-  const g = app.g, x = PART[id], n = g.s.harbour.ship[id] ?? 0, t = x.tiers[n], low = t && g.level('sailing') < t.level
+  const g = app.g, x = PART[id], n = g.s.harbour.ship[id] ?? 0, t = x.tiers[n], low = t && g.ever('sailing') < t.level
   return (
     <Panel cls="part" title={<><Art k={x.icon} s={34} /> {x.name}: {n ? x.tiers[n - 1].name : 'none yet'}</>} right={<span class="pips" aria-label={`${n} of ${x.tiers.length}`}>{x.tiers.map((_, i) => <i key={i} class={i < n ? 'on' : ''} />)}</span>}>
       <p class="dim">{x.desc}{n ? ` ${x.tiers[n - 1].text}.` : ''}</p>

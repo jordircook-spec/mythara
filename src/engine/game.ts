@@ -14,15 +14,16 @@ import { QUEST, QUESTS } from '../data/quests'
 import { SKY, SKY_STARS, STAR_EVERY, STAR_FLIGHT, skyAt } from '../data/sky'
 import { LETTERS, LETTER_AT, LETTER_STARS } from '../data/letters'
 import { Rng, hash } from './rng'
-import type { Activity, Drop, Mods, Objective, Quest, Requirement, SkillId, Slot, Style } from './types'
+import type { Activity, Drop, ItemDef, Mods, Objective, Quest, Requirement, SkillId, Slot, Style } from './types'
 import { newSave, type Save, type Task, type DailyTask, OIL_EACH, OIL_MAX, OIL_PCT } from './state'
-import { levelFor, masteryFor, masteryLevelFor, MAX_LEVEL, TOP_LEVEL } from './xp'
+import { levelFor, masteryFor, masteryLevelFor, MAX_LEVEL, TOP_LEVEL, xpFor } from './xp'
 import * as combat from './combat'
 import { dailyTasks, weeklyTasks } from './dailies'
 import { plan } from './plan'
 import { kingdomsWhole, laurels, laurelsTotal, pagesDone, roadMods, turnPage, worksTotal } from './road'
 import { fillJobs, home, medalsOf, notesTotal, placeMods, rankNo, tableMods } from './places'
 import { GUILDS } from '../data/guilds'
+import { DAWNS, DAWN_GIFT, dawnMods } from '../data/road'
 import { VOYAGE } from '../data/harbour'
 
 export type GameEvent =
@@ -38,7 +39,7 @@ export type GameEvent =
   | { type: 'boss'; id: string; ms: number; best: boolean }
   | { type: 'work'; id: string; n: number }
   | { type: 'opened'; what: string; gold: number; items: { item: string; n: number; rare?: boolean }[] }
-  | { type: 'hit'; on: 'foe' | 'me'; n: number; kind: 'hit' | 'crit' | 'miss' | 'heal' | 'dot' | 'block' | 'special' | 'ability' }
+  | { type: 'hit'; on: 'foe' | 'me'; n: number; kind: 'hit' | 'crit' | 'miss' | 'heal' | 'dot' | 'block' | 'special' | 'ability' | 'ally' }
   | { type: 'done'; activity: string; ok: boolean; items: { item: string; n: number }[]; xp: number }
   | { type: 'defeat'; by: string }
   | { type: 'stop'; reason: string }
@@ -100,11 +101,39 @@ export class Game {
   level(k: SkillId, cap = MAX_LEVEL) { return levelFor(this.s.xp[k] ?? 0, cap) }
   /** the level as the player sees it, up to 200; formulas use level(), and the levels past 99 count through BEYOND */
   shown(k: SkillId) { return this.level(k, TOP_LEVEL) }
-  total() { let t = 0; for (const k of SKILL_IDS) t += this.shown(k); return t }
-  totalXp() { let t = 0; for (const k of SKILL_IDS) t += this.s.xp[k]; return t }
-  combatLevel() {
-    const l = (k: SkillId) => this.level(k)
+  /** everything ever learned in a skill, counting what was put down to start it again */
+  life(k: SkillId) { return (this.s.xp[k] ?? 0) + (this.s.past[k] ?? 0) }
+  /** the level all of that would make, which starting again never lowers. What you own, wear, have opened and are owed goes by this one. */
+  ever(k: SkillId, cap = MAX_LEVEL) { return levelFor(this.life(k), cap) }
+  total() { let t = 0; for (const k of SKILL_IDS) t += this.ever(k, TOP_LEVEL); return t }
+  totalXp() { let t = 0; for (const k of SKILL_IDS) t += this.life(k); return t }
+  combatLevel(ever = false) {
+    const l = (k: SkillId) => ever ? this.ever(k) : this.level(k)
     return Math.floor((l('defence') + l('hitpoints') + l('prayer') / 2) / 4 + Math.max(0.325 * (l('attack') + l('strength')), 0.4875 * l('ranged'), 0.4875 * l('magic')))
+  }
+  /** why a finished skill cannot be started again just now, or nothing */
+  noDawn(k: SkillId): string | undefined {
+    const n = this.s.dawns[k] ?? 0
+    return n >= DAWNS ? `All ${DAWNS} dawns are yours` : this.level(k) < MAX_LEVEL ? `Reach level 99${n ? ' again' : ''} first` : undefined
+  }
+  /** puts a level 99 skill back to the beginning for a bonus that stays. Everything made, worn, opened and known is kept. */
+  startAgain(k: SkillId): Ok {
+    const why = this.noDawn(k)
+    if (why) return no(why)
+    const s = this.s, t = s.task, first = k === 'hitpoints' ? xpFor(10) : 0, n = (s.dawns[k] ?? 0) + 1
+    if (t && (t.kind === 'skill' ? ACTIVITY[t.id].skill === k : COMBAT_IDS.includes(k))) this.halt()
+    s.past[k] = (s.past[k] ?? 0) + s.xp[k] - first
+    s.xp[k] = first
+    s.dawns[k] = n
+    this.dirty()
+    s.hp = Math.min(s.hp, this.maxHp()); s.faith = Math.min(s.faith, this.maxFaith())
+    s.prayers = s.prayers.filter((id) => PRAYER[id].level <= this.level('prayer'))
+    this.give(DAWN_GIFT, n)
+    this.seasonXp(200)
+    this.stat('dawned')
+    this.toast(`${SKILL[k].name} begins again: ${n === 1 ? 'the first dawn' : `dawn ${n} of ${DAWNS}`}`, 'gold', `skills/${k}`)
+    this.touch(); this.check()
+    return yes
   }
   masteryLevel(activity: string) { return masteryLevelFor(this.s.mastery[activity] ?? 0) }
   /** the pool is full at 60,000 experience for each activity in the skill */
@@ -118,15 +147,19 @@ export class Game {
     let pct = (m['xp.all'] ?? 0) + (m[group] ?? 0) + (m[`xp.${skill}`] ?? 0) + this.hearthPct() + this.oilPct()
     for (const k of bonusKeys) pct += m[k] ?? 0
     const n = base * (1 + pct / 100)
-    const before = this.shown(skill), had = before >= TOP_LEVEL ? laurels(this, skill) : 0
+    const before = this.shown(skill), was = this.ever(skill, TOP_LEVEL), had = was >= TOP_LEVEL ? laurels(this, skill) : 0
     this.s.xp[skill] += n
-    if (before >= TOP_LEVEL && laurels(this, skill) > had) { this.dirty(); this.toast(`${SKILL[skill].name}: laurel ${laurels(this, skill)}`, 'gold', `skills/${skill}`); this.check() }
+    if (was >= TOP_LEVEL && laurels(this, skill) > had) { this.dirty(); this.toast(`${SKILL[skill].name}: laurel ${laurels(this, skill)}`, 'gold', `skills/${skill}`); this.check() }
     if (this.tally) { this.tally.xp[skill] = (this.tally.xp[skill] ?? 0) + n; this.tally.from[skill] ??= before }
-    const after = this.shown(skill)
+    const after = this.shown(skill), now = this.ever(skill, TOP_LEVEL)
+    if (now > was) {
+      if (now >= 99 && was < 99) { this.give(`cape_${skill}`, 1); if (SKILL_IDS.every((k) => this.ever(k) >= 99)) this.give('cape_eternity', 1) }
+      if (now >= TOP_LEVEL) this.give(LEGEND[skill], 1)
+      if (now > after && now > MAX_LEVEL) this.toast(`${SKILL[skill].name}: ${now} all told`, 'gold', `skills/${skill}`)
+      this.dirty()
+    }
     if (after > before) {
       for (let l = before + 1; l <= after; l++) { this.emit({ type: 'level', skill, level: l }); this.seasonXp(4 + Math.floor(l / 5)) }
-      if (after >= 99 && before < 99) { this.give(`cape_${skill}`, 1); if (SKILL_IDS.every((k) => this.level(k) >= 99)) this.give('cape_eternity', 1) }
-      if (after >= TOP_LEVEL) this.give(LEGEND[skill], 1)
       this.dirty()
       this.checkUnlocks()
       this.settleAll()
@@ -184,7 +217,7 @@ export class Game {
     for (const [id, n] of Object.entries(s.upgrades)) add(UPGRADE[id]?.mods, n)
     for (const id of s.petOut) if (id in s.pets) add(PET[id]?.mods, petScale(this.petLevel(id)))
     for (const k of SKILL_IDS) { const pct = this.poolPct(k); if (pct >= 10) for (const p of SKILL[k].pool ?? []) if (pct >= p.pct) add(p.mods) }
-    for (const k of SKILL_IDS) { const n = this.shown(k) - MAX_LEVEL; if (n > 0) add(BEYOND[k], n) }
+    for (const k of SKILL_IDS) { const n = this.ever(k, TOP_LEVEL) - MAX_LEVEL; if (n > 0) add(BEYOND[k], n); const d = s.dawns[k]; if (d) add(dawnMods(k), d) }
     for (const r of REGIONS) for (const x of r.secrets) if (s.secrets[x.id]) add(x.reward?.mods)
     for (const id in s.questsDone) add(QUEST[id]?.reward.mods)
     for (const b of s.buffs) add(ITEMS[b.id]?.buff?.mods)
@@ -223,7 +256,7 @@ export class Game {
   }
   tool(skill: SkillId) {
     let best: string | undefined
-    const lv = this.level(skill)
+    const lv = this.ever(skill)
     for (const id of TOOLS[skill] ?? []) if (this.has(id) && lv >= ITEMS[id].tool!.level && (!best || ITEMS[id].tool!.speed > ITEMS[best].tool!.speed)) best = id
     return best
   }
@@ -258,8 +291,8 @@ export class Game {
   meets(r?: Requirement): boolean {
     if (!r) return true
     if (r.any && !r.any.some((x) => this.meets(x))) return false
-    if (r.skills) for (const k in r.skills) if (this.level(k as SkillId) < r.skills[k as SkillId]!) return false
-    if (r.combat && this.combatLevel() < r.combat) return false
+    if (r.skills) for (const k in r.skills) if (this.ever(k as SkillId) < r.skills[k as SkillId]!) return false
+    if (r.combat && this.combatLevel(true) < r.combat) return false
     if (r.total && this.total() < r.total) return false
     if (r.quest && !(r.quest in this.s.questsDone)) return false
     if (r.region && !this.s.regions[r.region]) return false
@@ -279,7 +312,7 @@ export class Game {
     const rest = { ...r, any: undefined }
     for (const [k, v] of Object.entries(rest)) {
       if (!v) continue
-      if (k === 'skills') { for (const sk in r.skills) if (this.level(sk as SkillId) < r.skills![sk as SkillId]!) out.push(`${SKILL[sk as SkillId].name} ${r.skills![sk as SkillId]}`) }
+      if (k === 'skills') { for (const sk in r.skills) if (this.ever(sk as SkillId) < r.skills![sk as SkillId]!) out.push(`${SKILL[sk as SkillId].name} ${r.skills![sk as SkillId]}`) }
       else if (!this.meets({ [k]: v } as Requirement)) out.push(describe({ [k]: v } as Requirement))
     }
     return out
@@ -403,7 +436,7 @@ export class Game {
   canEquip(id: string): Ok {
     const e = ITEMS[id]?.equip
     if (!e) return no('You cannot wear that')
-    for (const k in e.req) if (this.shown(k as SkillId) < e.req[k as SkillId]!) return no(`Needs ${SKILL[k as SkillId].name} ${e.req[k as SkillId]}`)
+    for (const k in e.req) if (this.ever(k as SkillId, TOP_LEVEL) < e.req[k as SkillId]!) return no(`Needs ${SKILL[k as SkillId].name} ${e.req[k as SkillId]}`)
     return yes
   }
   equip(id: string): Ok {
@@ -522,7 +555,7 @@ export class Game {
     if (d.type === 'food' && d.buff) return this.drink(id, 1)
     if (d.type === 'food') { if (this.s.hp >= this.maxHp()) return no('You are at full health'); this.take(id, 1); this.s.hp = Math.min(this.maxHp(), this.s.hp + this.healOf(id)); this.touch(); return yes }
     if (d.type === 'potion') return this.drink(id, 2)
-    if (d.type === 'drink' || d.type === 'scroll') return this.drink(id, 1)
+    if (d.type === 'drink' || d.type === 'scroll' || d.type === 'spirit') return this.drink(id, 1)
     if (d.sigil) return no('Press it into the Enchanter’s Table')
     if (d.seed) return no('Plant it at your farm')
     return no('There is nothing to do with it here')
@@ -542,15 +575,17 @@ export class Game {
       if (cur) { if (cur.left > left * 5) return no('That is enough for now'); cur.left += left }
       else {
         const same = this.s.buffs.filter((b) => ITEMS[b.id].type === d.type)
-        if (same.length >= max) return no({ food: 'You are still full from your last meal', drink: 'One drink at a time. Finish that one', scroll: 'You can only listen to one scroll at a time' }[d.type as 'food'] ?? 'Two potions at a time is the limit')
+        if (same.length >= max) return no({ food: 'You are still full from your last meal', drink: 'One drink at a time. Finish that one', scroll: 'You can only listen to one scroll at a time', spirit: 'One spirit at a time. They do not like to share you' }[d.type as 'food'] ?? 'Two potions at a time is the limit')
         this.s.buffs.push({ id, left })
       }
     }
     this.take(id, 1)
-    this.stat(d.type === 'scroll' ? 'read' : d.type === 'food' ? 'eaten' : 'drunk')
+    this.stat(d.type === 'spirit' ? 'called' : d.type === 'scroll' ? 'read' : d.type === 'food' ? 'eaten' : 'drunk')
     this.dirty()
     return yes
   }
+  /** the spirit walking beside you, if there is one */
+  spirit(): ItemDef | undefined { for (const b of this.s.buffs) if (ITEMS[b.id]?.ally) return ITEMS[b.id] }
   cancelBuff(id: string) { this.s.buffs = this.s.buffs.filter((b) => b.id !== id); this.dirty() }
   open(id: string, n: number): Ok {
     const o = OPENABLES[ITEMS[id]?.opens ?? '']
@@ -620,7 +655,7 @@ export class Game {
     } else {
       const m = MONSTER[task.id]
       if (!this.s.regions[m.region]) return no(`${REGION[m.region].name} is not open yet`)
-      if (m.slayer && this.level('slayer') < m.slayer) return no(`Needs Slayer ${m.slayer}`)
+      if (m.slayer && this.ever('slayer') < m.slayer) return no(`Needs Slayer ${m.slayer}`)
       if (!this.meets(m.req)) return no(this.lacks(m.req).join(', ') || 'Not yet')
     }
     if (this.s.hp < this.maxHp() * 0.1 && !this.s.food.some(Boolean)) return no('You are too hurt to fight. Rest or eat first')
@@ -866,10 +901,10 @@ export class Game {
   }
 
   // ------------------------------------------------------------ farm
-  plotOpen(id: string) { const p = PLOTS.find((x) => x.id === id)!; return !!this.s.plots[id] || (p.gold === 0 && this.level('farming') >= p.level) }
+  plotOpen(id: string) { const p = PLOTS.find((x) => x.id === id)!; return !!this.s.plots[id] || (p.gold === 0 && this.ever('farming') >= p.level) }
   buyPlot(id: string): Ok {
     const p = PLOTS.find((x) => x.id === id)!
-    if (this.level('farming') < p.level) return no(`Needs Farming ${p.level}`)
+    if (this.ever('farming') < p.level) return no(`Needs Farming ${p.level}`)
     if (this.s.gold < p.gold) return no('Not enough gold')
     this.gold(-p.gold)
     this.s.plots[id] = {}
@@ -1027,7 +1062,7 @@ export class Game {
   build(id: string): Ok {
     const t = this.roomCost(id)
     if (!t) return no('It is finished')
-    if (this.level('construction') < t.level) return no(`Needs Construction ${t.level}`)
+    if (this.ever('construction') < t.level) return no(`Needs Construction ${t.level}`)
     if (this.s.gold < t.gold) return no('Not enough gold')
     for (const [i, n] of t.cost) if (!this.has(i, n)) return no(`You need ${n} ${ITEMS[i].name}`)
     for (const [i, n] of t.cost) this.take(i, n)
@@ -1068,7 +1103,7 @@ export class Game {
   newContract(free = false): Ok {
     const s = this.s
     if (s.contract && !free) { const c = this.contractSkipCost(); if (s.gold < c) return no(`Changing a contract costs ${c} gold`); this.gold(-c) }
-    const cb = this.combatLevel(), sl = this.level('slayer')
+    const cb = this.combatLevel(), sl = this.ever('slayer')
     const all = MONSTERS.filter((m) => !m.boss && s.regions[m.region] && (m.slayer ?? 0) <= sl && m.level <= cb * 1.15 + 8 && m.level >= Math.min(cb * 0.45, 70) && m.id !== s.contract?.monster)
     const list = all.length ? all : MONSTERS.filter((m) => !m.boss && m.region === 'hearthmere')
     const m = this.rng.pick(list)
@@ -1098,7 +1133,7 @@ export class Game {
     switch (o.do) {
       case 'bring': return [Math.min(o.n, this.count(o.item)), o.n]
       case 'act': case 'kill': case 'dungeon': return [Math.min(o.n, q.n), o.n]
-      case 'level': return [Math.min(o.level, this.level(o.skill)), o.level]
+      case 'level': return [Math.min(o.level, this.ever(o.skill)), o.level]
       case 'survey': return [Math.min(o.pct, Math.floor(this.surveyPct(o.region))), o.pct]
       case 'wear': return [q.n, 1]
       case 'stat': return [Math.min(o.n, this.measure(o.stat)), o.n]
@@ -1231,7 +1266,7 @@ export class Game {
     const s = this.s
     const [a, b] = stat.split(':')
     if (b) {
-      if (a === 'level') return this.shown(b as SkillId)
+      if (a === 'level') return this.ever(b as SkillId, TOP_LEVEL)
       if (a === 'kill') return s.kills[b] ?? 0
       if (a === 'survey') return Math.floor(this.surveyPct(b))
       if (a === 'quest') return b in s.questsDone ? 1 : 0
@@ -1239,8 +1274,9 @@ export class Game {
     }
     switch (stat) {
       case 'total': return this.total()
-      case 'nines': return SKILL_IDS.filter((k) => this.level(k) >= 99).length
-      case 'peaks': return SKILL_IDS.filter((k) => this.shown(k) >= TOP_LEVEL).length
+      case 'nines': return SKILL_IDS.filter((k) => this.ever(k) >= 99).length
+      case 'peaks': return SKILL_IDS.filter((k) => this.ever(k, TOP_LEVEL) >= TOP_LEVEL).length
+      case 'dawns': return SKILL_IDS.reduce((t, k) => t + (s.dawns[k] ?? 0), 0)
       case 'pools': return SKILL_IDS.filter((k) => this.poolPct(k) >= 95).length
       case 'bestiary': return MONSTERS.filter((m) => !m.boss && s.kills[m.id]).length
       case 'bossKinds': return BOSSES.filter((m) => s.kills[m.id]).length
@@ -1325,7 +1361,7 @@ export class Game {
       if (ended) {
         const over = s.buffs.filter((b) => b.left <= 0).map((b) => b.id)
         s.buffs = s.buffs.filter((b) => b.left > 0)
-        for (const id of over) if ((ITEMS[id].type === 'potion' || ITEMS[id].type === 'scroll' ? s.auto.potion : s.auto.meal) && this.has(id)) this.use(id)
+        for (const id of over) if ((ITEMS[id].type === 'potion' || ITEMS[id].type === 'scroll' || ITEMS[id].type === 'spirit' ? s.auto.potion : s.auto.meal) && this.has(id)) this.use(id)
         this.dirty()
       }
     }
@@ -1385,7 +1421,7 @@ export class Game {
 }
 
 // ---------------------------------------------------------------- lookups
-const TYPE_ORDER = ['weapon', 'armour', 'jewellery', 'ammo', 'tool', 'food', 'drink', 'potion', 'scroll', 'sigil', 'rune', 'bar', 'resource', 'gem', 'herb', 'seed', 'bones', 'relic', 'treasure', 'tome', 'token']
+const TYPE_ORDER = ['weapon', 'armour', 'jewellery', 'ammo', 'tool', 'food', 'drink', 'potion', 'scroll', 'spirit', 'sigil', 'rune', 'bar', 'resource', 'gem', 'herb', 'seed', 'bones', 'relic', 'treasure', 'tome', 'token']
 const TOOLS: Partial<Record<SkillId, string[]>> = {}
 for (const i of Object.values(ITEMS)) if (i.tool) (TOOLS[i.tool.skill] ??= []).push(i.id)
 const SKILL_COUNT: Partial<Record<SkillId, number>> = {}

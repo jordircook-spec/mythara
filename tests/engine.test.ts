@@ -17,7 +17,7 @@ import { levelFor, masteryFor, masteryLevelFor, TOP_LEVEL, xpFor } from '../src/
 import { LEGEND, LEGENDS } from '../src/data/legends'
 import { GAMES } from '../src/data/fair'
 import { KINGDOMS } from '../src/data/road'
-import { fresh, maxed } from './heroes'
+import { arm, fresh, maxed } from './heroes'
 
 
 describe('databases', () => {
@@ -512,5 +512,64 @@ describe('a quest step', () => {
   })
   it('asks a beginner for nothing out of reach', () => {
     for (const q of QUESTS) if (q.kind === 'Beginner') for (const o of q.steps) if (o.do === 'act' && o.activity) expect(ACTIVITY[o.activity].level, `${q.id}: ${o.text}`).toBeLessThanOrEqual(20)
+  })
+})
+
+describe('taming and summoning', () => {
+  it('has ten beasts and twelve spirits, each with its own thing to give', () => {
+    const wild = ACTIVITIES.filter((a) => a.skill === 'taming'), called = Object.values(ITEMS).filter((d) => d.type === 'spirit')
+    expect(wild).toHaveLength(10); expect(called).toHaveLength(12)
+    for (const d of called) { expect(d.ally!.every).toBeGreaterThan(0); expect(d.ally!.hit).toBeGreaterThan(0); expect(d.buff!.minutes).toBeGreaterThan(0) }
+    const hits = called.map((d) => d.ally!.hit / d.ally!.every); expect(hits.at(-1)!).toBeGreaterThan(hits[0])
+  })
+  it('sends the spirit in to fight, one at a time, and it makes a real difference', () => {
+    const run = (spirit?: string) => {
+      const g = arm(maxed()); if (spirit) { g.putBack(spirit, 3); expect(g.use(spirit).ok).toBe(true); expect(g.spirit()!.id).toBe(spirit) }
+      const foe = MONSTERS.filter((m) => !m.boss && !m.slayer && g.meets(m.req)).sort((x, y) => y.level - x.level)[0]
+      expect(g.start({ kind: 'fight', id: foe.id, goal: 0 }).ok).toBe(true)
+      let struck = 0; g.on((e) => { if (e.type === 'hit' && e.kind === 'ally') struck++ })
+      g.advance(20 * 60_000)
+      return { kills: g.s.fight!.kills, struck, g }
+    }
+    const alone = run(), pair = run('spirit_ninth')
+    expect(alone.struck).toBe(0); expect(pair.struck).toBeGreaterThan(50); expect(pair.kills).toBeGreaterThan(alone.kills * 1.08); expect(pair.kills).toBeLessThan(alone.kills * 2)
+    pair.g.putBack('spirit_cat', 1); expect(pair.g.use('spirit_cat').ok).toBe(false)
+  })
+  it('goes home when its time is up', () => {
+    const g = maxed(); g.s.auto.potion = false; g.putBack('spirit_cat', 1); g.use('spirit_cat')
+    g.advance(4 * HOUR); expect(g.spirit()).toBeUndefined()
+  })
+})
+describe('starting a skill again', () => {
+  it('waits for 99, puts the level back, and takes nothing else', () => {
+    const g = maxed(); const w = 'woodcutting' as const
+    g.s.xp[w] = xpFor(99) - 1; g.dirty(); expect(g.startAgain(w).ok).toBe(false)
+    g.addXp(w, 50); g.putBack('cape_woodcutting', 1); g.s.mastery[ACTIVITIES.find((a) => a.skill === w)!.id] = 5000
+    const total = g.total(), life = g.totalXp(), pts = g.talentPoints(), rate = g.mod('xp.woodcutting'), all = g.mod('xp.all'), chests = g.count('casket_4')
+    expect(g.startAgain(w).ok).toBe(true)
+    expect(g.level(w)).toBe(1); expect(g.ever(w)).toBe(99); expect(g.total()).toBe(total); expect(g.totalXp()).toBeCloseTo(life, 3); expect(g.talentPoints()).toBe(pts)
+    expect(g.mod('xp.woodcutting')).toBeCloseTo(rate + 8); expect(g.mod('xp.all')).toBeCloseTo(all + 0.3); expect(g.count('casket_4')).toBe(chests + 1)
+    expect(g.canEquip('cape_woodcutting').ok).toBe(true); expect(g.meets({ skills: { woodcutting: 99 } })).toBe(true)
+    const hard = ACTIVITIES.filter((a) => a.skill === w).sort((a, b) => b.level - a.level)[0]
+    expect(g.canDo(hard).ok).toBe(false)
+  })
+  it('gives no second cape, still goes on to 200, and stops at five', () => {
+    const g = maxed(), k = 'fishing' as const
+    for (let i = 1; i <= 5; i++) { expect(g.startAgain(k).ok).toBe(true); const c = g.count('cape_fishing'); g.addXp(k, xpFor(99)); expect(g.level(k)).toBe(99); expect(g.count('cape_fishing')).toBe(c) }
+    expect(g.s.dawns.fishing).toBe(5); expect(g.startAgain(k).ok).toBe(false); expect(g.measure('dawns')).toBe(5)
+    expect(g.ever(k, TOP_LEVEL)).toBeGreaterThan(130); expect(g.shown(k)).toBeLessThan(g.ever(k, TOP_LEVEL))
+    g.addXp(k, xpFor(200)); expect(g.ever(k, TOP_LEVEL)).toBe(200); expect(g.count(LEGEND[k])).toBe(1)
+  })
+  it('stops what you were doing, and keeps a hero alive who starts on their hitpoints again', () => {
+    const g = arm(maxed()), foe = MONSTERS.find((m) => !m.boss && !m.slayer && g.meets(m.req))!
+    g.start({ kind: 'fight', id: foe.id, goal: 0 }); expect(g.startAgain('hitpoints').ok).toBe(true)
+    expect(g.s.task).toBeNull(); expect(g.s.fight).toBeNull(); expect(g.level('hitpoints')).toBe(10); expect(g.s.hp).toBeGreaterThan(0); expect(g.s.hp).toBeLessThanOrEqual(g.maxHp())
+  })
+  it('is kept in a save, and older saves open without it', () => {
+    const g = maxed(); g.startAgain('mining'); const back = new Game(repair(JSON.parse(JSON.stringify(g.s))))
+    expect(back.s.dawns).toEqual({ mining: 1 }); expect(back.ever('mining')).toBe(99); expect(back.level('mining')).toBe(1)
+    const old = JSON.parse(JSON.stringify(maxed().s)); delete old.dawns; delete old.past; delete old.xp.taming; delete old.xp.summoning
+    const o = new Game(repair(old)); expect(o.s.dawns).toEqual({}); expect(o.level('taming')).toBe(1); expect(o.total()).toBe((SKILL_IDS.length - 2) * 99 + 2)
+    expect(repair({ ...old, dawns: { mining: 900, nonsense: 3 }, past: { mining: -4 } }).dawns).toEqual({ mining: 5 })
   })
 })

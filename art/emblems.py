@@ -173,6 +173,8 @@ SKILLS = {
     'tinkering': ('#8a6a3a', [('gears', .7, dict(at=(-.14, .12))), ('clockwork', .6, dict(at=(.18, -.12)))]),
     'inscription': ('#6a5a42', [('parchment', .74, dict(at=(-.08, 0))), ('ink', .5, dict(at=(.24, .2)))]),
     'minstrelsy': ('#a0344a', [('maple_lute', .92, dict(at=(0, 0)))]),
+    'taming': ('#5f8a4a', [('horn_whistle', .84, dict(at=(-.08, .1))), ('soft_tuft', .5, dict(at=(.26, -.24)))]),
+    'summoning': ('#4a3a98', [('singing_stone', .9, dict(at=(0, 0)))]),
     'attack': ('#a03a28', [('runic_sword', .94, dict(at=(0, 0)))]),
     'strength': ('#34704a', [('runic_warhammer', .94, dict(at=(0, 0)))]),
     'defence': ('#3f63a0', [('runic_shield', .82, dict(at=(0, 0)))]),

@@ -66,7 +66,7 @@ export function canRaise(g: Game, id: string): Ok {
   if (!c.ok) return c
   if (!w) return no('It is finished')
   for (const [i, n] of w.cost) if (given(g, id, i) < n) return no(`Still needs ${(n - given(g, id, i)).toLocaleString('en-GB')} ${ITEMS[i].name}`)
-  if (g.level(w.skill) < w.level) return no(`Needs ${SKILL[w.skill].name} ${w.level}`)
+  if (g.ever(w.skill) < w.level) return no(`Needs ${SKILL[w.skill].name} ${w.level}`)
   if (g.s.gold < w.gold) return no(`Needs ${w.gold.toLocaleString('en-GB')} gold`)
   return yes
 }
@@ -188,7 +188,7 @@ export function huntWon(g: Game, rank: number) {
 export const huntReward = (rank: number) => HUNT_MARKS.includes(rank)
 
 // ---------------------------------------------------------------- past level 200
-export const laurels = (g: Game, k: SkillId) => Math.max(0, Math.floor((g.s.xp[k] - xpFor(TOP_LEVEL)) / LAUREL_XP))
+export const laurels = (g: Game, k: SkillId) => Math.max(0, Math.floor((g.life(k) - xpFor(TOP_LEVEL)) / LAUREL_XP))
 export const laurelsTotal = (g: Game) => SKILL_IDS.reduce((t, k) => t + laurels(g, k), 0)
-export const laurelPct = (g: Game, k: SkillId) => { const x = g.s.xp[k] - xpFor(TOP_LEVEL); return x < 0 ? 0 : ((x % LAUREL_XP) / LAUREL_XP) * 100 }
+export const laurelPct = (g: Game, k: SkillId) => { const x = g.life(k) - xpFor(TOP_LEVEL); return x < 0 ? 0 : ((x % LAUREL_XP) / LAUREL_XP) * 100 }
 export { WORKS_TOTAL }

@@ -6,7 +6,7 @@ export const RARITIES: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legend
 export type SkillId =
   | 'woodcutting' | 'mining' | 'fishing' | 'foraging' | 'hunter' | 'archaeology' | 'farming' | 'thieving' | 'cartography'
   | 'beekeeping' | 'ranching' | 'diving' | 'stargazing' | 'sailing'
-  | 'tailoring' | 'brewing' | 'glassblowing' | 'enchanting' | 'tinkering' | 'inscription' | 'minstrelsy'
+  | 'tailoring' | 'brewing' | 'glassblowing' | 'enchanting' | 'tinkering' | 'inscription' | 'minstrelsy' | 'taming' | 'summoning'
   | 'firemaking' | 'cooking' | 'smithing' | 'fletching' | 'crafting' | 'herblore' | 'runecrafting' | 'construction'
   | 'attack' | 'strength' | 'defence' | 'hitpoints' | 'ranged' | 'magic' | 'prayer' | 'slayer'
 
@@ -81,6 +81,8 @@ export interface ItemDef {
   buff?: { mods: Mods; minutes: number; text: string }
   /** prayer points restored, statuses removed */
   use?: { faith?: number; cure?: string[]; heal?: number }
+  /** a spirit: in battle it strikes too, every so many seconds, for this percent of your own largest hit */
+  ally?: { every: number; hit: number }
   opens?: string
   /** pressed into the Enchanter's Table: which socket it fits, and what rank 1 gives */
   sigil?: { socket: 'blade' | 'ward' | 'craft'; mods: Mods; text: string }
@@ -92,7 +94,7 @@ export interface ItemDef {
   uses?: string[]
   untradeable?: boolean
 }
-export type ItemType = 'resource' | 'bar' | 'weapon' | 'armour' | 'jewellery' | 'ammo' | 'tool' | 'food' | 'potion' | 'rune' | 'seed' | 'herb' | 'bones' | 'gem' | 'relic' | 'treasure' | 'tome' | 'token' | 'drink' | 'scroll' | 'sigil'
+export type ItemType = 'resource' | 'bar' | 'weapon' | 'armour' | 'jewellery' | 'ammo' | 'tool' | 'food' | 'potion' | 'rune' | 'seed' | 'herb' | 'bones' | 'gem' | 'relic' | 'treasure' | 'tome' | 'token' | 'drink' | 'scroll' | 'sigil' | 'spirit'
 
 // ---------------------------------------------------------------- loot
 export interface Drop {

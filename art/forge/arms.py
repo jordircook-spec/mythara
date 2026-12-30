@@ -636,7 +636,7 @@ def the_reprise():
 
 
 LEGENDS2 = {'beekeeping': ('queens_sting', queens_sting), 'ranching': ('bellwether', bellwether), 'diving': ('fathomless', fathomless), 'stargazing': ('long_look', long_look), 'sailing': ('anchorfall', anchorfall), 'tailoring': ('last_stitch', last_stitch),
-            'brewing': ('last_orders', last_orders), 'glassblowing': ('breath_of_glass', breath_of_glass), 'enchanting': ('ninefold', ninefold), 'tinkering': ('perpetua', perpetua), 'inscription': ('final_word', final_word), 'minstrelsy': ('the_reprise', the_reprise)}
+            'brewing': ('last_orders', last_orders), 'glassblowing': ('breath_of_glass', breath_of_glass), 'enchanting': ('ninefold', ninefold), 'tinkering': ('perpetua', perpetua), 'inscription': ('final_word', final_word), 'minstrelsy': ('the_reprise', the_reprise)}  # taming and summoning have theirs in menagerie.py
 CROSS = {'hand_crossbow': ('pine', 'bronze', .8, False, 0), 'oak_crossbow': ('oak', 'iron', 1, False, 0), 'steel_arbalest': ('maple', 'steel', 1.05, False, 1), 'yew_repeater': ('yew', 'mithril', 1, True, 1),
          'runic_arbalest': ('magic', 'runic', 1.05, False, 3), 'dragon_arbalest': ('corrupted', 'dragon', 1.1, False, 2), 'star_arbalest': ('world', 'star', 1.1, False, 3)}
 CHAK = {'throwing_ring': ('bronze', 0), 'iron_chakram': ('iron', 1), 'mithril_chakram': ('mithril', 2), 'runic_chakram': ('runic', 3), 'ancient_chakram': ('ancient', 4), 'moon_chakram': ('celestial', 6), 'void_chakram': ('abyssal', 5)}
