@@ -1,0 +1,12 @@
+{
+ "reminders": {
+  "display": "prompt"
+ },
+ "owned": {
+  "ids": []
+ },
+ "products": {
+  "products": []
+ },
+ "choices": "failed: Your advert choices could not be opened"
+}

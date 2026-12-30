@@ -1,0 +1,37 @@
+03:37:24 iphone home: up after 753 ms, painted after 10 s
+03:37:43 iphone skill-fishing: up after 1263 ms, painted after 10 s
+03:38:00 iphone combat: up after 842 ms, painted after 9 s
+03:38:18 iphone world: up after 1095 ms, painted after 11 s
+03:38:34 iphone kingdoms: up after 993 ms, painted after 9 s
+03:38:51 iphone scores: up after 1093 ms, painted after 10 s
+03:39:07 iphone options: up after 1029 ms, painted after 9 s
+03:39:25 iphone lamp: up after 984 ms, painted after 10 s
+{
+ "reminders": {
+  "display": "prompt"
+ },
+ "owned": {
+  "ids": []
+ },
+ "products": {
+  "products": []
+ },
+ "choices": "failed: Your advert choices could not be opened"
+}
+['CapacitorStorage.drawn', 'CapacitorStorage.owned', 'CapacitorStorage.starmend.backup.0', 'CapacitorStorage.starmend.backup.1', 'CapacitorStorage.starmend.backup.2', 'CapacitorStorage.starmend.backup.at', 'CapacitorStorage.starmend.save', 'CapacitorStorage.tried']
+03:44:48 ipad home: up after 7962 ms, painted after 23 s
+03:45:25 ipad world: up after 1057 ms, painted after 17 s
+03:45:58 ipad lamp: up after 860 ms, painted after 19 s
+{
+ "reminders": {
+  "display": "prompt"
+ },
+ "owned": {
+  "ids": []
+ },
+ "products": {
+  "products": []
+ },
+ "choices": "failed: Your advert choices could not be opened"
+}
+['CapacitorStorage.drawn', 'CapacitorStorage.owned', 'CapacitorStorage.starmend.backup.0', 'CapacitorStorage.starmend.backup.1', 'CapacitorStorage.starmend.backup.2', 'CapacitorStorage.starmend.backup.at', 'CapacitorStorage.starmend.save', 'CapacitorStorage.tried']

@@ -1,0 +1,159 @@
+REWARD: the advert says it is done
+Test Case '-[AdvertTests.AdvertTests testAnAdvertFillsTheLamp]' passed (87.422 seconds).
+Test Case '-[AdvertTests.AdvertTests testOnItsSide]' passed (45.892 seconds).
+Test Suite 'AdvertTests.xctest' passed at 2026-12-30 03:36:50.287.
+Test Suite 'AdvertTests' passed at 2026-12-30 03:36:50.286.
+Test Suite 'All tests' passed at 2026-12-30 03:36:50.288.
+----
+    t =      nans Interface orientation changed to Portrait
+    t =     0.00s Start Test at 2026-12-30 03:34:36.971
+    t =    40.18s Waiting 120.0s for Button (First Match) to exist
+    t =    43.73s Added attachment named 'advert-1-before'
+    t =    43.74s Tap Button (First Match)
+    t =    45.42s Waiting 100.0s for Any (First Match) to exist
+    t =    69.70s Added attachment named 'advert-2-watched'
+    t =    70.07s Tap "Close Advertisement" Button
+    t =    84.06s Added attachment named 'advert-3-closed'
+    t =    84.08s Waiting 20.0s for "Watch an advert for 2 hours of oil" Button to exist
+    t =    85.59s Waiting 20.0s for StaticText (First Match) to exist
+    t =    86.85s Tear Down
+    t =     0.00s Start Test at 2026-12-30 03:36:04.394
+    t =    13.18s Waiting 120.0s for "The Kingdoms" StaticText to exist
+    t =    15.12s     Interface orientation changed to Landscape Right
+    t =    42.00s Added attachment named 'side-world'
+    t =    42.21s     Interface orientation changed to Portrait
+    t =    44.66s Tear Down
+----
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project /Users/runner/work/starmend/starmend/apps/ios/App/App.xcodeproj -scheme App -destination id=8EAD6859-92EA-4677-8095-6F38CFAA90A9 -derivedDataPath build "-only-testing:AdvertTests" -resultBundlePath build/advert-26.2.xcresult -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  StarmendNative: /Users/runner/work/starmend/starmend/apps/native @ local
+  Capacitor: /Users/runner/work/starmend/starmend/apps/ios/App/CapApp-SPM/symlinks/capacitor-ios @ local
+  CapacitorApp: /Users/runner/work/starmend/starmend/node_modules/@capacitor/app @ local
+  GoogleMobileAds: https://github.com/googleads/swift-package-manager-google-mobile-ads.git @ 13.13.0
+  CapacitorFilesystem: /Users/runner/work/starmend/starmend/node_modules/@capacitor/filesystem @ local
+  CapacitorHaptics: /Users/runner/work/starmend/starmend/node_modules/@capacitor/haptics @ local
+  IONFilesystemLib: https://github.com/ionic-team/ion-ios-filesystem.git @ 2.0.1
+  CapacitorLocalNotifications: /Users/runner/work/starmend/starmend/node_modules/@capacitor/local-notifications @ local
+  CapacitorShare: /Users/runner/work/starmend/starmend/node_modules/@capacitor/share @ local
+  GoogleUserMessagingPlatform: https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git @ 3.1.0
+  CapacitorPreferences: /Users/runner/work/starmend/starmend/node_modules/@capacitor/preferences @ local
+  CapApp-SPM: /Users/runner/work/starmend/starmend/apps/ios/App/CapApp-SPM @ local
+
+Writing result bundle at path:
+	/Users/runner/work/starmend/starmend/build/advert-26.2.xcresult
+
+2026-12-30 03:33:42.758740+0000 AdvertTests-Runner[21970:71027] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-30 03:34:36.967.
+Test Suite 'AdvertTests.xctest' started at 2026-12-30 03:34:36.968.
+Test Suite 'AdvertTests' started at 2026-12-30 03:34:36.968.
+Test Case '-[AdvertTests.AdvertTests testAnAdvertFillsTheLamp]' started.
+    t =     0.00s Start Test at 2026-12-30 03:34:36.971
+    t =     1.36s Set Up
+    t =     1.37s Open com.starmendgame.app
+    t =     1.37s     Launch com.starmendgame.app
+2026-12-30 03:35:01.058 xcodebuild[21123:68753] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-30 03:35:01.066 xcodebuild[21123:68753] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    33.93s         Setting up automation session
+    t =    36.24s         Wait for com.starmendgame.app to idle
+    t =    40.18s Waiting 120.0s for Button (First Match) to exist
+    t =    41.19s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    41.19s         Checking existence of `Button (First Match)`
+    t =    43.73s Added attachment named 'advert-1-before'
+    t =    43.74s Tap Button (First Match)
+    t =    43.74s     Wait for com.starmendgame.app to idle
+    t =    43.75s     Find the Button (First Match)
+    t =    43.92s     Check for interrupting elements affecting "Watch an advert for 2 hours of oil" Button
+    t =    44.32s     Synthesize event
+    t =    44.81s     Wait for com.starmendgame.app to idle
+    t =    45.42s Waiting 100.0s for Any (First Match) to exist
+    t =    46.48s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    46.49s         Checking existence of `Any (First Match)`
+    t =    48.25s Ignoring failure to get hierarchy for remote element in process 22926 (Error getting main window kAXErrorServerNotFound)
+    t =    49.21s         Capturing element debug description
+    t =    49.52s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    49.52s         Checking existence of `Any (First Match)`
+    t =    50.85s         Capturing element debug description
+    t =    51.48s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    51.48s         Checking existence of `Any (First Match)`
+    t =    52.58s         Capturing element debug description
+    t =    53.44s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    53.44s         Checking existence of `Any (First Match)`
+    t =    55.93s         Capturing element debug description
+    t =    56.48s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    56.48s         Checking existence of `Any (First Match)`
+    t =    58.87s         Capturing element debug description
+    t =    59.49s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    59.49s         Checking existence of `Any (First Match)`
+    t =    60.26s         Capturing element debug description
+    t =    60.50s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    60.50s         Checking existence of `Any (First Match)`
+REWARD: the advert says it is done
+    t =    69.70s Added attachment named 'advert-2-watched'
+    t =    69.71s Checking existence of `"Watch an advert for 2 hours of oil" Button`
+    t =    69.92s Checking existence of `Button (First Match)`
+    t =    69.98s Find the Button (First Match)
+    t =    70.07s Tap "Close Advertisement" Button
+    t =    70.07s     Wait for com.starmendgame.app to idle
+    t =    70.08s     Find the "Close Advertisement" Button
+    t =    70.12s     Check for interrupting elements affecting "Close Advertisement" Button
+    t =    70.26s     Synthesize event
+    t =    70.59s     Wait for com.starmendgame.app to idle
+    t =    75.78s Checking existence of `"Watch an advert for 2 hours of oil" Button`
+    t =    76.06s Find the "Watch an advert for 2 hours of oil" Button
+    t =    84.06s Added attachment named 'advert-3-closed'
+    t =    84.08s Waiting 20.0s for "Watch an advert for 2 hours of oil" Button to exist
+    t =    85.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Watch an advert for 2 hours of oil" Button`
+    t =    85.11s         Checking existence of `"Watch an advert for 2 hours of oil" Button`
+    t =    85.33s Find the "Watch an advert for 2 hours of oil" Button
+    t =    85.59s Waiting 20.0s for StaticText (First Match) to exist
+    t =    86.62s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    86.63s         Checking existence of `StaticText (First Match)`
+    t =    86.85s Tear Down
+Test Case '-[AdvertTests.AdvertTests testAnAdvertFillsTheLamp]' passed (87.422 seconds).
+Test Case '-[AdvertTests.AdvertTests testOnItsSide]' started.
+    t =     0.00s Start Test at 2026-12-30 03:36:04.394
+    t =     0.02s Set Up
+    t =     0.03s Open com.starmendgame.app
+    t =     0.03s     Launch com.starmendgame.app
+    t =     0.03s         Terminate com.starmendgame.app:22643
+2026-12-30 03:36:05.554 xcodebuild[21123:68753] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-30 03:36:05.554 xcodebuild[21123:68753] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.59s         Setting up automation session
+    t =     7.04s         Wait for com.starmendgame.app to idle
+    t =    13.18s Waiting 120.0s for "The Kingdoms" StaticText to exist
+    t =    14.22s     Checking `Expect predicate `existsNoRetry == 1` for object "The Kingdoms" StaticText`
+    t =    14.22s         Checking existence of `"The Kingdoms" StaticText`
+    t =    14.77s Setting device orientation to Landscape Left
+    t =    14.78s     Device orientation changed to Landscape Left
+    t =    15.12s     Interface orientation changed to Landscape Right
+    t =    15.13s     Wait for com.starmendgame.app to idle
+    t =    42.00s Added attachment named 'side-world'
+    t =    42.01s Setting device orientation to Portrait
+    t =    42.15s     Device orientation changed to Portrait
+    t =    42.21s     Interface orientation changed to Portrait
+    t =    42.24s     Wait for com.starmendgame.app to idle
+    t =    44.66s Tear Down
+Test Case '-[AdvertTests.AdvertTests testOnItsSide]' passed (45.892 seconds).
+Test Suite 'AdvertTests' passed at 2026-12-30 03:36:50.286.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 133.314 (133.318) seconds
+Test Suite 'AdvertTests.xctest' passed at 2026-12-30 03:36:50.287.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 133.314 (133.320) seconds
+Test Suite 'All tests' passed at 2026-12-30 03:36:50.288.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 133.314 (133.322) seconds
+2026-12-30 03:36:51.666 xcodebuild[21123:68753] [MT] IDETestOperationsObserverDebug: 199.112 elapsed -- Testing started completed.
+2026-12-30 03:36:51.666 xcodebuild[21123:68753] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 03:36:51.666 xcodebuild[21123:68753] [MT] IDETestOperationsObserverDebug: 199.112 sec, +199.112 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/starmend/starmend/build/advert-26.2.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+ADVERT: {"late":false,"state":"earned","asked":1798601722,"told":true,"showing":21,"finding":7}

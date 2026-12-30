@@ -1,0 +1,172 @@
+2026-12-30 03:32:05.151352+0000 App[18512:62768] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-30 03:32:05.943756+0000 App[18512:62768] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No suc2026-12-30 03:32:05.974246+0000 App[18512:61726] [Process] WebContent process (0x1100ec0c0) took 1.746201 seconds to launch
+APPROVED: it turned up by itself
+PRICES: £4.99 £2.99 £0.99
+Test Case '-[ShopTests.ShopTests testAskingAParent]' passed (13.743 seconds).
+Test Case '-[ShopTests.ShopTests testBuying]' passed (31.063 seconds).
+Test Case '-[ShopTests.ShopTests testRestoring]' passed (2.771 seconds).
+Test Suite 'All tests' passed at 2026-12-30 03:32:55.654.
+Test Suite 'ShopTests.xctest' passed at 2026-12-30 03:32:55.653.
+Test Suite 'ShopTests' passed at 2026-12-30 03:32:55.651.
+----
+----
+⚡️  TO JS undefined
+⚡️  To Native ->  Shop buy 100916361
+⚡️  TO JS {"state":"pending"}
+⚡️  TO JS {"id":"com.starmendgame.looks","gone":false}
+⚡️  To Native ->  Shop owned 100916362
+⚡️  TO JS {"ids":["com.starmendgame.looks"]}
+⚡️  To Native ->  Preferences set 100916363
+⚡️  TO JS undefined
+APPROVED: it turned up by itself
+Test Case '-[ShopTests.ShopTests testAskingAParent]' passed (13.743 seconds).
+Test Case '-[ShopTests.ShopTests testBuying]' started.
+2026-12-30 03:32:22.348932+0000 App[18512:63205] [ResourceLoadStatistics] WebContent[19009] Unable to hide query parameters from script (missing data)
+2026-12-30 03:32:23.059235+0000 App[18512:63205] [ResourceLoadStatistics] WebContent[19009] Unable to hide query parameters from script (missing data)
+⚡️  To Native ->  Shop owned 100916364
+⚡️  To Native ->  Shop products 100916365
+⚡️  TO JS {"products":[{"name":"Lantern Keeper","price":"£4.99","id":"com.starmendgame.keeper"},{"name":"Three More Heroes","price":"£2.99","id":"com.starmendgame.looks"},{"price":"£0.99","name":"Leave a Tip","id":"com.starmendgame.tip"}]}
+⚡️  TO JS {"ids":[]}
+⚡️  To Native ->  Preferences set 100916366
+⚡️  TO JS undefined
+PRICES: £4.99 £2.99 £0.99
+⚡️  To Native ->  Preferences set 100916367
+⚡️  TO JS undefined
+⚡️  To Native ->  Shop buy 100916368
+⚡️  TO JS {"state":"bought"}
+⚡️  To Native ->  Shop owned 100916369
+⚡️  TO JS {"ids":["com.starmendgame.keeper"]}
+⚡️  To Native ->  Preferences set 100916370
+⚡️  TO JS undefined
+⚡️  To Native ->  Preferences set 100916371
+⚡️  TO JS undefined
+2026-12-30 03:32:35.836676+0000 App[18512:63205] [ResourceLoadStatistics] WebContent[19009] Unable to hide query parameters from script (missing data)
+2026-12-30 03:32:35.894009+0000 App[18512:61726] [RTILog] -[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 6D4943E3-6D2D-4E7A-B28C-2EC779EB6609
+⚡️  WebView loaded
+⚡️  To Native ->  Preferences keys 53229943
+⚡️  TO JS {"keys":["starmend.backup.0","starmend.backup.at","starmend.save","drawn","owned","tried"]}
+⚡️  To Native ->  Preferences get 53229944
+⚡️  To Native ->  Preferences get 53229945
+⚡️  TO JS ⚡️  To Native ->  Preferences get 53229946
+{"value":"1y3klts|{\"v\":1,\"id\":\"7pcyudwvmy9kww8q\",\"name\":\"Pip\",\"look\":{\"skin\":0,\"hair\":1,\"hairColour\":2,\"tunic\":0,\"trim\":0,\"frame\":\"plain\",\"banner\":\"hearthmere\",\"title\":\"\"},\"created\":1798601532218,\"clock\":700,\"last\":1
+⚡️  TO JS {"value":"1"}
+⚡️  TO JS {"value":"lf9bwx|{\"v\":1,\"id\":\"7pcyudwvmy9kww8q\",\"name\":\"Pip\",\"look\":{\"skin\":0,\"hair\":1,\"hairColour\":2,\"tunic\":0,\"trim\":0,\"frame\":\"plain\",\"banner\":\"hearthmere\",\"title\":\"\"},\"created\":1798601532218,\"clock\":23441,\"last\":
+⚡️  To Native ->  Preferences get 53229947
+⚡️  TO JS {"value":"[\"com.starmendgame.keeper\"]"}
+⚡️  To Native ->  Shop owned 53229948
+⚡️  To Native ->  Shop addListener 53229949
+⚡️  To Native ->  App addListener 53229950
+⚡️  To Native ->  App addListener 53229951
+⚡️  To Native ->  LocalNotifications getPending 53229952
+⚡️  To Native ->  Preferences get 53229953
+⚡️  TO JS {"value":null}
+⚡️  To Native ->  Preferences get 53229954
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  TO JS {"value":null}
+⚡️  To Native ->  LocalNotifications checkPermissions 53229955
+⚡️  TO JS {"display":"prompt"}
+⚡️  To Native ->  Preferences set 53229956
+⚡️  TO JS undefined
+⚡️  To Native ->  Preferences set 53229957
+⚡️  To Native ->  Shop owned 53229958
+⚡️  TO JS undefined
+⚡️  To Native ->  Preferences set 53229959
+⚡️  TO JS undefined
+⚡️  To Native ->  Preferences set 53229960
+⚡️  TO JS undefined
+2026-12-30 03:32:36.104877+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+⚡️  TO JS {"ids":["com.starmendgame.keeper"]}
+2026-12-30 03:32:36.127116+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:36.127541+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:36.127888+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+⚡️  To Native ->  ⚡️  TO JS {"ids":["com.starmendgame.keeper"]}
+Preferences set 53229961
+2026-12-30 03:32:36.190847+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+⚡️  TO JS undefined
+2026-12-30 03:32:36.191950+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:36.193057+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:36.194220+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:36.195264+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:36.196162+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+⚡️  To Native ->  Shop owned 53229962
+⚡️  To Native ->  Shop products 53229963
+⚡️  To Native ->  Preferences set 53229964
+⚡️  TO JS undefined
+⚡️  TO JS {"ids":["com.starmendgame.keeper"]}
+⚡️  TO JS {"products":[{"name":"Lantern Keeper","price":"£4.99","id":"com.starmendgame.keeper"},{"price":"£0.99","name":"Leave a Tip","id":"com.starmendgame.tip"},{"price":"£2.99","name":"Three More Heroes","id":"com.starmendgame.looks"}]}
+⚡️  To Native ->  Shop products 53229965
+⚡️  To Native ->  Preferences set 53229966
+⚡️  TO JS undefined
+⚡️  To Native ->  Preferences set 53229967
+⚡️  TO JS undefined
+⚡️  TO JS {"products":[{"price":"£4.99","name":"Lantern Keeper","id":"com.starmendgame.keeper"},{"name":"Leave a Tip","price":"£0.99","id":"com.starmendgame.tip"},{"price":"£2.99","name":"Three More Heroes","id":"com.starmendgame.looks"}]}
+⚡️  To Native ->  Preferences set 53229968
+⚡️  TO JS undefined
+2026-12-30 03:32:37.831595+0000 App[18512:63205] [ResourceLoadStatistics] WebContent[19009] Unable to hide query parameters from script (missing data)
+2026-12-30 03:32:37.851202+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:37.851608+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:37.852330+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:37.852987+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:37.853619+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:38.548920+0000 App[18512:63205] [ResourceLoadStatistics] WebContent[19009] Unable to hide query parameters from script (missing data)
+⚡️  To Native ->  Shop buy 53229969
+⚡️  To Native ->  Shop products 53229970
+⚡️  TO JS {"products":[{"name":"Lantern Keeper","id":"com.starmendgame.keeper","price":"£4.99"},{"name":"Three More Heroes","id":"com.starmendgame.looks","price":"£2.99"},{"name":"Leave a Tip","id":"com.starmendgame.tip","price":"£0.99"}]}
+⚡️  TO JS {"state":"bought"}
+⚡️  To Native ->  Shop owned 53229971
+⚡️  TO JS {"ids":["com.starmendgame.keeper"]}
+⚡️  To Native ->  Preferences set 53229972
+⚡️  TO JS undefined
+⚡️  To Native ->  Shop buy 53229973
+⚡️  TO JS {"state":"bought"}
+⚡️  To Native ->  Shop owned 53229974
+⚡️  TO JS {"ids":["com.starmendgame.keeper"]}
+⚡️  To Native ->  Preferences set 53229975
+⚡️  TO JS undefined
+⚡️  To Native ->  Preferences set 53229976
+⚡️  TO JS undefined
+⚡️  TO JS {"id":"com.starmendgame.keeper","gone":true}
+⚡️  To Native ->  Shop owned 53229977
+⚡️  TO JS {"ids":[]}
+⚡️  To Native ->  Preferences set 53229978
+⚡️  TO JS undefined
+Test Case '-[ShopTests.ShopTests testBuying]' passed (31.063 seconds).
+Test Case '-[ShopTests.ShopTests testRestoring]' started.
+2026-12-30 03:32:53.348382+0000 App[18512:63205] [ResourceLoadStatistics] WebContent[19009] Unable to hide query parameters from script (missing data)
+2026-12-30 03:32:53.526949+0000 App[18512:63205] [com.apple.WebKit.WebContent] WebContent[19009] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 03:32:54.064960+0000 App[18512:63205] [ResourceLoadStatistics] WebContent[19009] Unable to hide query parameters from script (missing data)
+⚡️  To Native ->  Shop restore 53229979
+⚡️  To Native ->  Shop products 53229980
+⚡️  TO JS {"products":[{"price":"£4.99","name":"Lantern Keeper","id":"com.starmendgame.keeper"},{"name":"Three More Heroes","price":"£2.99","id":"com.starmendgame.looks"},{"price":"£0.99","name":"Leave a Tip","id":"com.starmendgame.tip"}]}
+⚡️  TO JS {"ids":[]}
+⚡️  To Native ->  Preferences set 53229981
+⚡️  TO JS undefined
+⚡️  To Native ->  Shop buy 53229982
+⚡️  TO JS {"state":"bought"}
+⚡️  To Native ->  Shop owned 53229983
+⚡️  TO JS {"ids":["com.starmendgame.looks"]}
+⚡️  To Native ->  Preferences set 53229984
+⚡️  TO JS undefined
+⚡️  To Native ->  Shop restore 53229985
+⚡️  TO JS {"ids":["com.starmendgame.looks"]}
+⚡️  To Native ->  Preferences set 53229986
+⚡️  TO JS undefined
+Test Case '-[ShopTests.ShopTests testRestoring]' passed (2.771 seconds).
+Test Suite 'ShopTests' passed at 2026-12-30 03:32:55.651.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 47.578 (47.584) seconds
+Test Suite 'ShopTests.xctest' passed at 2026-12-30 03:32:55.653.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 47.578 (47.587) seconds
+Test Suite 'All tests' passed at 2026-12-30 03:32:55.654.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 47.578 (47.589) seconds
+2026-12-30 03:32:57.662 xcodebuild[15548:53941] [MT] IDETestOperationsObserverDebug: 84.352 elapsed -- Testing started completed.
+2026-12-30 03:32:57.662 xcodebuild[15548:53941] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 03:32:57.662 xcodebuild[15548:53941] [MT] IDETestOperationsObserverDebug: 84.352 sec, +84.352 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/starmend/starmend/build/shop-26.2.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

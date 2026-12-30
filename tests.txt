@@ -1,0 +1,21 @@
+03:27:13 pretend iPhones: 26.2 8EAD6859-92EA-4677-8095-6F38CFAA90A9 26.5 0AA1F280-BBF7-4AF3-B47D-5C7929129639 26.4 1DBFB82D-53E0-4A46-86F6-37DB9494E676 
+03:30:11 shop-26.2: the phone is on
+03:33:14 buying, iOS 26.2: passed
+03:33:18 advert-26.2: the phone is on
+ADVERT: {"late":false,"state":"earned","asked":1798601722,"told":true,"showing":21,"finding":7}
+03:36:57 advert, iOS 26.2: passed
+2026-12-30 03:32:05.151352+0000 App[18512:62768] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}
+2026-12-30 03:32:05.943756+0000 App[18512:62768] [Client] Synchronous remote object proxy returned error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.commcenter.coretelephony.xpc was invalidated: Connection init failed at lookup with error 3 - No suc2026-12-30 03:32:05.974246
+ADVERT: {"late":false,"state":"earned","asked":1798601722,"told":true,"showing":21,"finding":7}
+APPROVED: it turned up by itself
+PRICES: £4.99 £2.99 £0.99
+REWARD: the advert says it is done
+Test Case '-[AdvertTests.AdvertTests testAnAdvertFillsTheLamp]' passed (87.422 seconds).
+Test Case '-[AdvertTests.AdvertTests testAnAdvertFillsTheLamp]' started.
+Test Case '-[AdvertTests.AdvertTests testOnItsSide]' passed (45.892 seconds).
+Test Case '-[AdvertTests.AdvertTests testOnItsSide]' started.
+Test Case '-[ShopTests.ShopTests testAskingAParent]' passed (13.743 seconds).
+Test Case '-[ShopTests.ShopTests testBuying]' passed (31.063 seconds).
+Test Case '-[ShopTests.ShopTests testBuying]' started.
+Test Case '-[ShopTests.ShopTests testRestoring]' passed (2.771 seconds).
+Test Case '-[ShopTests.ShopTests testRestoring]' started.

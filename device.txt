@@ -1,0 +1,42 @@
+** BUILD SUCCEEDED **
+----
+ProcessInfoPlistFile /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/Info.plist /Users/runner/work/starmend/starmend/apps/ios/App/App/Info.plist (in target 'App' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    builtin-infoPlistUtility /Users/runner/work/starmend/starmend/apps/ios/App/App/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/starmend/starmend/build/Build/Intermediates.noindex/App.build/Release-iphoneos/App.build/Base.lproj/LaunchScreen-SBPartialInfo.plist -additionalcontentfile /Users/runner/work/starmend/starmend/build/Build/Intermediates.noindex/App.build/Release-iphoneos/App.
+
+ExtractAppIntentsMetadata (in target 'App' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain --module-name App --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.starmendgame.app --output /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/Ap
+2026-12-30 03:26:08.365 appintentsmetadataprocessor[10536:36724] Starting appintentsmetadataprocessor export
+2026-12-30 03:26:08.370 appintentsmetadataprocessor[10536:36724] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/App --scan-folder /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/Frameworks --scan-folder /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/PlugIns --scan-folder /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/SystemExtensions --scan-folder /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/Extensions --platform ipho
+Ignoring --strip-bitcode because --sign was not passed
+
+GenerateDSYMFile /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app.dSYM /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/App (in target 'App' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/App -o /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app.dSYM
+
+AppIntentsSSUTraining (in target 'App' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app/Info.plist --temp-dir-path /Users/runner/work/starmend/starmend/build/Build/Intermediates.noindex/App.build/Release-iphoneos/App.build/ssu --bundle-id com.starmendgame.app --product-path /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app --extracted-metadata-path /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App
+2026-12-30 03:26:08.439 appintentsnltrainingprocessor[10543:36741] Parsing options for appintentsnltrainingprocessor
+2026-12-30 03:26:08.440 appintentsnltrainingprocessor[10543:36741] Starting AppIntents SSU YAML Generation
+2026-12-30 03:26:08.482 appintentsnltrainingprocessor[10543:36741] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    builtin-RegisterExecutionPolicyException /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app
+
+Validate /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    builtin-validationUtility /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app -validate-for-store -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    /usr/bin/touch -c /Users/runner/work/starmend/starmend/build/Build/Products/Release-iphoneos/App.app
+
+** BUILD SUCCEEDED **
+

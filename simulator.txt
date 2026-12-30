@@ -1,0 +1,42 @@
+** TEST BUILD SUCCEEDED **
+----
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/Frameworks
+
+Copy /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'AdvertTests' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/Frameworks
+
+Copy /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'AdvertTests' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/Frameworks
+
+Copy /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'AdvertTests' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/Frameworks
+
+CodeSign /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/PlugIns/AdvertTests.xctest (in target 'AdvertTests' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/PlugIns/AdvertTests.xctest
+
+CodeSign /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app (in target 'AdvertTests' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app
+/Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app: replacing existing signature
+
+RegisterExecutionPolicyException /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/PlugIns/AdvertTests.xctest (in target 'AdvertTests' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    builtin-RegisterExecutionPolicyException /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/PlugIns/AdvertTests.xctest
+
+Touch /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/PlugIns/AdvertTests.xctest (in target 'AdvertTests' from project 'App')
+    cd /Users/runner/work/starmend/starmend/apps/ios/App
+    /usr/bin/touch -c /Users/runner/work/starmend/starmend/build/Build/Products/Debug-iphonesimulator/AdvertTests-Runner.app/PlugIns/AdvertTests.xctest
+
+** TEST BUILD SUCCEEDED **
+
