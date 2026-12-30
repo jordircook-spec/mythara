@@ -7,7 +7,7 @@ import { defineConfig, type Plugin } from 'vite'
 const offline = (): Plugin => { let dist = 'dist'; return {
   name: 'offline', apply: 'build', configResolved(c) { dist = c.build.outDir },
   closeBundle() {
-    const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.slice(dist.length + 1)).filter((f) => f !== 'sw.js' && !f.startsWith('.')).sort()
+    const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.slice(dist.length + 1)).filter((f) => f !== 'sw.js' && f !== 'share.jpg' && !f.startsWith('.')).sort()
     const sum = createHash('sha256'); for (const f of files) sum.update(f).update(readFileSync(`${dist}/${f}`))
     const core = files.filter((f) => /^(index\.html|assets\/.*\.(js|css)|assets\/.*latin-\d.*woff2|manifest)/.test(f)).map((f) => (f === 'index.html' ? './' : `./${f}`))
     const rest = files.map((f) => `./${f}`).filter((f) => f !== './index.html' && !core.includes(f))
