@@ -3,10 +3,11 @@
 set -euo pipefail
 app="$1"; save="$2"; out="$3"; id=com.starmendgame.app; mkdir -p "$out"; blank=''
 pick() { xcrun simctl list devices available | grep -E "$1" | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'; }
-# these Macs paint a page in squares, slowly: look again until two pictures in a row are as good as the same, and neither is nearly empty
+# A brand-new pretend iPad can take minutes to show a page that is ready: 35 out of 35 did in the end, one after more than four minutes.
+# These Macs also paint a page in squares, slowly: look again until two pictures in a row are as good as the same, and neither is nearly empty
 settle() {
   local was=0 now from=$SECONDS
-  while [ $((SECONDS - from)) -lt 240 ]; do
+  while [ $((SECONDS - from)) -lt 600 ]; do
     sleep 4; xcrun simctl io "$1" screenshot "$2" 2> /dev/null; now=$(($(wc -c < "$2")))
     [ "$now" -gt 600000 ] && [ $((now * 100)) -lt $((was * 102)) ] && [ $((now * 102)) -gt $((was * 100)) ] && return 0
     was=$now
@@ -34,7 +35,7 @@ PY
     said=''; for _ in $(seq 45); do said="$(xcrun simctl spawn "$on" defaults read "${prefs%.plist}" CapacitorStorage.drawn 2> /dev/null || true)"; [ "${said%% *}" = "$page" ] && break; sleep 2; done
     [ "${said%% *}" = "$page" ] || blank="$blank $name-$page"
     from=$SECONDS; how=''
-    # still nothing after four minutes: keep that picture and what the phone wrote down, say so, and see whether leaving and coming back
+    # still nothing after ten minutes: keep that picture and what the phone wrote down, say so, and see whether leaving and coming back
     # mends it, as a person would try. Then open the page once more.
     settle "$on" "$out/$name-$page.png" || {
       cp "$out/$name-$page.png" "$out/$name-$page-blank.png"; echo "::warning::$name $page was not painted after $((SECONDS - from)) s, so it was opened again"; why "$on" > "$out/$name-$page-blank.txt" 2>&1 || true
