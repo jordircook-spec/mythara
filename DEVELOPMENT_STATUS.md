@@ -55,6 +55,7 @@ Release 1. Counts come from `npm run validate`.
 - **Plans.** Any item that can be made has *Plan it*: the steps from raw materials, what must be bought, how long it takes, and one button that does them all.
 - **Everyday help.** Find anything (`/`), sell on sight, "do this first" and "to the next level" in the queue, keys for fighting (E, S, B), rare drops that grow likelier when overdue (up to three times), boss entrances, and a picture of your hero to share.
 - **No signal needed.** After the first visit the browser version is kept on the device and opens without a connection. A new version is picked up the next time there is one.
+- **On the Home Screen.** In a phone's or tablet's browser the game shows how to put itself on the Home Screen, step by step for the device it is on. On iPhone and iPad it carries the hero across, because Safari and the Home Screen keep separate saves. Inside another app, such as Instagram, it says to open Safari or Chrome instead.
 - **Saves.** Automatic, versioned, checksummed, three rolling backups, repair of damaged saves, export and import. On claude.ai the save also follows the player's account, and two devices never overwrite each other without asking.
 - **Sound.** Synthesised effects, and quiet music composed as it plays in six moods, each with its own volume. Animation can be switched off.
 - **Trailers.** Two 80 second films in `promo/`, one upright for iPhone and Android and one wide for PC. The places and creatures are the game's own models, filmed in three dimensions; the play is the real game; the music is a tune written for it, played by a sampled orchestra. `tools/trailer/make.sh` makes both again from nothing. `tools/publish-pages.sh` puts them on a page beside the game.
@@ -65,6 +66,7 @@ Release 1. Counts come from `npm run validate`.
 - `npm run test:buttons`: presses the buttons on every page and fails if one does nothing, breaks, or a page scrolls sideways. Long lists of the same thing are sampled.
 - `npm run test:devices`: 13 checks of one account on two devices.
 - `npm run test:offline`: the game opens again, hero and pictures included, with the connection gone.
+- `npm run test:homescreen`: 25 checks of moving a hero to the Home Screen, as an iPhone, an iPad, an Android phone, a Mac and a page inside another app.
 - `npm run test:moments`: the big cards (a kingdom raised, a chest opened, a constellation mended) can be seen on five sizes of screen.
 - `npm run test:hiscores`: the Hi Scores database on this machine, cheats included. `npm run test:scores`: the Hi Scores pages in a real browser.
 - `npm run test:clans`: the rules for clans, races and world events in a database on this machine, cheats included. `npm run test:together`: two phones in one clan, in a real browser. `node tests/upgrade.mjs <older hiscores.sql>`: names and scores live through an update of the database.

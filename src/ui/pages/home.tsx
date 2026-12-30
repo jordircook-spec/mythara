@@ -19,6 +19,7 @@ import { masteryProgress, progress, TOP_LEVEL } from '../../engine/xp'
 import { dur, fmt } from '../format'
 import { Art, Bar, Btn, Cell, Head, Icon, Panel } from '../kit'
 import { app, bump, go, open, saveNow, since } from '../store'
+import { HomeTip } from '../homescreen'
 import { ActivitySheet, SCENE } from './skill'
 import { QuestSheet, stepNeeds, stepText } from './quests'
 import { MonsterSheet } from './combat'
@@ -49,6 +50,7 @@ export function Home() {
       {q && <button type="button" class={`quest ${qp && g.questReady(q.id) ? 'ready' : ''}`} onClick={() => open(() => <QuestSheet q={q} />)}><Art k={NPC[q.giver].art} s={72} /><span><b>{q.name}</b><small>{qp && o ? stepNeeds(o) ? `${stepText(o)}. ${stepNeeds(o)}` : stepText(o) : q.blurb}</small>{qp && qp[1] > 1 && <Bar pct={(qp[0] / qp[1]) * 100} cls="mini gold" />}</span><i>{qp ? (g.questReady(q.id) ? <em>Ready</em> : 'Quest') : <em>New</em>}</i></button>}
       <div class="two">
         <div>
+          <HomeTip />
           <WhatsNew />
           {togetherOn() && s.scores && T.state && <Company />}
           {near.length > 0 && <Panel title="Nearly there"><div class="list">{near.map((n) => <button type="button" class="rowcard" key={n.text} onClick={n.go}><Art k={n.icon} s={42} /><span><b>{n.text}</b><small>{n.sub}</small><Bar pct={Math.min(100, n.pct)} cls="mini gold" /></span></button>)}</div></Panel>}

@@ -14,6 +14,7 @@ import { levelFor, TOP_LEVEL } from '../../engine/xp'
 const levelAt = (xp: number) => levelFor(xp, TOP_LEVEL)
 import { dur, fmt } from '../format'
 import { Art, artUrl, Btn, Cell, Gold, hasArt, Icon, rar } from '../kit'
+import { BeginTip } from '../homescreen'
 import { shell } from '../shell'
 import { app, begin, bump, go, heard, loadInto, saveNow, settle, toast } from '../store'
 import { FREE, HEROES } from './character'
@@ -30,6 +31,7 @@ export function Begin({ done }: { done: () => void }) {
         <label class="field">Your name<input id="begin-name" value={name} maxLength={20} placeholder="Adventurer" autoComplete="off" onInput={(e) => setName(e.currentTarget.value)} /></label>
         <div class="heroes">{HEROES.slice(0, FREE).map((h, i) => <button type="button" key={h} class={i === look ? 'on' : ''} aria-label={h} onClick={() => setLook(i)}><Art k={`people/hero_${i + 1}`} s={64} /></button>)}</div>
         <button class="btn gold huge" type="submit">Begin</button>
+        <BeginTip done={done} />
         {app.cloud === 'checking' && <small role="status">Looking for a game saved to your account…</small>}
         {code === null ? <button type="button" class="link" onClick={() => setCode('')}>I have a save code</button> : <div class="bring"><label class="field">Your save code<textarea id="begin-code" rows={3} value={code} placeholder="Paste a code that starts with STARMEND1" spellcheck={false} onInput={(e) => { setCode(e.currentTarget.value); setErr('') }} /></label>{err && <p class="no">{err}</p>}<Btn off={!code.trim()} onClick={bring}>Carry on from it</Btn></div>}
         <small>It keeps going when you close it. Up to 12 hours at first, longer later.</small>

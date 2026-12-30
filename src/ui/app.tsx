@@ -186,7 +186,7 @@ export function App() {
   useEffect(() => { void probe() }, [])
   if (app.otherTab) return <div class="block"><Art k="items/meridian_shard" s={96} /><h1>Playing somewhere else</h1><p>{app.otherTab === 'device' ? 'Another device has been playing this save. Two at once would overwrite each other, so this one has stepped aside.' : 'Starmend is open in another tab. Two at once would overwrite each other, so this one has stepped aside.'}</p><Btn kind="gold" onClick={() => location.reload()}>Play here instead</Btn></div>
   if (app.clash) return <Clash />
-  if (app.fresh) return <><Begin done={() => set((x) => x + 1)} /><Toasts /></>
+  if (app.fresh) return <><Begin done={() => set((x) => x + 1)} />{app.sheet?.()}<Toasts /></>
   const page = EXTRA[app.page] ?? (pages().find((n) => n.id === app.page) ?? NAV[0]).page
   const inTab = BOTTOM.includes(app.page) || (app.page === 'skill' && !['prayer', 'slayer'].includes(app.arg))
   return (

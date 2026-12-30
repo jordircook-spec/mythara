@@ -4,6 +4,7 @@ import { exportSave, importSave } from '../../engine/save'
 import { OIL_PCT, type Save } from '../../engine/state'
 import { full } from '../format'
 import { Btn, Head, Panel, Sheet } from '../kit'
+import { HomeRow } from '../homescreen'
 import { shell } from '../shell'
 import { app, applySettings, close, loadInto, open, restart, saveNow, toast, useGame } from '../store'
 
@@ -42,6 +43,7 @@ export function Options() {
         <p>{app.cloud === 'on' ? 'Saved on this device every few seconds, and to your Claude account about once a minute, so you can carry on from another device.' : app.cloud === 'checking' ? 'Looking for your account save…' : app.cloud === 'error' ? 'Saved on this device every few seconds. Your account copy could not be reached just now, so it has been left as it was.' : app.saver.store.works() ? shell.where === 'desktop' ? 'Saved on this computer every few seconds. A save code moves your hero anywhere: to another computer, a phone, or the browser version.' : shell.where === 'phone' ? 'Saved on this device every few seconds, and kept in your iCloud or computer backups. A save code moves your hero anywhere: to another phone, or to and from the browser version.' : 'Saved on this device every few seconds, in this browser. Copy a save code now and then if it matters to you: clearing the browser’s data clears the game too.' : shell.where === 'desktop' ? 'The computer is not letting the game store anything. The disk may be full. Copy a save code before you close the game.' : shell.where === 'phone' ? 'The phone is not letting the game store anything. It may be out of space. Copy a save code before you close the game.' : 'This browser is not letting the game store anything. Copy a save code before you close the page.'}</p>
         <div class="row"><Btn kind="gold" onClick={() => { saveNow(); const c = exportSave(g.s); setCode(c); navigator.clipboard?.writeText(c).then(() => toast({ tone: 'good', text: 'Save code copied' })).catch(() => {}) }}>Copy a save code</Btn></div>
         {code && <textarea id="save-out" readOnly rows={3} value={code} onFocus={(e) => e.currentTarget.select()} aria-label="Your save code" />}
+        <HomeRow />
         <h3>Load a save code</h3><textarea id="save-in" rows={3} placeholder="Paste a code that starts with STARMEND1" value={text} onInput={(e) => setText(e.currentTarget.value)} />{err && <p class="no">{err}</p>}<Btn off={!text.trim()} onClick={read}>Load it</Btn>
         {backups.length > 0 && <><h3>Earlier saves</h3><div class="list">{backups.map((b) => <div class="rowcard" key={b.slot}><span><b>{new Date(b.save.last).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</b><small>{b.save.name}, {full(Object.values(b.save.xp).reduce((x, y) => x + y, 0))} experience</small></span><Btn kind="sm" onClick={() => open(() => <Replace s={b.save} />)}>Go back to this</Btn></div>)}</div></>}
       </Panel>

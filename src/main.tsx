@@ -12,6 +12,7 @@ import './ui/style.css'
 import './ui/places.css'
 import './ui/together.css'
 import { App } from './ui/app'
+import { hold } from './ui/homescreen'
 import { keep } from './ui/offline'
 import { app, boot, start } from './ui/store'
 
@@ -21,5 +22,5 @@ if (__PHONE__) void import('./shell/phone').then((m) => m.ready()).catch(none).t
 else if (__DESK__) void import('./shell/desktop').then((m) => m.ready()).catch(none).then(go)
 else go()
 const root = document.getElementById('app')!
-const wait = setInterval(() => { if (!app.ready) return; clearInterval(wait); root.textContent = ''; render(<App />, root) }, 16)
+const wait = setInterval(() => { if (!app.ready) return; clearInterval(wait); root.textContent = ''; render(<App />, root); hold() }, 16)
 keep()
