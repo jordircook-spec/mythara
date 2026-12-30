@@ -18,8 +18,9 @@ export interface ShopPlugin {
 export type Watched = 'earned' | 'closed' | 'none' | 'refused'
 export interface AdvertPlugin {
   /** asks for consent where the law wants it, finds one advert, plays it, and says whether it was watched to the end.
-   *  late: the word that it was came after it had closed; finding and showing: how many seconds each took */
-  watch(o: { unit: string }): Promise<{ state: Watched; late?: boolean; finding?: number; showing?: number }>
+   *  late: the word that it was came after it had closed; told: Google said that it had closed, and the game did not have to look;
+   *  asked: when, in seconds since 1970; finding and showing: how many seconds each took */
+  watch(o: { unit: string }): Promise<{ state: Watched; late?: boolean; told?: boolean; asked?: number; finding?: number; showing?: number }>
   /** opens the consent choices again; shown is false where there are none to make */
   choices(): Promise<{ shown: boolean }>
 }

@@ -78,36 +78,37 @@ public class AdvertsPlugin: CAPPlugin, CAPBridgedPlugin, FullScreenContentDelega
         }
     }
 
-    public func adDidDismissFullScreenContent(_ advert: FullScreenPresentingAd) { closed() }
+    public func adDidDismissFullScreenContent(_ advert: FullScreenPresentingAd) { closed(told: true) }
     public func ad(_ advert: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { finish("none") }
 
     /// Google does not promise that word of the reward comes before word of the closing. Nobody who watched to the end goes without:
     /// a closed advert has two more seconds to say so.
-    private func closed() {
+    private func closed(told: Bool) {
         guard !closing, let call = waiting else { return }
         closing = true
         let before = earned
         Task { @MainActor in
             for _ in 0..<20 where !self.earned { try? await Task.sleep(nanoseconds: 100_000_000) }
             guard self.waiting === call else { return }
-            self.finish(self.earned ? "earned" : "closed", late: self.earned && !before)
+            self.finish(self.earned ? "earned" : "closed", late: self.earned && !before, told: told)
         }
     }
 
     /// Word of the closing has been known not to come at all, which would leave the button waiting for good. So this looks as well.
+    /// It is slow to say that an advert was left early (half a minute with nothing over the game), so that it can never cut one short.
     @MainActor
     private func follow(_ call: CAPPluginCall, on screen: UIViewController) async {
         var up = false, away = 0
-        while waiting === call, !closing, away < 3 {
+        while waiting === call, !closing, away < (earned ? 3 : 30) {
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             if screen.presentedViewController != nil { up = true; away = 0 } else if up { away += 1 }
         }
-        if waiting === call { closed() }
+        if waiting === call { closed(told: false) }
     }
 
-    private func finish(_ state: String, late: Bool = false) {
+    private func finish(_ state: String, late: Bool = false, told: Bool = true) {
         let now = Date()
-        waiting?.resolve(["state": state, "late": late, "finding": Int((shown ?? now).timeIntervalSince(asked)), "showing": shown.map { Int(now.timeIntervalSince($0)) } ?? 0])
+        waiting?.resolve(["state": state, "late": late, "told": told, "asked": Int(asked.timeIntervalSince1970), "finding": Int((shown ?? now).timeIntervalSince(asked)), "showing": shown.map { Int(now.timeIntervalSince($0)) } ?? 0])
         waiting = nil
         showing = nil
     }

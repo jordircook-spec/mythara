@@ -6,12 +6,17 @@ pick() { xcrun simctl list devices available | grep -E "$1" | head -1 | grep -oE
 # these Macs paint a page in squares, slowly: look again until two pictures in a row are as good as the same, and neither is nearly empty
 settle() {
   local was=0 now from=$SECONDS
-  while [ $((SECONDS - from)) -lt 420 ]; do
+  while [ $((SECONDS - from)) -lt 240 ]; do
     sleep 4; xcrun simctl io "$1" screenshot "$2" 2> /dev/null; now=$(($(wc -c < "$2")))
     [ "$now" -gt 600000 ] && [ $((now * 100)) -lt $((was * 102)) ] && [ $((now * 102)) -gt $((was * 100)) ] && return 0
     was=$now
   done
   return 1
+}
+# what the parts that draw the page were doing: whether they are alive, how busy, and what they complained of
+why() {
+  ps axo pid,etime,time,%cpu,rss,comm | grep -E "PID|WebKit|/App$|backboardd|SpringBoard" | grep -v grep | sed 's|/.*/||'; echo; uptime; echo
+  xcrun simctl spawn "$1" log show --last 6m --style compact --predicate '(process == "App" OR process CONTAINS "WebKit" OR process == "runningboardd") AND (eventMessage CONTAINS[c] "gpu" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "unresponsive" OR eventMessage CONTAINS[c] "visib" OR eventMessage CONTAINS[c] "suspend" OR eventMessage CONTAINS[c] "freez" OR eventMessage CONTAINS[c] "memory")' | cut -c1-330 | head -260
 }
 play() {
   local on="$1" name="$2" said from how; shift 2
@@ -29,9 +34,12 @@ PY
     said=''; for _ in $(seq 45); do said="$(xcrun simctl spawn "$on" defaults read "${prefs%.plist}" CapacitorStorage.drawn 2> /dev/null || true)"; [ "${said%% *}" = "$page" ] && break; sleep 2; done
     [ "${said%% *}" = "$page" ] || blank="$blank $name-$page"
     from=$SECONDS; how=''
-    # still nothing after seven minutes: keep that picture, say so, and open the page once more, to tell a slow Mac from a page that never paints
+    # still nothing after four minutes: keep that picture and what the phone wrote down, say so, and see whether leaving and coming back
+    # mends it, as a person would try. Then open the page once more.
     settle "$on" "$out/$name-$page.png" || {
-      cp "$out/$name-$page.png" "$out/$name-$page-blank.png"; echo "::warning::$name $page was not painted after $((SECONDS - from)) s, so it was opened again"; from=$SECONDS; how=' the second time'
+      cp "$out/$name-$page.png" "$out/$name-$page-blank.png"; echo "::warning::$name $page was not painted after $((SECONDS - from)) s, so it was opened again"; why "$on" > "$out/$name-$page-blank.txt" 2>&1 || true
+      xcrun simctl launch "$on" com.apple.Preferences > /dev/null 2>&1 || true; sleep 10; xcrun simctl launch "$on" "$id" > /dev/null; sleep 25
+      xcrun simctl io "$on" screenshot "$out/$name-$page-back.png" 2> /dev/null; from=$SECONDS; how=' the second time'
       xcrun simctl launch --terminate-running-process "$on" "$id" -CapacitorStorage.open "$page" > /dev/null
       settle "$on" "$out/$name-$page.png" || { blank="$blank $name-$page(never painted)"; how=' never'; }
     }
