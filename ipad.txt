@@ -1,0 +1,8 @@
+06:03:47 this Mac has 4 processors
+06:13:01 the iPhone has been played with
+06:25:39 round 1, mac1: booted in 247s; page up home 22765, seen after 157s; painted yes after 175s (3069596 bytes); beat 130s up visible 1032x1376 main 786x1299
+06:35:14 round 2, mac1: booted in 287s; page up home 16810, seen after 67s; painted yes after 85s (3103797 bytes); beat 55s up visible 1032x1376 main 786x1299
+06:44:17 round 3, mac1: booted in 306s; page up home 12542, seen after 47s; painted yes after 65s (3069123 bytes); beat 52s up visible 1032x1376 main 786x1299
+06:54:52 round 4, mac1: booted in 221s; page up home 58411, seen after 239s; painted yes after 252s (3075790 bytes); beat 90s up visible 1032x1376 main 786x1299
+07:02:52 round 5, mac1: booted in 190s; page up home 8394, seen after 86s; painted yes after 112s (3069598 bytes); beat 88s up visible 1032x1376 main 786x1299
+07:11:48 round 6, mac1: booted in 358s; page up never, seen after ?s; painted yes after 54s (3075004 bytes); beat 33s up visible 1032x1376 main 786x1299
