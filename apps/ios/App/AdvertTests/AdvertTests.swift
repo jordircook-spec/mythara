@@ -16,8 +16,10 @@ final class AdvertTests: XCTestCase {
         keep(app, "advert-1-before")
         watch.tap()
 
-        // a rewarded advert is about half a minute long, and leaving early earns nothing
-        sleep(45)
+        // a rewarded advert is about half a minute long, leaving early earns nothing, and a slow Mac can take a minute to begin: it says when it is done
+        let done = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'reward granted' OR label CONTAINS[c] 'reward earned'")).firstMatch
+        print("REWARD: \(done.waitForExistence(timeout: 100) ? "the advert says it is done" : "the advert never said it was done")")
+        sleep(3)
         keep(app, "advert-2-watched")
         let lit = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS '% experience' AND label BEGINSWITH '+'")).firstMatch
         let corners = [CGVector(dx: 0.945, dy: 0.085), CGVector(dx: 0.945, dy: 0.065), CGVector(dx: 0.945, dy: 0.03)]

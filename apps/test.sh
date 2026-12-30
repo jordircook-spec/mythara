@@ -15,14 +15,14 @@ for v, u in sorted(found, key=lambda f: ((26, 2) < f[0] < (26, 6), -f[0][0], -f[
 say() { echo "$(date -u +%H:%M:%S) $*"; }
 goes=0
 run() {
-  local what="$1" on="$2" name="$3" ok seen
+  local what="$1" on="$2" name="$3" ok seen prefs
   goes=$((goes + 1)); seen="$data/$name-seen-$goes" # a folder of its own each time: the pictures cannot be saved over old ones
   # from the beginning: nobody has played or bought anything on this phone
   { xcrun simctl boot "$on"; xcrun simctl bootstatus "$on" -b; xcrun simctl uninstall "$on" com.starmendgame.app; } < /dev/null > /dev/null 2>&1; say "$name: the phone is on"
   rm -rf "$data/$name.xcresult"
   xcodebuild test-without-building -project "$here/ios/App/App.xcodeproj" -scheme App -destination "id=$on" -derivedDataPath "$data" -only-testing:"$what" -resultBundlePath "$data/$name.xcresult" \
     -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600 < /dev/null > "$data/$name.log" 2>&1; ok=$?
-  { grep -E "Test (Case|Suite).*(passed|failed|skipped)|error:|^PRICES|^APPROVED|NO PRACTICE" "$data/$name.log" | sort -u; echo ----; tail -160 "$data/$name.log"; } | cut -c1-700 > "$out/$name.txt"
+  { grep -E "Test (Case|Suite).*(passed|failed|skipped)|error:|^PRICES|^APPROVED|^REWARD|NO PRACTICE" "$data/$name.log" | sort -u; echo ----; grep -E "^ +t = .*(Tap |Added|Waiting|Start Test|Tear Down|Interface)" "$data/$name.log"; echo ----; tail -160 "$data/$name.log"; } | cut -c1-700 > "$out/$name.txt"
   xcrun xcresulttool export attachments --path "$data/$name.xcresult" --output-path "$seen" > /dev/null 2>&1 && python3 - "$seen" "$out" <<'PY'
 import json, os, shutil, sys
 for t in json.load(open(sys.argv[1] + '/manifest.json')):
@@ -30,6 +30,11 @@ for t in json.load(open(sys.argv[1] + '/manifest.json')):
         n = a.get('suggestedHumanReadableName', ''); f = os.path.join(sys.argv[1], a['exportedFileName'])
         if n.endswith('.png'): shutil.copy(f, os.path.join(sys.argv[2], 'test-' + n.split('_')[0] + '.png'))
 PY
+  # what the game was told about the advert (src/shell/shop.ts)
+  if [ "$what" = AdvertTests ]; then
+    prefs="$(xcrun simctl get_app_container "$on" com.starmendgame.app data 2> /dev/null)/Library/Preferences/com.starmendgame.app"
+    echo "ADVERT: $(xcrun simctl spawn "$on" defaults read "$prefs" CapacitorStorage.advert 2> /dev/null || echo 'the game was never told')" | tee -a "$out/$name.txt"
+  fi
   return $ok
 }
 say "pretend iPhones: $(phones | tr '\n' ' ')"
@@ -47,8 +52,9 @@ read -r ios on <<< "${good:-$(phones | head -1)}"
 # a practice advert comes over the internet, so it gets a second go; what stopped the first is kept, and said
 if run AdvertTests "$on" "advert-$ios"; then say "advert, iOS $ios: passed"
 else
-  mv "$out/advert-$ios.txt" "$out/advert-$ios-first.txt"; echo "::warning::The advert test needed a second go: advert-$ios-first.txt says why"
+  mv "$out/advert-$ios.txt" "$out/advert-$ios-first.txt"; for f in "$out"/test-advert-*.png; do [ -f "$f" ] && mv "$f" "${f%.png}-first.png"; done
+  echo "::warning::The advert test needed a second go: advert-$ios-first.txt says why"
   if run AdvertTests "$on" "advert-$ios"; then say "advert, iOS $ios: passed, on the second go"; else say "advert, iOS $ios: failed twice"; bad=1; fi
 fi
-grep -hE "^(Test Case|PRICES|APPROVED)|error:" "$out"/shop-*.txt "$out"/advert-*.txt 2> /dev/null | cut -c1-500 | sort -u
+grep -hE "^(Test Case|PRICES|APPROVED|REWARD|ADVERT)|error:" "$out"/shop-*.txt "$out"/advert-*.txt 2> /dev/null | cut -c1-500 | sort -u
 exit $bad

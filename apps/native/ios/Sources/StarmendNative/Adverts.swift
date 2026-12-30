@@ -17,12 +17,19 @@ public class AdvertsPlugin: CAPPlugin, CAPBridgedPlugin, FullScreenContentDelega
     private var showing: RewardedAd?
     private var earned = false
     private var waiting: CAPPluginCall?
+    private var closing = false
+    private var asked = Date()
+    private var shown: Date?
 
     @objc func watch(_ call: CAPPluginCall) {
         guard let unit = call.getString("unit") else { return call.reject("No advert was named") }
         Task { @MainActor in
             guard self.waiting == nil, let screen = self.bridge?.viewController else { return call.resolve(["state": "none"]) }
             self.waiting = call
+            self.asked = Date()
+            self.shown = nil
+            self.closing = false
+            self.earned = false
             guard await self.allowed(on: screen) else { return self.finish("refused") }
             if !self.started {
                 self.started = true
@@ -36,10 +43,13 @@ public class AdvertsPlugin: CAPPlugin, CAPBridgedPlugin, FullScreenContentDelega
             request.register(extras)
             do {
                 let advert = try await RewardedAd.load(with: unit, request: request)
-                self.earned = false
                 self.showing = advert
+                self.shown = Date()
                 advert.fullScreenContentDelegate = self
-                advert.present(from: screen) { [weak self] in self?.earned = true }
+                advert.present(from: screen) { [weak self, weak advert] in
+                    if let self, let advert, self.showing === advert { self.earned = true }
+                }
+                await self.follow(call, on: screen)
             } catch {
                 self.finish("none")
             }
@@ -68,11 +78,36 @@ public class AdvertsPlugin: CAPPlugin, CAPBridgedPlugin, FullScreenContentDelega
         }
     }
 
-    public func adDidDismissFullScreenContent(_ advert: FullScreenPresentingAd) { finish(earned ? "earned" : "closed") }
+    public func adDidDismissFullScreenContent(_ advert: FullScreenPresentingAd) { closed() }
     public func ad(_ advert: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { finish("none") }
 
-    private func finish(_ state: String) {
-        waiting?.resolve(["state": state])
+    /// Google does not promise that word of the reward comes before word of the closing. Nobody who watched to the end goes without:
+    /// a closed advert has two more seconds to say so.
+    private func closed() {
+        guard !closing, let call = waiting else { return }
+        closing = true
+        let before = earned
+        Task { @MainActor in
+            for _ in 0..<20 where !self.earned { try? await Task.sleep(nanoseconds: 100_000_000) }
+            guard self.waiting === call else { return }
+            self.finish(self.earned ? "earned" : "closed", late: self.earned && !before)
+        }
+    }
+
+    /// Word of the closing has been known not to come at all, which would leave the button waiting for good. So this looks as well.
+    @MainActor
+    private func follow(_ call: CAPPluginCall, on screen: UIViewController) async {
+        var up = false, away = 0
+        while waiting === call, !closing, away < 3 {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            if screen.presentedViewController != nil { up = true; away = 0 } else if up { away += 1 }
+        }
+        if waiting === call { closed() }
+    }
+
+    private func finish(_ state: String, late: Bool = false) {
+        let now = Date()
+        waiting?.resolve(["state": state, "late": late, "finding": Int((shown ?? now).timeIntervalSince(asked)), "showing": shown.map { Int(now.timeIntervalSince($0)) } ?? 0])
         waiting = nil
         showing = nil
     }
