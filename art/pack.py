@@ -14,7 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.environ.get('FORGE_CACHE', os.path.join(HERE, '.cache'))
 OUT = os.path.join(HERE, '..', 'public', 'art')
 TILE, GRID = 192, 8
-SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'season', 'curios', 'almanac')
+# added later: these go after everything else, so that the older sheets stay as they are and nobody has to load them again
+LATE = ('arena', 'collars', 'keep', 'rules')
+SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'season', 'curios', 'almanac', *LATE)
 # the pieces the fair's games are played with: they must all be there the moment a game starts
 PIECE = re.compile(r'fair/[sc]_')
 METAL = 'bronze iron steel mithril adamantite runic dragon ancient celestial abyssal eternal'.split()
@@ -24,6 +26,8 @@ WOOD = 'pine oak willow maple yew magic ancientwood corrupted world'.split()
 def shelf(key):
     """things that are looked at together sit on the same sheet"""
     kind, name = key.split('/', 1)
+    if kind in LATE:
+        return (9, kind, name)
     if kind != 'items':
         return (0, kind, name)
     for i, m in enumerate(METAL):

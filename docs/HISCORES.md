@@ -1,6 +1,6 @@
 # Hi Scores, clans, races and world events
 
-Every player who picks a name gets a place on every board: overall, this week, each of the 39 skills, and nine boards for deeds such as bosses beaten and quests finished. Friends can follow each other.
+Every player who picks a name gets a place on every board: overall, this week, each of the 39 skills, ten boards for deeds such as bosses beaten and quests finished, and a board for each of the hard ways to play. Friends can follow each other.
 
 With the second file in place there is also:
 
@@ -26,6 +26,8 @@ A free project goes to sleep after about a week with no players. Supabase sends 
 
 ## What keeps it fair
 
+- A hero's hard rules can be lost but never gained: whatever was first sent is the most there will ever be.
+- A pet team is three names, levels and collars and nothing else, and the game checks it again before letting it into the ring.
 - Nobody can read or write the tables. The game can only call a short list of functions, and each one checks what it is given.
 - A hero proves who they are with a long random key kept in their save. The database keeps only a fingerprint of it.
 - Nobody can gain more experience than there was time for: the limit is about twice what the best hero in the game can learn in an hour, measured by the database's own clock.
@@ -39,7 +41,7 @@ Names are 3 to 16 letters and numbers. Rude ones are refused, and so are copies 
 
 ## What is kept about a player
 
-The name they chose, their hero's look and title, their scores, when they joined and last played, and if they use them their clan, what they did for it, and their races. No email address, no real name, nothing about their device. Leaving, from the Hi Scores page, deletes all of it at once.
+The name they chose, their hero's look and title, their scores, the hard rules they play by, their team of three pets, when they joined and last played, and if they use them their clan, what they did for it, and their races. No email address, no real name, nothing about their device. Leaving, from the Hi Scores page, deletes all of it at once.
 
 ## Testing it
 

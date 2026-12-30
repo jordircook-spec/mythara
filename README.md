@@ -35,6 +35,12 @@ The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](pr
   <img src="docs/readme/16-race.jpg" width="24%" alt="Two friends racing at one skill for a day">
 </p>
 <p>
+  <img src="docs/readme/17-door.jpg" width="24%" alt="A thief has run through the kitchen: which way did she go?">
+  <img src="docs/readme/18-ring.jpg" width="24%" alt="Two pets in the Pet Ring, one turn at a time">
+  <img src="docs/readme/19-team.jpg" width="24%" alt="A team of three pets, with their nature, tricks and collars">
+  <img src="docs/readme/20-rules.jpg" width="24%" alt="Choosing hard rules for a new hero">
+</p>
+<p>
   <img src="docs/readme/8-plan.jpg" width="24%" alt="A plan: every step to a Celestial Longsword, worked out">
   <img src="docs/readme/4-bank.jpg" width="24%" alt="A full bank">
   <img src="docs/readme/5-quest.jpg" width="24%" alt="A quest from Elder Ottoline">
@@ -57,10 +63,13 @@ The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](pr
 - **A ship of your own.** Ten voyages, four parts to improve, and a log nobody else may read.
 - **Four guilds, twelve festivals, one long table.** Jobs that change, a calendar that turns, and guests who come for supper.
 - **Clans.** Start one, give your friends the code, and share three tasks every 24 hours. Everybody's work adds up, and everybody who helped gets a chest. A giant comes every week for the whole clan to wear down, and a hall takes months to build. Miss a day and you miss that chest, nothing more.
+- **The Pet Ring.** Pick three of your pets and take turns: strike, trick, brace or swap. 24 rivals, six cups, collars to win and a yard to practise in. Then fight the teams your friends have picked. Nobody is ever hurt. They only get tired.
+- **Somebody at the door.** Now and then there is a knock. A pedlar with a bargain, a thief to chase, a lost child, a ghost who has forgotten their name. Twelve of them, each with something to leave behind for a friend. Answer or don't.
+- **Hard ways to play.** Start another hero, up to four, and take on One Life, Self-Made, a Fierce World, or all three. Each has its own Hi Scores. The hero you have now is never touched.
 - **Friend races and world events.** One skill, one day, and whoever learns the most. And one goal a week for everybody who plays.
 - **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look, your scores and what you do for your clan are sent, and leaving deletes them.
 - **Mastery beyond the skill.** All 720 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
-- **Rare drops, logged.** 867 things to find: 788 in the item log, 40 capes and the 39 weapons above. There is also a boss log, relic sets, a bestiary and 48 pets. The odds are always shown.
+- **Rare drops, logged.** 867 things to find: 788 in the item log, 40 capes and the 39 weapons above. There is also a boss log, relic sets, a bestiary and 50 pets. The odds are always shown.
 - **A world to open.** 18 regions, 54 hidden places, 12 dungeons and an endless stair.
 - **Mend the sky.** Stars fall while your hero works. Put them back, one at a time, and finish twelve constellations. Each one is a lasting bonus.
 - **Want it? Plan it.** Choose anything you can make and the game works out every step, from the ore in the ground, then does them all.
@@ -90,6 +99,7 @@ npm run test:hiscores  # the Hi Scores rules, against a real database (needs Pos
 npm run test:scores    # the Hi Scores pages, in a real browser
 npm run test:clans     # the clan, race and world event rules, against the same kind of database
 npm run test:together  # two phones in one clan, in a real browser
+npm run test:callers   # visitors, the Pet Ring and more than one hero, in a real browser
 npm run test:phone     # the iPhone version, with a pretend App Store
 npm run test:desktop   # the Steam version, in its own window
 npm run validate       # checks every table for broken references and missing pictures

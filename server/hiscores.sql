@@ -5,7 +5,8 @@
 -- It is safe to run again: nothing that has been scored is lost.
 --
 -- Nobody can read or write the tables directly. Everything goes through the functions at the bottom, which check what they are given.
--- What is kept about a player: the name they chose, how their hero looks, and their scores. No email, no address, nothing about their device.
+-- What is kept about a player: the name they chose, how their hero looks, the hard rules they play by, their team of pets, and their scores.
+-- No email, no address, nothing about their device.
 
 create table if not exists public.hs_heroes (
   id bigint generated always as identity primary key,
@@ -24,6 +25,8 @@ create table if not exists public.hs_heroes (
 );
 alter table public.hs_heroes add column if not exists week date;
 alter table public.hs_heroes add column if not exists week_from numeric not null default 0;
+alter table public.hs_heroes add column if not exists rules text;   -- the hard rules this hero set out with that still hold; nothing until they have said
+alter table public.hs_heroes add column if not exists team jsonb;   -- three pets that anybody may have a friendly bout with
 create table if not exists public.hs_scores (
   hero bigint not null references public.hs_heroes (id) on delete cascade,
   board text not null,
@@ -95,8 +98,25 @@ create or replace function public.hs_skills() returns text[] language sql immuta
 $$;
 -- the other boards, and the most that anybody could honestly have
 create or replace function public.hs_cap(board text) returns bigint language sql immutable set search_path = '' as $$
-  select case board when 'quests' then 2000 when 'works' then 500 when 'hunt' then 400 when 'points' then 100000 when 'log' then 5000 when 'bosses' then 2000000 when 'kills' then 100000000 when 'laurels' then 20000 when 'medals' then 100 when 'dawns' then 200 end::bigint
+  select case board when 'quests' then 2000 when 'works' then 500 when 'hunt' then 400 when 'points' then 100000 when 'log' then 5000 when 'bosses' then 2000000 when 'kills' then 100000000 when 'laurels' then 20000 when 'medals' then 100 when 'dawns' then 200 when 'arena' then 200 end::bigint
 $$;
+
+-- the hard rules in what was sent, tidied up, and only those that held before. A hero can lose a rule but never take one up later
+create or replace function public.hs_rules(sent text, had text) returns text language sql immutable set search_path = '' as $$
+  select coalesce(pg_catalog.string_agg(x.r, ',' order by x.r), '') from pg_catalog.unnest(array['fierce','one','self']) x (r)
+  where x.r = any (pg_catalog.string_to_array(coalesce(sent, ''), ',')) and (had is null or x.r = any (pg_catalog.string_to_array(had, ',')))
+$$;
+-- up to three pets, each a name, a level and a collar, or nothing
+create or replace function public.hs_team(sent jsonb) returns jsonb language plpgsql immutable set search_path = '' as $$
+declare x jsonb; got jsonb := '[]';
+begin
+  if pg_catalog.jsonb_typeof(sent) is distinct from 'array' then return null; end if;
+  for x in select e.value from pg_catalog.jsonb_array_elements(sent) with ordinality e (value, i) where e.i <= 3 loop
+    continue when pg_catalog.jsonb_typeof(x) <> 'array' or (x ->> 0) !~ '^[a-z_]{1,24}$' or (x ->> 1) !~ '^[0-9]{1,2}$' or coalesce(x ->> 2, '') !~ '^[a-z]{0,12}$';
+    got := got || pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_array(x ->> 0, least(greatest((x ->> 1)::int, 1), 50), coalesce(x ->> 2, '')));
+  end loop;
+  return case when got = '[]' then null else got end;
+end $$;
 
 -- 'week' and 'lastweek' are kept under the date of their Monday, so a new one starts empty by itself
 create or replace function public.hs_board(board text) returns text language sql stable set search_path = '' as $$
@@ -126,7 +146,7 @@ begin
 exception when unique_violation then return '{"ok":false,"why":"Somebody already has that name"}';
 end $$;
 
--- takes what a player has done: {"xp": {"mining": 1234, ...}, "more": {"quests": 12, ...}, "look": {...}}
+-- takes what a player has done: {"xp": {"mining": 1234, ...}, "more": {"quests": 12, ...}, "look": {...}, "rules": "one,self", "fell": "a rat", "team": [["biscuit", 12, "oak"], ...]}
 create or replace function public.post_scores(key text, sent jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   me public.hs_heroes%rowtype;
@@ -179,10 +199,20 @@ begin
       on conflict (hero, board) do update set score = excluded.score, at = pg_catalog.now() where public.hs_scores.score < excluded.score;
     end loop;
   end if;
-  update public.hs_heroes h set posted = pg_catalog.now(), week = me.week, week_from = me.week_from, look = pg_catalog.jsonb_build_object(
+  -- the harder ways to play have boards of their own. A hero who loses a rule stays where they had got to
+  if sent ? 'rules' then
+    me.rules := public.hs_rules(sent ->> 'rules', me.rules);
+    for b in select x.r from pg_catalog.unnest(pg_catalog.string_to_array(me.rules, ',') || case when me.rules = 'fierce,one,self' then array['starless'] else '{}' end) x (r) where x.r <> '' loop
+      insert into public.hs_scores (hero, board, score, tie, shown) values (me.id, b, levels, now_all, not me.hidden)
+      on conflict (hero, board) do update set score = excluded.score, tie = excluded.tie, at = pg_catalog.now() where (public.hs_scores.score, public.hs_scores.tie) < (excluded.score, excluded.tie);
+    end loop;
+  end if;
+  update public.hs_heroes h set posted = pg_catalog.now(), rules = me.rules, team = case when sent ? 'team' then public.hs_team(sent -> 'team') else h.team end, week = me.week, week_from = me.week_from, look = pg_catalog.jsonb_build_object(
     'skin', least(greatest(coalesce((pg_catalog.substring(sent -> 'look' ->> 'skin', '^[0-9]{1,3}$'))::int, 1), 0), 99),
     'frame', coalesce(pg_catalog.substring(sent -> 'look' ->> 'frame', '^[a-z_0-9]{1,24}$'), 'plain'),
-    'title', coalesce(pg_catalog.substring(sent -> 'look' ->> 'title', '^[A-Za-z0-9 ’'',.-]{1,40}$'), '')) where h.id = me.id;
+    'title', coalesce(pg_catalog.substring(sent -> 'look' ->> 'title', '^[A-Za-z0-9 ’'',.-]{1,40}$'), ''))
+    || case when coalesce(me.rules, '') <> '' then pg_catalog.jsonb_build_object('rules', me.rules) else '{}' end
+    || case when sent ->> 'fell' ~ '^[A-Za-z0-9 ’'',.-]{1,40}$' and not coalesce(me.rules, '') ~ 'one' then pg_catalog.jsonb_build_object('fell', sent ->> 'fell') else '{}' end where h.id = me.id;
   return '{"ok":true}';
 end $$;
 
@@ -226,6 +256,13 @@ create or replace function public.read_hero(name text) returns jsonb language sq
   from public.hs_heroes h where h.plain = public.hs_plain(read_hero.name) and not h.hidden
 $$;
 
+-- the pets of the heroes who are asked for, up to fifty of them
+create or replace function public.read_teams(names jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
+  select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('name', h.name, 'look', h.look, 'team', h.team) order by h.name), '[]')
+  from public.hs_heroes h where h.team is not null and not h.hidden and pg_catalog.jsonb_typeof(names) = 'array'
+    and h.plain in (select public.hs_plain(x.value) from pg_catalog.jsonb_array_elements_text(case when pg_catalog.jsonb_typeof(names) = 'array' then names else '[]' end) with ordinality x (value, i) where x.i <= 50)
+$$;
+
 -- five different players have to say so before a name is taken down to be looked at
 create or replace function public.report_name(key text, name text) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -258,8 +295,8 @@ create or replace trigger hs_show after update of hidden on public.hs_heroes for
 
 -- ---------------------------------------------------------------- who may call what
 revoke execute on all functions in schema public from public;
-revoke execute on function public.hs_plain(text), public.hs_name_wrong(text), public.hs_print(text), public.hs_who(text), public.hs_level(bigint), public.hs_rank(text, bigint), public.hs_skills(), public.hs_cap(text), public.hs_board(text), public.hs_show() from anon, authenticated;
-grant execute on function public.join_hiscores(text, text), public.post_scores(text, jsonb), public.read_board(text, int, text), public.read_friends(text, jsonb, text), public.read_hero(text), public.report_name(text, text), public.leave_hiscores(text) to anon, authenticated;
+revoke execute on function public.hs_plain(text), public.hs_name_wrong(text), public.hs_print(text), public.hs_who(text), public.hs_level(bigint), public.hs_rank(text, bigint), public.hs_skills(), public.hs_cap(text), public.hs_board(text), public.hs_show(), public.hs_rules(text, text), public.hs_team(jsonb) from anon, authenticated;
+grant execute on function public.join_hiscores(text, text), public.post_scores(text, jsonb), public.read_board(text, int, text), public.read_friends(text, jsonb, text), public.read_hero(text), public.read_teams(jsonb), public.report_name(text, text), public.leave_hiscores(text) to anon, authenticated;
 grant usage on schema public to anon, authenticated;
 -- tells the web address about the functions straight away
 notify pgrst, 'reload schema';

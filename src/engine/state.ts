@@ -2,6 +2,9 @@
 import type { SkillId, Slot, StatusId, Style } from './types'
 import { SKILL_IDS } from '../data/skills'
 import { xpFor } from './xp'
+import type { Rules } from '../data/rules'
+import { newArena, type Arena } from './arena'
+import { newDoor, type Door } from './door'
 
 /** lamp oil, in the phone app: what it gives, how long each pour lasts and how much the lamp holds */
 export const OIL_PCT = 10, OIL_EACH = 2 * 3_600_000, OIL_MAX = 4 * OIL_EACH
@@ -149,7 +152,7 @@ export interface Save {
   season: { id: string; xp: number; claimed: number[]; tokens: number; frames: string[]; banners: string[]; titles: string[] }
   shop: { day: string; bought: Record<string, number> }
   trades: { item: string; n: number; gold: number; at: number }[]
-  settings: { sound: number; music: number; motion: boolean; numbers: 'short' | 'full'; confirmSell: boolean; big: boolean; toasts: boolean; /** the phone app: vibrate, and send a reminder when something is ready */ buzz: boolean; remind: boolean }
+  settings: { sound: number; music: number; motion: boolean; numbers: 'short' | 'full'; confirmSell: boolean; big: boolean; toasts: boolean; /** the phone app: vibrate, and send a reminder when something is ready */ buzz: boolean; remind: boolean; /** let callers knock at the door */ visitors: boolean }
   seen: Record<string, 1>
   /** time towards the next falling star, stars found but not yet put back, stars back in the sky, and when one was last seen falling */
   sky: { t: number; found: number; lit: number; fell: number }
@@ -181,6 +184,13 @@ export interface Save {
   clan: { id: number; name: string; badge: number; colour: number; hall: Record<string, number>; crown?: 1 } | null
   /** shared chests already opened, newest first */
   opened: string[]
+  /** who has been to the door, and who is there now */
+  door: Door
+  /** companions in the ring: the team, the cups, the collars */
+  arena: Arena
+  /** the harder ways this hero is being played, and how the One Life ended, if it did */
+  rules: Rules
+  fell?: { by: string; at: number; total: number; xp: number; all?: 1 }
   /** when the last world event's gift runs out, by the game's own clock */
   boon: number
   scores?: { key: string; name: string; friends: string[]; rank?: number; all?: number }
@@ -190,13 +200,13 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
   return {
     v: SAVE_VERSION, id: Math.random().toString(36).slice(2, 10) + now.toString(36), name, look: { skin: 1, hair: 1, hairColour: 2, tunic: 0, trim: 0, frame: 'plain', banner: 'hearthmere', title: '' },
     created: now, clock: 0, last: now, rng: seed, gold: 40,
-    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, k === 'hitpoints' ? xpFor(10) : 0])) as Save['xp'], past: {}, dawns: {}, clan: null, opened: [], boon: 0, mastery: {}, pool: {},
+    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, k === 'hitpoints' ? xpFor(10) : 0])) as Save['xp'], past: {}, dawns: {}, clan: null, opened: [], boon: 0, door: newDoor(), arena: newArena(), rules: {}, mastery: {}, pool: {},
     bank: { shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 }, order: ['shrimp', 'bronze_arrow', 'wisp_rune', 'gale_rune'], locked: {}, tabs: [],
     equip: { cape: 'travellers_cloak' }, ammo: 0, food: [null, null], foodAt: 0, loadouts: [], hp: 100, faith: 20, stance: { melee: 'accurate', ranged: 'accurate', magic: 'standard' }, spell: '', prayers: [],
     auto: { special: true, retreat: true, repeat: true, potion: false, meal: false, contract: false }, buffs: [], hearth: { pct: 0, left: 0 }, task: null, queue: [], fight: null, plots: {}, expeditions: [], survey: {}, secrets: {}, flags: {}, regions: { hearthmere: 1 },
     upgrades: {}, rooms: {}, trophies: [], talents: {}, stars: 0, pets: {}, petOut: [], quests: {}, questsDone: {}, contract: null, contractsRow: 0, log: { travellers_cloak: 1, meridian_shard: 1, shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 },
     kills: {}, best: {}, achieved: {}, stats: {}, daily: { day: '', tasks: [], week: '', weekly: [] }, season: { id: 'embers', xp: 0, claimed: [], tokens: 0, frames: ['plain'], banners: ['hearthmere'], titles: [] }, shop: { day: '', bought: {} }, trades: [],
-    settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, page: '', plan: null,
+    settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false, visitors: true }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, page: '', plan: null,
     table: { sockets: {}, ranks: {} }, harbour: { name: 'Unsinkable II', ship: {}, out: null, been: {}, curios: {}, log: [] }, fair: { goes: {}, best: {}, medals: {} }, guilds: { rep: {}, done: {}, jobs: {} },
     road: { works: {}, given: {}, sent: 0 }, almanac: { key: '', tasks: [], stamps: {} }, hunt: { best: 0, week: '', top: 0, paid: 0, from: 1 },
   }

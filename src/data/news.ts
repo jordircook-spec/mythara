@@ -1,6 +1,11 @@
 /** What has been added lately, told once on the home page to somebody who was playing before it was there. Newest first. */
 export interface News { id: string; title: string; /** only once there is a clan database */ together?: true; things: { icon: string; name: string; text: string; go: [string, string?] }[] }
 export const NEWS: News[] = [
+  { id: 'callers', title: 'New in the game', things: [
+    { icon: 'people/v_pedlar', name: 'Visitors at the door', text: 'Now and then somebody knocks while you play. Answer, and see what they want', go: ['door'] },
+    { icon: 'arena/ribbon', name: 'The Pet Ring', text: 'Three of your pets against three of somebody else’s. Six cups to win', go: ['arena'] },
+    { icon: 'rules/one', name: 'Hard modes', text: 'Start a second hero with one life, no shops, or a fierce world', go: ['heroes'] },
+  ] },
   { id: 'clans', title: 'New: play together', together: true, things: [
     { icon: 'items/steel_shield', name: 'Clans', text: 'Start one, give your friends the code, and do three tasks a day together', go: ['clan'] },
     { icon: 'items/horn_whistle', name: 'Friend races', text: 'One skill, one day, and whoever learns the most', go: ['races'] },

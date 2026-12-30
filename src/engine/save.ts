@@ -20,6 +20,10 @@ import { PRAYER, SPELL } from '../data/magic'
 import { QUEST } from '../data/quests'
 import { SKILL_IDS } from '../data/skills'
 import { DUNGEON, EXPEDITION, REGION, UPGRADE } from '../data/world'
+import { COLLAR, LENT_BY, RIVAL } from '../data/arena'
+import { RULE } from '../data/rules'
+import { HOMES, RIDDLES, SONG, SONG_MS, TALE, VISITOR, type VisitorId } from '../data/visitors'
+import { newDoor, type Bargain, type Caller, type Door } from './door'
 import { hash } from './rng'
 import { newSave, OIL_MAX, SAVE_VERSION, type Save } from './state'
 import { TOP_LEVEL, xpFor } from './xp'
@@ -72,6 +76,14 @@ export function unpack(text: string): Save | null {
   try { return repair(JSON.parse(body)) } catch { return null }
 }
 
+/** somebody waiting at the door is kept only if everything they came about still makes sense */
+function caller(x: unknown): Caller | null {
+  const c = obj(x), a = obj(c.ask), v = VISITOR[c.id as VisitorId], it = (k: unknown) => typeof k === 'string' && k in ITEMS
+  if (!v || typeof c.left !== 'number') return null
+  const lots = Array.isArray(a.bargains) ? (a.bargains as Bargain[]) : []
+  const ok = { pedlar: lots.length > 0 && lots.every((b) => it(b?.item) && b.n > 0 && (b.gold! > 0 || (Array.isArray(b.swap) && it(b.swap[0]) && b.swap[1] > 0))), thief: Array.isArray(a.lanes) && (a.at as number) in a.lanes, child: typeof a.home === 'string' && a.home in HOMES && Array.isArray(a.among), bard: Array.isArray(a.songs), riddler: (a.riddle as number) in RIDDLES && Array.isArray(a.among), soldier: a.feeds === 3, hen: a.hen === 1, steward: it(a.item) && (a.n as number) > 0 && (a.gold as number) > 0, counter: typeof a.stars === 'number' && Array.isArray(a.among), ghost: typeof a.name === 'string' && typeof a.letters === 'string', collector: it(a.buys) && (a.most as number) > 0 && (a.each as number) > 0, stranger: (a.part as number) in TALE }[v.id]
+  return ok ? { id: v.id, left: num(c.left, 0, 3_600_000, 0), line: Math.min(v.hello.length - 1, Math.floor(num(c.line, 0, 99, 0))), ask: a as unknown as Caller['ask'] } : null
+}
 /** older saves are walked forward one version at a time */
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {}
 
@@ -131,6 +143,23 @@ export function repair(raw: unknown): Save {
   } : null
   s.opened = (Array.isArray(r.opened) ? r.opened : []).filter((x): x is string => typeof x === 'string' && x.length < 60).slice(0, 400)
   s.boon = num(r.boon, 0, 1e14, 0)
+  const dr = obj(r.door), so = obj(dr.song), or = obj(dr.order), who = (id: string) => id in VISITOR, fresh = newDoor()
+  s.door = {
+    t: num(dr.t, 0, 3_600_000, fresh.t), here: caller(dr.here), met: counts(dr.met, who) as Door['met'], seen: counts(dr.seen, who) as Door['seen'], last: typeof dr.last === 'string' && who(dr.last) ? dr.last as Door['last'] : '',
+    order: typeof or.item === 'string' && item(or.item) && num(or.n, 0, 1e6, 0) >= 1 ? { item: or.item, n: Math.floor(num(or.n, 1, 1e6, 1)), gold: Math.floor(num(or.gold, 0, 1e9, 0)), until: num(or.until, 0, 1e14, 0) } : null,
+    parcel: num(dr.parcel, 0, 1e14, 0), song: typeof so.id === 'string' && so.id in SONG && num(so.left, 0, SONG_MS, 0) > 0 ? { id: so.id, left: num(so.left, 0, SONG_MS, 0) } : null, tale: Math.floor(num(dr.tale, 0, 1e6, 0)),
+  }
+  const ar = obj(r.arena), mine = (id: unknown): id is string => typeof id === 'string' && id in s.pets
+  s.arena = {
+    team: [...new Set((Array.isArray(ar.team) ? ar.team : []).filter((id): id is string => mine(id) || (typeof id === 'string' && id in LENT_BY)))].slice(0, 3), beat: counts(ar.beat, (id) => id in RIVAL), ribbons: Math.floor(num(ar.ribbons, 0, 1e7, 0)),
+    collars: Object.fromEntries(Object.entries(obj(ar.collars)).filter(([id]) => id in COLLAR).map(([id, p]) => [id, mine(p) ? p : ''])), yard: [...new Set((Array.isArray(ar.yard) ? ar.yard : []).filter(mine))].slice(0, 3),
+    day: typeof ar.day === 'string' ? ar.day.slice(0, 12) : '', paid: Math.floor(num(ar.paid, 0, 100, 0)), run: Math.floor(num(ar.run, 0, 1e5, 0)), best: Math.floor(num(ar.best, 0, 400, 0)), won: Math.floor(num(ar.won, 0, 1e9, 0)), lost: Math.floor(num(ar.lost, 0, 1e9, 0)),
+    over: (Array.isArray(ar.over) ? ar.over : []).filter((x): x is string => typeof x === 'string').map((x) => x.slice(0, 16)).slice(0, 100),
+  }
+  s.rules = Object.fromEntries(Object.keys(RULE).filter((k) => obj(r.rules)[k] === 1).map((k) => [k, 1])) as Save['rules']
+  const fe = obj(r.fell)
+  if (typeof fe.by === 'string') s.fell = { by: fe.by.slice(0, 40), at: num(fe.at, 0, 1e14, 0), total: Math.floor(num(fe.total, 0, 1e5, 0)), xp: Math.floor(num(fe.xp, 0, 1e13, 0)), ...(fe.all === 1 && { all: 1 as const }) }
+  else delete s.fell
   s.petOut = (Array.isArray(r.petOut) ? (r.petOut as string[]) : []).filter((id) => id in s.pets)
   s.prayers = (Array.isArray(r.prayers) ? (r.prayers as string[]) : []).filter((id) => id in PRAYER).slice(0, 3)
   if (!SPELL[s.spell]?.hit) s.spell = base.spell
@@ -207,7 +236,7 @@ const BACKUP_EVERY = 10 * 60_000
 export class Saver {
   private lastBackup = 0
   failed = false
-  constructor(public store: SaveStore) {}
+  constructor(public store: SaveStore, private copies = BACKUPS) {}
   /** the live save, or the newest backup that still opens */
   load(): { save: Save | null; recovered: boolean } {
     const main = this.store.read('save')
@@ -222,17 +251,17 @@ export class Saver {
     this.failed = !this.store.write('save', text)
     if (now - this.lastBackup > BACKUP_EVERY) {
       this.lastBackup = now
-      const at = Number(this.store.read('backup.at') ?? 0) % BACKUPS
+      const at = Number(this.store.read('backup.at') ?? 0) % this.copies
       this.store.write(`backup.${at}`, text)
-      this.store.write('backup.at', String((at + 1) % BACKUPS))
+      this.store.write('backup.at', String((at + 1) % this.copies))
     }
   }
   /** sets a save aside where the rolling backups will not replace it */
-  keep(s: Save) { this.store.write(`backup.${BACKUPS}`, pack(s)) }
+  keep(s: Save) { this.store.write(`backup.${this.copies}`, pack(s)) }
   backups(): { slot: number; save: Save }[] {
     const out: { slot: number; save: Save }[] = []
-    for (let i = 0; i <= BACKUPS; i++) { const t = this.store.read(`backup.${i}`); const s = t && unpack(t); if (s) out.push({ slot: i, save: s }) }
+    for (let i = 0; i <= this.copies; i++) { const t = this.store.read(`backup.${i}`); const s = t && unpack(t); if (s) out.push({ slot: i, save: s }) }
     return out.sort((a, b) => b.save.last - a.save.last)
   }
-  wipe() { for (const k of ['save', 'backup.at', ...Array.from({ length: BACKUPS + 1 }, (_, i) => `backup.${i}`)]) this.store.remove(k) }
+  wipe() { for (const k of ['save', 'backup.at', ...Array.from({ length: this.copies + 1 }, (_, i) => `backup.${i}`)]) this.store.remove(k) }
 }

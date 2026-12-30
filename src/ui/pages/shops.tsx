@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { ITEMS } from '../../data/items'
 import { NPC, REGION, REGIONS, SHOP, SHOPS, UPGRADES } from '../../data/world'
+import { mayBuy } from '../../engine/rules'
 import { fmt } from '../format'
 import { Art, artUrl, Btn, Cell, Gold, Head, Icon, Lock, Panel, rar, Sheet, Tabs } from '../kit'
 import { EquipStats, ItemSheet } from '../item'
@@ -28,12 +29,14 @@ export function Shops() {
           {shut ? <Lock>{r!.name} opens with {g.lacks(r!.req).join(', ')}</Lock> : <>
             {shop.rotating && <><h3>Today only</h3><div class="stock">{g.shelf(id).map((x) => <Line key={x.item} shop={id} item={x.item} price={x.price} left={x.left} />)}</div></>}
             {shop.stock.length > 0 && <div class="stock">{shop.stock.map((x) => <Line key={x.item} shop={id} item={x.item} price={x.price} cur={x.currency} lock={g.lacks(x.req).join(', ')} />)}</div>}</>}
+          {g.s.rules.self && !shut && <p class="dim"><Art k="rules/self" s={26} /> You are Self-Made. You can buy the few things that only a shop has, and anything that is paid for with marks, seals or tickets.</p>}
         </Panel>
         <Btn onClick={() => go('bank')}>Sell from the bank</Btn></>}
     </>
   )
 }
 function Line({ shop, item, price, cur = 'gold', left, lock }: { shop: string; item: string; price: number; cur?: string; left?: number; lock?: string }) {
+  if (!mayBuy(app.g, item, cur)) lock = 'Self-Made: no buying'
   const g = app.g, d = ITEMS[item], ok = cur === 'gold' ? g.s.gold >= price : g.has(cur, price)
   return <button type="button" class={`ware ${rar(d.rarity)} ${lock || left === 0 ? 'shut' : ''}`} onClick={() => open(() => <BuySheet shop={shop} item={item} price={price} cur={cur} left={left} lock={lock} />)}><Art k={d.icon} s={50} /><span class="rn">{d.name}</span><small>{lock ? lock : left === 0 ? 'Sold out today' : <span class={ok ? '' : 'no'}><Price n={price} cur={cur} /></span>}{left ? <i> · {left} left</i> : null}</small>{g.count(item) > 0 && <b>{fmt(g.count(item))}</b>}</button>
 }
@@ -43,7 +46,7 @@ function BuySheet({ shop, item, price, cur, left, lock }: { shop: string; item: 
   const have = cur === 'gold' ? g.s.gold : g.count(cur), most = Math.min(Math.floor(have / price), left ?? 1e6, 1e6)
   const stack = !(d.equip && d.type !== 'ammo') && d.type !== 'tool'
   return <Sheet title={<><span class={`rn ${rar(d.rarity)}`}>{d.name}</span><small>{SHOP[shop].name}</small></>} icon={d.icon} foot={<><Btn kind="gold" off={!!lock || most < n || left === 0} onClick={() => { if (!act(g.buy(shop, item, n), 'coins')) return; toast({ tone: 'plain', icon: d.icon, text: `Bought ${fmt(n)} × ${d.name}. You have ${g.count(item).toLocaleString('en-GB')}`, key: 'bought' }); if (!stack) close() }}>Buy {fmt(n)} for <Price n={price * n} cur={cur} /></Btn><Btn onClick={() => open(() => <ItemSheet id={item} />)}>More about it</Btn></>}>
-    <p class="lore">{d.desc}</p>{lock && <Lock>Needs {lock}</Lock>}
+    <p class="lore">{d.desc}</p>{lock && <Lock>{lock.startsWith('Self-Made') ? 'You have sworn off shops. This can be found, made or won' : `Needs ${lock}`}</Lock>}
     {d.equip && <EquipStats id={item} />}{d.equip?.passiveText && <p class="passive">{d.equip.passiveText}</p>}{d.heal && <p class="passive">Heals {d.heal}</p>}{d.buff && <p class="passive">{d.buff.text} for {d.buff.minutes} minutes</p>}{d.tool && <p class="passive">{d.tool.speed}% faster work. Needs level {d.tool.level}.</p>}
     <div class="facts"><span>You have <b>{fmt(g.count(item))}</b></span><span>You can afford <b>{fmt(Math.max(0, most))}</b></span></div>
     {stack && <div class="row chips">{[1, 10, 100, 1000].map((x) => <button type="button" key={x} class={n === x ? 'on' : ''} onClick={() => setN(x)}>{fmt(x)}</button>)}<button type="button" class={n === most ? 'on' : ''} disabled={most < 1} onClick={() => setN(Math.max(1, most))}>Most</button><input id="buy-n" type="number" inputMode="numeric" min={1} value={n} onInput={(e) => setN(Math.max(1, Math.floor(+e.currentTarget.value) || 1))} aria-label="How many" /></div>}

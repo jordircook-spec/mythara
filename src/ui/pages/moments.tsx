@@ -16,22 +16,25 @@ import { dur, fmt } from '../format'
 import { Art, artUrl, Btn, Cell, Gold, hasArt, Icon, rar } from '../kit'
 import { BeginTip } from '../homescreen'
 import { shell } from '../shell'
-import { app, begin, bump, go, heard, loadInto, saveNow, settle, toast } from '../store'
+import { app, begin, bump, go, heard, livesHere, loadInto, playAs, saveNow, settle, toast } from '../store'
+import type { Rules } from '../../data/rules'
+import { RulePick } from '../heroes'
 import { FREE, HEROES } from './character'
 import { light } from './kingdoms'
 
 export function Begin({ done }: { done: () => void }) {
-  const [name, setName] = useState(''), [look, setLook] = useState(0), [code, setCode] = useState<string | null>(null), [err, setErr] = useState('')
-  const bring = () => { const r = importSave(code!.trim()); if (r.save) { loadInto(r.save); done(); toast({ tone: 'gold', text: `Welcome back, ${r.save.name}`, sub: 'Everything came with you' }) } else setErr(r.error ?? 'That is not a Starmend save') }
+  const [name, setName] = useState(''), [look, setLook] = useState(0), [rules, setRules] = useState<Rules>({}), [hard, setHard] = useState(app.heroes.list.length > 0), back = app.heroes.list[0], [code, setCode] = useState<string | null>(null), [err, setErr] = useState('')
+  const bring = () => { const r = importSave(code!.trim()); if (r.save) { const twin = livesHere(r.save); if (twin) { setErr(`${twin.name} is one of your heroes here already`); return } loadInto(r.save); done(); toast({ tone: 'gold', text: `Welcome back, ${r.save.name}`, sub: 'Everything came with you' }) } else setErr(r.error ?? 'That is not a Starmend save') }
   return (
     <div class="begin" style={{ backgroundImage: artUrl('world/title') === 'none' ? artUrl('regions/hearthmere') : artUrl('world/title') }}>
-      <form onSubmit={(e) => { e.preventDefault(); begin(name, look); done() }}>
+      <form onSubmit={(e) => { e.preventDefault(); begin(name, look, rules); done() }}>
         <div class="wordmark"><h1>Starmend</h1><span>The Forgotten Kingdoms</span></div>
         <p>The sky broke four hundred years ago, and people have been finding the pieces ever since. Last night, one landed in your barley.</p>
         <label class="field">Your name<input id="begin-name" value={name} maxLength={20} placeholder="Adventurer" autoComplete="off" onInput={(e) => setName(e.currentTarget.value)} /></label>
         <div class="heroes">{HEROES.slice(0, FREE).map((h, i) => <button type="button" key={h} class={i === look ? 'on' : ''} aria-label={h} onClick={() => setLook(i)}><Art k={`people/hero_${i + 1}`} s={64} /></button>)}</div>
+        {hard ? <><h3>{back ? 'Take on hard rules?' : 'Hard rules'}</h3><RulePick rules={rules} set={setRules} /></> : <button type="button" class="link" onClick={() => setHard(true)}>I want it harder</button>}
         <button class="btn gold huge" type="submit">Begin</button>
-        <BeginTip done={done} />
+        {back ? <button type="button" class="btn" onClick={() => { void playAs(back.slot); done() }}>Back to {back.name}</button> : <BeginTip done={done} />}
         {app.cloud === 'checking' && <small role="status">Looking for a game saved to your account…</small>}
         {code === null ? <button type="button" class="link" onClick={() => setCode('')}>I have a save code</button> : <div class="bring"><label class="field">Your save code<textarea id="begin-code" rows={3} value={code} placeholder="Paste a code that starts with STARMEND1" spellcheck={false} onInput={(e) => { setCode(e.currentTarget.value); setErr('') }} /></label>{err && <p class="no">{err}</p>}<Btn off={!code.trim()} onClick={bring}>Carry on from it</Btn></div>}
         <small>It keeps going when you close it. Up to 12 hours at first, longer later.</small>

@@ -26,8 +26,8 @@ details{margin-top:10px}summary{color:#9fd8ff;cursor:pointer}
 <body>
 <main>
 <img src="../icon-180.png" alt="" />
-<h1>Turn on clans</h1>
-<p>This page is for the owner of the game. Four steps, about two minutes. Nobody’s scores are lost.</p>
+<h1>Turn on the online parts</h1>
+<p>This page is for the owner of the game. Four steps, about two minutes. Nobody’s scores are lost. Do it once now, even if you have done it before: this copy also turns on the <b>hard mode Hi Scores</b> and <b>friends’ pet teams</b>.</p>
 <ol>
   <li><b>1</b><div><p>Press this. It copies some text for you.</p><button class="go" id="copy" type="button">Copy the text</button>
     <details><summary>It did not copy</summary><small>Press in the box below, hold, choose Select All, then Copy.</small><textarea id="sql" readonly spellcheck="false" aria-label="The text to copy">__SQL__</textarea></details></div></li>
@@ -49,8 +49,10 @@ $('check').onclick = async () => {
   const s = $('said'), say = (c, x) => { s.className = c; s.textContent = x }
   say('', 'Looking…')
   try {
-    const r = await fetch(url + '/rest/v1/rpc/open_clans', { method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body: '{}' })
-    if (r.ok) { say('ok', 'Yes! Clans are on. Close your game and open it again.'); $('check').classList.add('done') }
+    const ask = (what, body) => fetch(url + '/rest/v1/rpc/' + what, { method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body })
+    // the newest thing in the text first, then the clans
+    let r = await ask('read_teams', '{"names":[]}'); if (r.ok) r = await ask('open_clans', '{}')
+    if (r.ok) { say('ok', 'Yes! Everything is on. Close your game and open it again.'); $('check').classList.add('done') }
     else say('no', r.status === 404 ? 'Not yet. Do steps 1, 2 and 3 again, then wait a few seconds and press this once more.' : 'Something else is wrong. Send a picture of this page to Claude. (' + r.status + ')')
   } catch { say('no', 'Nobody answered. Check that you are online, and press it again.') }
 }

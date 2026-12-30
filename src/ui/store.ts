@@ -16,7 +16,11 @@ import { ARTISAN, GATHERING, SKILL } from '../data/skills'
 import { KINGDOM } from '../data/road'
 import { REGION } from '../data/world'
 import { Game, type GameEvent, type Ok, type Tally } from '../engine/game'
-import { LocalStore, pack, Saver, unpack } from '../engine/save'
+import { LocalStore, pack, Saver, type SaveStore, unpack } from '../engine/save'
+import { findLost, type HeroCard, keepFallen, readRoster, type Roster, saverFor, type Slot, spareSlot, writeRoster } from '../engine/roster'
+import { VISITOR, type VisitorId } from '../data/visitors'
+import { FRAMES } from '../data/meta'
+import type { Rules } from '../data/rules'
 import { post } from '../engine/online'
 import { newSave, type Save } from '../engine/state'
 import { credit, serverTime } from '../engine/time'
@@ -33,6 +37,10 @@ export interface Feed { id: number; icon: string; text: string; tone?: string; a
 export const app = {
   g: null as unknown as Game,
   saver: new Saver(new LocalStore()),
+  /** everybody who lives on this device */
+  heroes: { now: '', list: [], frames: [], fallen: [] } as Roster,
+  /** a One Life has just been lost: who did it */
+  fell: null as { by: string; all: boolean } | null,
   ready: false,
   fresh: false,
   page: 'home',
@@ -169,10 +177,13 @@ function hear(e: GameEvent) {
       if (e.kind === 'ability' || e.kind === 'special' || e.kind === 'crit') app.shake = performance.now()
       break
     }
-    case 'defeat': play('death'); toast({ tone: 'bad', big: true, icon: 'items/bones', text: 'You were defeated', sub: `by ${e.by}. You wake up sore, but alive.` }); break
+    case 'defeat': play('death'); if (!s.rules.one) toast({ tone: 'bad', big: true, icon: 'items/bones', text: 'You were defeated', sub: `by ${e.by}. You wake up sore, but alive.` }); break
     case 'star': play('star'); if (s.settings.toasts) toast({ tone: 'plain', icon: 'items/star_fragment', text: 'A star is falling', sub: 'Catch it and it brings another', key: 'star' }); break
     case 'constellation': { const c = SKY.find((x) => x.id === e.id)!; play('quest'); note('items/star_fragment', `${c.name} is back in the sky`, 'gold'); if (app.page !== 'sky') toast({ tone: 'gold', big: true, icon: 'items/star_fragment', text: c.name, sub: c.text }); break }
     case 'letter': { const l = LETTER[e.id]; play('quest'); toast({ tone: 'gold', big: true, icon: 'items/scroll', text: 'You found a letter', sub: `From somebody called ${l.name}. It is in your handwriting.` }); note('items/scroll', `Found a letter from ${l.name}`, 'gold'); break }
+    case 'knock': { const v = VISITOR[e.who as VisitorId]; play('knock'); shell.buzz('good'); note(`people/v_${e.who}`, `${v.name} knocked at the door`); break }
+    case 'frame': if (!app.heroes.frames.includes(e.id)) { app.heroes.frames.push(e.id); keepCard() } break
+    case 'fell': app.fell = { by: e.by, all: !!s.fell?.all }; if (!app.heroes.fallen.includes(s.created)) app.heroes.fallen.push(s.created); play('death'); saveNow(); break
     case 'foe': if (MONSTER[e.id].boss && s.fight) { app.entrance = { id: e.id, at: performance.now() }; if (app.page === 'combat') play('boss') } break
     case 'stop': toast({ tone: 'plain', text: e.reason, key: e.reason }); note('items/scroll', e.reason); break
   }
@@ -188,6 +199,7 @@ const AWAY = 60_000
 let timer = 0, savedAt = 0, drawnAt = 0
 
 function use(save: Save) {
+  keepFallen(app.heroes, save)
   app.g = new Game(save)
   app.g.on(hear)
   shell.loaded(app.g)
@@ -232,7 +244,7 @@ function tick() {
 /** somebody on the Hi Scores is scored every ten minutes while they play */
 let scoredAt = 0
 /** set by src/ui/together.ts: sends the score along with everything else that is shared, once there is a clan database */
-export const shared: { beat: ((now: number) => boolean) | null } = { beat: null }
+export const shared: { beat: ((now: number) => boolean) | null; turned: (() => void) | null } = { beat: null, turned: null }
 function score(now: number) { if (shared.beat?.(now)) return; if (!app.g.s.scores || now - scoredAt < 600_000 || host()) return; scoredAt = now; post(app.g).catch(() => { /* offline: next time */ }) }
 export function saveNow() {
   if (!app.g || app.otherTab || app.fresh) return
@@ -240,6 +252,7 @@ export function saveNow() {
   const n = serverNow()
   if (n !== undefined) app.g.s.lastServer = n
   app.saver.save(app.g.s, savedAt)
+  keepCard()
   score(savedAt)
   void cloudSave()
 }
@@ -278,12 +291,15 @@ async function cloudOpen(): Promise<{ doc: Doc; by: unknown; save: Save | null }
   } catch { app.cloud = 'error'; return null }
 }
 async function cloudSave(force = false) {
-  if (!doc || cloudBusy || app.fresh || app.clash || app.otherTab || (!force && Date.now() - app.cloudAt < 60_000)) return
+  if (!doc || app.heroes.now || cloudBusy || app.fresh || app.clash || app.otherTab || (!force && Date.now() - app.cloudAt < 60_000)) return
   cloudBusy = true
   acted = false
   cloudTried = Date.now()
+  const g = app.g
   try {
     const now = await doc.get(), by = now.exists ? now.data().by : undefined
+    // another hero has been picked up meanwhile
+    if (app.g !== g) { cloudBusy = false; return }
     if (now.metadata?.fromCache) app.cloud = 'error'
     else if (by !== me && by !== lastBy) { app.saver.save(app.g.s); app.otherTab = 'device'; bump() }
     else {
@@ -297,8 +313,8 @@ async function cloudSave(force = false) {
 }
 /** the last account copy this device agreed with: who wrote it, and the moment in the game it stood at */
 type Seen = { by: unknown; at: number }
-const seen = (): Seen | null => { try { return JSON.parse(app.saver.store.read('seen') ?? 'null') as Seen | null } catch { return null } }
-const agree = (by: unknown, at: number) => { lastBy = by; app.saver.store.write('seen', JSON.stringify({ by, at })) }
+const seen = (): Seen | null => { try { return JSON.parse(base.read('seen') ?? 'null') as Seen | null } catch { return null } }
+const agree = (by: unknown, at: number) => { lastBy = by; base.write('seen', JSON.stringify({ by, at })) }
 /** the account is written once a minute, so this much can be played before the next copy */
 const SLACK = 90_000
 /** which copy to carry on with, or 'ask' when both have been played since they last agreed */
@@ -309,9 +325,10 @@ export function choose(here: Save | null, last: Seen | null, there: Save, by: un
   if (here.last === there.last || (last && here.last - last.at < SLACK)) return 'there'
   return 'ask'
 }
+/** the account keeps the first hero. The others live on the device they were made on */
 async function follow(hereSave: Save | null) {
   const c = await cloudOpen()
-  if (!c) { bump(); return }
+  if (!c || app.heroes.now) { if (app.cloud === 'checking') app.cloud = 'none'; bump(); return }
   // a game begun while the account was being checked counts as a save of its own
   const pick = c.save ? choose(app.fresh ? null : hereSave ?? app.g.s, seen(), c.save, c.by) : 'here'
   doc = c.doc
@@ -325,10 +342,10 @@ async function follow(hereSave: Save | null) {
 async function take(s: Save) { if (!app.fresh) app.saver.keep(app.g.s); use(s); app.fresh = false; app.away = null; await catchUp(false) }
 /** coming back to a page left open: if another device has played on since, continue from there */
 async function meanwhile() {
-  if (!doc) return
+  if (!doc || app.heroes.now) return
   try {
     const x = await Promise.race([doc.get(), wait(4000)])
-    if (!x || x.metadata?.fromCache || !x.exists) return
+    if (!x || x.metadata?.fromCache || !x.exists || app.heroes.now) return
     const d = x.data()
     if (d.by === me || d.by === lastBy) return
     const there = d.text ? unpack(String(d.text)) : null, last = seen()
@@ -350,8 +367,13 @@ export async function settle(which: 'here' | 'there') {
 
 // ---------------------------------------------------------------- starting
 export async function boot() {
-  if (shell.store) app.saver = new Saver(shell.store)
-  const { save, recovered } = app.saver.load()
+  base = shell.store ?? app.saver.store
+  app.heroes = readRoster(base)
+  findLost(base, app.heroes, cardOf)
+  app.saver = saverFor(base, app.heroes.now)
+  let { save, recovered } = app.saver.load()
+  // whoever was being made last time never set out: back to somebody who did
+  if (!save && app.heroes.list.some((c) => c.slot !== app.heroes.now)) { const to = app.heroes.list.find((c) => c.slot !== app.heroes.now)!.slot; app.heroes.list = app.heroes.list.filter((c) => c.slot !== app.heroes.now); app.heroes.now = to; app.saver = saverFor(base, to); ({ save, recovered } = app.saver.load()) }
   app.recovered = recovered && !!save
   const hot = host()?.hot
   hot?.snapshot(() => { saveNow(); return { page: app.page, arg: app.arg } })
@@ -365,11 +387,55 @@ export async function boot() {
   app.ready = true
   app.tickAt = performance.now()
   bump()
-  void follow(was)
+  if (!app.heroes.now) void follow(was)
 }
-export function begin(name: string, look: number) {
+
+// ---------------------------------------------------------------- more than one hero
+let base: SaveStore
+const cardOf = (slot: Slot, s: Save): HeroCard => { const g = new Game(s); return { slot, made: s.created, name: s.name, skin: s.look.skin, frame: s.look.frame, rules: { ...s.rules }, total: g.total(), combat: g.combatLevel(), last: s.last, ...(s.fell && { fell: s.fell.by }) } }
+/** the card is what the list of heroes shows of somebody who is not being played */
+function keepCard() {
+  const g = app.g, s = g.s, h = app.heroes, c: HeroCard = { slot: h.now, made: s.created, name: s.name, skin: s.look.skin, frame: s.look.frame, rules: { ...s.rules }, total: g.total(), combat: g.combatLevel(), last: s.last, ...(s.fell && { fell: s.fell.by }) }
+  const i = h.list.findIndex((x) => x.slot === h.now)
+  if (i < 0) h.list.push(c); else h.list[i] = c
+  writeRoster(base, h)
+}
+/** everything that belongs to whoever was being played is put away */
+function turn(to: Slot, save: Save | null) {
+  app.heroes.now = to
+  app.saver = saverFor(base, to)
+  Object.assign(app, { sheet: null, toasts: [], floaters: [], gains: [], feed: [], away: null, entrance: null, clash: null, recovered: false, fell: null, fresh: !save, cloud: to ? 'none' : doc ? 'on' : app.cloud })
+  use(save ?? newSave('Adventurer', Date.now()))
+  shared.turned?.()
+}
+/** puts one hero down and picks another up. The one left behind carries on with whatever they were doing */
+export async function playAs(slot: Slot) {
+  if (slot === app.heroes.now && !app.fresh) return
+  if (!app.fresh) saveNow()
+  const { save } = saverFor(base, slot).load()
+  if (!save) { app.heroes.list = app.heroes.list.filter((c) => c.slot !== slot); toast({ tone: 'bad', text: 'That hero cannot be found on this device' }); return }
+  turn(slot, save)
+  writeRoster(base, app.heroes)
+  go('home')
+  await catchUp(false)
+  if (!slot && !doc) void follow(null)
+}
+/** somebody new, in an empty place. Nothing is written until they set out */
+export function another(): boolean {
+  const slot = spareSlot(app.heroes)
+  if (slot === null) { toast({ tone: 'bad', text: 'There is no room for another hero' }); return false }
+  saveNow()
+  turn(slot, null)
+  bump()
+  return true
+}
+/** frames every hero here may wear */
+export const sharedFrames = () => app.heroes.frames.filter((f) => f in FRAMES)
+
+export function begin(name: string, look: number, rules: Rules = {}) {
   app.g.s.name = name.trim().slice(0, 20) || 'Adventurer'
   app.g.s.look.skin = look
+  app.g.s.rules = { ...rules }
   app.g.s.last = Date.now()
   app.fresh = false
   for (const n of NEWS) app.g.stat(`news:${n.id}`)
@@ -377,8 +443,26 @@ export function begin(name: string, look: number) {
   saveNow()
   bump()
 }
-export function loadInto(s: Save) { use(s); app.fresh = false; app.g.s.last = Date.now(); app.saver.save(app.g.s); void cloudSave(true); app.away = null; go('home') }
-export function restart() { app.saver.wipe(); void doc?.set({ text: '', at: Date.now(), by: me }).then(() => agree(me, 0), () => {}); use(newSave('Adventurer', Date.now())); app.fresh = true; app.feed = []; go('home') }
+/** the same hero in two places would post to the same line of the Hi Scores, and argue with themselves */
+export const livesHere = (s: Save) => app.heroes.list.find((c) => c.made === s.created && c.slot !== app.heroes.now)
+export function loadInto(s: Save) {
+  const twin = livesHere(s)
+  if (twin) { toast({ tone: 'bad', text: `${twin.name} is already one of your heroes here`, sub: 'Play them, and load the code from their Settings' }); return }
+  use(s); app.fresh = false; app.g.s.last = Date.now(); app.saver.save(app.g.s); keepCard(); void cloudSave(true); app.away = null; go('home') }
+/** the hero being played is gone for good. Somebody else on the device takes over, if there is anybody */
+export function restart() {
+  const h = app.heroes, was = h.now
+  app.saver.wipe()
+  if (!was) void doc?.set({ text: '', at: Date.now(), by: me }).then(() => agree(me, 0), () => {})
+  h.list = h.list.filter((c) => c.slot !== was)
+  app.fresh = true
+  const next = h.list[0]
+  if (next) { void playAs(next.slot); return }
+  h.now = was
+  turn('', null)
+  writeRoster(base, h)
+  go('home')
+}
 
 /** what the keyboard does, filled in by the pages it belongs to */
 export const shortcut = { find: () => {}, keys: {} as Record<string, () => void> }

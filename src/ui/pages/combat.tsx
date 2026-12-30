@@ -56,7 +56,7 @@ function Foe({ m }: { m: Monster }) {
   </button>
 }
 export function MonsterSheet({ m }: { m: Monster }) {
-  const g = useGame(), ok = canFight(m), o = chances(g, ghost(m.id)), k = g.s.kills[m.id] ?? 0
+  const g = useGame(), ok = canFight(m), it = ghost(m.id, !!g.s.rules.fierce), o = chances(g, it), k = g.s.kills[m.id] ?? 0
   const [goal, setGoal] = useState(0)
   const fighting = g.s.task?.kind === 'fight' && g.s.task.id === m.id
   return (
@@ -66,7 +66,7 @@ export function MonsterSheet({ m }: { m: Monster }) {
       <div class="portrait" style={{ backgroundImage: artUrl(`regions/${m.region}`) }}><Art k={m.art} s={230} /></div>
       <p class="lore">{m.desc}</p>{m.boss && <p>{m.boss.lore}</p>}
       {!ok.ok && <Lock>{ok.why}</Lock>}
-      <div class="facts"><span>Health <b>{fmt(m.hp)}</b></span><span>Largest hit <b>{fmt(Math.round(m.hit * (1 - o.a.dr / 100)))}</b></span><span>Attacks every <b>{secs(m.speed)}</b> with <b>{m.style}</b></span><span>You hit <b>{o.me}%</b></span><span>It hits you <b>{o.foe}%</b></span>{m.weak && <span>Weak to <b>{m.weak}</b></span>}{m.element && <span>Element <b>{m.element}</b></span>}<span>Defeated <b>{fmt(k)}</b></span>{g.s.best[m.id] && <span>Best time <b>{secs(g.s.best[m.id])}</b></span>}</div>
+      <div class="facts"><span>Health <b>{fmt(it.max)}</b></span><span>Largest hit <b>{fmt(Math.round(m.hit * (it.scale ?? 1) * (1 - o.a.dr / 100)))}</b></span><span>Attacks every <b>{secs(m.speed)}</b> with <b>{m.style}</b></span><span>You hit <b>{o.me}%</b></span><span>It hits you <b>{o.foe}%</b></span>{m.weak && <span>Weak to <b>{m.weak}</b></span>}{m.element && <span>Element <b>{m.element}</b></span>}<span>Defeated <b>{fmt(k)}</b></span>{g.s.best[m.id] && <span>Best time <b>{secs(g.s.best[m.id])}</b></span>}</div>
       <Notes id={m.id} />
       {m.abilities && <div class="abil"><h3>What it does</h3>{m.abilities.map((a) => <p key={a.id}><b>{a.name}</b> {a.text}. <i>{a.every ? `Every ${a.every} attacks` : `Once, below ${a.below}% health`}{a.windup ? `, after a ${secs(a.windup)} warning you can Brace for` : ''}.</i></p>)}</div>}
       {m.boss && <div class="abil"><h3>What helps</h3>{m.boss.tips.map((t) => <p key={t}>{t}</p>)}</div>}

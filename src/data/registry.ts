@@ -2,6 +2,7 @@
 import { ACTIVITIES, ACTIVITY, CROPS, PLOTS } from './activities'
 import { CAPES } from './capes'
 import { LEGEND } from './legends'
+import { COLLARS, CUPS, FIGHTING, fightingOf, LENT, NATURES } from './arena'
 import { BADGES, EVENTS, GIANTS, HALL } from './clans'
 import { ITEMS } from './items'
 import { PARTS, VOYAGES } from './harbour'
@@ -10,7 +11,9 @@ import { GUILDS } from './guilds'
 import { GAMES } from './fair'
 import { OPENABLES } from './loot'
 import { PRAYERS, SPELLS } from './magic'
-import { ACHIEVEMENTS, PETS, PET, ROOMS, TALENTS, TALENT, TRACK } from './meta'
+import { RULES, STARLESS } from './rules'
+import { HOMES, SONGS, VISITORS } from './visitors'
+import { ACHIEVEMENTS, FRAMES, PETS, PET, ROOMS, TALENTS, TALENT, TRACK } from './meta'
 import { MONSTER, MONSTERS } from './monsters'
 import { QUEST, QUESTS } from './quests'
 import { SKILL, SKILL_IDS } from './skills'
@@ -79,6 +82,14 @@ for (const k of SKILL_IDS) for (const p of ['xp', 'speed', 'double', 'save', 'su
 /** every broken reference in the databases, in words; an empty list means the data is sound */
 export function validate(): string[] {
   const bad: string[] = []
+  for (const v of VISITORS) { if (v.hello.length < 1 || !v.well || !v.badly || !v.away || !v.wrote) bad.push(`visitor ${v.id}: something left unsaid`); for (const m in v.gift.mods) if (!MOD_KEYS.has(m)) bad.push(`visitor ${v.id}: no bonus called ${m}`) }
+  for (const s of SONGS) for (const m in s.mods) if (!MOD_KEYS.has(m)) bad.push(`song ${s.id}: no bonus called ${m}`)
+  for (const h in HOMES) if (!REGION[h]) bad.push(`Posy cannot live in ${h}`)
+  for (const p of PETS) if (!fightingOf(p.id)) bad.push(`pet ${p.id}: cannot fight`)
+  for (const id in FIGHTING) if (!PET[id]) bad.push(`the ring knows a pet called ${id}, and nobody else does`)
+  for (const c of CUPS) { for (const m in c.mods) if (!MOD_KEYS.has(m)) bad.push(`${c.id}: no bonus called ${m}`); for (const r of c.rivals) { if (r.team.length < 1 || r.team.length > 3) bad.push(`rival ${r.id}: a team of ${r.team.length}`); for (const [p, l, k] of r.team) if (!PET[p] || l < 1 || l > 50 || (k && !COLLARS.some((x) => x.id === k))) bad.push(`rival ${r.id}: ${p} ${l} ${k ?? ''}`) } }
+  if (new Set(CUPS.flatMap((c) => c.rivals.map((r) => r.id))).size !== CUPS.flatMap((c) => c.rivals).length) bad.push('two rivals share a name')
+  for (const r of [...RULES, STARLESS]) if (!FRAMES[r.frame]) bad.push(`rule ${r.id}: no frame`)
   for (const r of HALL) { if (!r.gold && !Object.keys(ITEMS).some((i) => r.takes(i))) bad.push(`${r.id}: nothing to build it with`); for (const m in r.mods) if (!MOD_KEYS.has(m)) bad.push(`${r.id}: no bonus called ${m}`) }
   for (const m of GIANTS) { if (!REGION[m.region]) bad.push(`${m.id}: no region ${m.region}`); for (const d of m.drops) if (!ITEMS[d.item]) bad.push(`${m.id}: drops nothing called ${d.item}`) }
   for (const e of EVENTS) if (!REGION[e.region]) bad.push(`${e.name}: no region ${e.region}`)
@@ -185,6 +196,14 @@ export function artKeys(): string[] {
   for (const v of VOYAGES) { k.add(`voyages/${v.id}`); k.add(`curios/${v.id}`) }
   for (const m of ['mossback', 'toll', 'squall', 'gloam']) k.add(`monsters/${m}`)
   for (const r of HALL) k.add(r.icon)
+  for (const v of VISITORS) { k.add(`people/v_${v.id}`); k.add(v.gift.icon) }
+  for (const c of COLLARS) k.add(c.icon)
+  for (const l of LENT) k.add(l.icon)
+  for (const n in NATURES) k.add(`arena/${n}`)
+  for (const c of CUPS) { k.add(c.icon); for (const r of c.rivals) k.add(r.art) }
+  for (const r of [...RULES, STARLESS]) k.add(r.icon)
+  for (const s of SONGS) k.add(s.icon)
+  for (const x of ['arena/ribbon', 'arena/treat', 'halls/ring', 'halls/door']) k.add(x)
   for (const b of BADGES) k.add(b)
   k.add('halls/clan')
   for (const x of GAMES) k.add(`fair/${x.id}`)

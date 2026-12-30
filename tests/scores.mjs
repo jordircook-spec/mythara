@@ -8,6 +8,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { preview } from 'vite'
+import { tsImport } from 'tsx/esm/api'
 import { postgres, rest } from './pg.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
 
@@ -68,6 +69,16 @@ try {
     await p.route('**/rpc/post_scores', async (r) => { posts++; await new Promise((f) => setTimeout(f, 1500)); await r.continue() })
     await p.goto(`${url}#scores`); await p.waitForSelector('.podium'); await p.fill('#score-name', 'Slow Coach'); await p.click('text=Join the Hi Scores')
     await p.waitForSelector('.mine', { timeout: 8000 }).catch(() => {}); check('a slow scorekeeper still gives a place at once', (await p.locator('.mine').count()) === 1 && posts === 1, posts); await c.close()
+  }
+  { // heroes who chose a harder way, and the pets of a friend
+    const { pack, unpack } = await tsImport('../src/engine/save.ts', import.meta.url), key = 'brave-'.padEnd(40, 'x'), s = unpack(save)
+    await db.rpc('join_hiscores', { key, name: 'Ada Quill' }); await db.rpc('post_scores', { key, sent: { xp: { mining: 90000, attack: 4000 }, more: { arena: 9 }, look: { skin: 3, frame: 'plain', title: '' }, rules: 'fierce,one,self', team: [['biscuit', 12, 'red'], ['slip', 9, '']] } })
+    s.rules = { self: 1 }; const { c, p } = await phone(pack(s)); await p.goto(`${url}#scores-one`); await p.waitForSelector('.board'); check('the One Life board has its hero and nobody else', /Ada Quill/.test(await text(p, '.board')) && await p.locator('.board li').count() === 1, await text(p, '.board')); await shot(p, 'scores-hard')
+    await p.fill('#score-name', 'Bel of Winnow'); await p.click('text=Join the Hi Scores'); await p.waitForSelector('#score-name', { state: 'detached' }); await p.click('.chips >> text=Self-Made'); await p.waitForSelector('.mine'); check('a hero with a rule is on the board for it', /You of 2/.test(await text(p, '.mine')), await text(p, '.mine'))
+    await p.click('.board button >> text=Ada Quill'); await p.waitForSelector('.versus'); await shot(p, 'scores-hard-hero'); await p.click('text=Follow as a friend'); await p.waitForSelector('text=Stop following'); await p.click('text=Fight their pets'); await p.waitForSelector('text=Into the ring'); check('their pets can be met', /Level 12/.test(await text(p, '.sheet')), await text(p, '.sheet')); await shot(p, 'team-meet')
+    await p.keyboard.press('Escape'); await p.evaluate(() => { location.hash = 'arena-friends' }); await p.click('.rowcard >> text=Ada Quill'); await p.click('text=Into the ring'); await p.click('text=Faster'); await p.click('text=Let them get on with it'); await p.waitForSelector('.afterbout', { timeout: 60000 }); check('and fought', true); await shot(p, 'team-after')
+    await p.click('text=Back to the ring'); await c.close()
+    const o = await phone(save); await o.p.route(/rpc\/read_teams/, (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{"code":"PGRST202"}' })); await o.p.goto(`${url}#scores-one`); await o.p.waitForSelector('text=not switched on yet'); check('before the scoreboard has them, it says so', true); await o.c.close()
   }
   await api.stop(); await p.click('.tabs >> text=Deeds'); await p.waitForSelector('text=Try again'); check('when the scorekeeper is out, it says so', true); await shot(p, 'scores-out')
   await c.close()

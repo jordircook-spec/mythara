@@ -27,6 +27,9 @@ import '../data/clans'
 import { clanMods } from './clan'
 import { DAWNS, DAWN_GIFT, dawnMods } from '../data/road'
 import { VOYAGE } from '../data/harbour'
+import { arenaMods, cupsWon, yardTick } from './arena'
+import { doorAway, doorMods, doorTick } from './door'
+import { mayBuy, rulesCheck } from './rules'
 
 export type GameEvent =
   | { type: 'level'; skill: SkillId; level: number }
@@ -49,6 +52,9 @@ export type GameEvent =
   | { type: 'constellation'; id: string }
   | { type: 'letter'; id: string }
   | { type: 'foe'; id: string }
+  | { type: 'knock'; who: string }
+  | { type: 'frame'; id: string }
+  | { type: 'fell'; by: string }
 
 /** what happened while you were away */
 export interface Tally {
@@ -232,6 +238,8 @@ export class Game {
     placeMods(this, add)
     roadMods(this, add)
     clanMods(this, add)
+    doorMods(this, add)
+    arenaMods(this, add)
     tableMods(this, add, m['sigil.power'] ?? 0)
     return (this.bag = m)
   }
@@ -1027,6 +1035,7 @@ export class Game {
     const line = def.stock.find((x) => x.item === item)
     const shelf = line ? undefined : this.shelf(shop).find((x) => x.item === item)
     if (!line && !shelf) return no('It is not for sale')
+    if (!mayBuy(this, item, line?.currency)) return no('A self-made hero does not buy what they could make, find or win')
     if (line && !this.meets(line.req)) return no(this.lacks(line.req).join(', '))
     if (shelf) n = Math.min(n, shelf.left)
     if (n <= 0) return no('Sold out until tomorrow')
@@ -1295,6 +1304,8 @@ export class Game {
       case 'laurels': return laurelsTotal(this)
       case 'huntbest': return s.hunt.best
       case 'medalsNow': return medalsOf(this)
+      case 'cupsNow': return cupsWon(this)
+      case 'arenabest': return s.arena.best
       case 'notes': return notesTotal(this)
       case 'guildranks': return GUILDS.reduce((t, x) => t + rankNo(this, x.id), 0) - GUILDS.length
       case 'guildtop': return GUILDS.filter((x) => rankNo(this, x.id) >= x.ranks.length).length
@@ -1304,6 +1315,7 @@ export class Game {
   check() {
     this.letters()
     this.settleAll()
+    rulesCheck(this)
     for (const a of ACHIEVEMENTS) {
       if (a.id in this.s.achieved || this.measure(a.stat) < a.goal) continue
       this.s.achieved[a.id] = this.s.clock
@@ -1357,6 +1369,8 @@ export class Game {
     if (s.boon && s.clock >= s.boon) { s.boon = 0; this.dirty() }
     this.stat('playMs', ms)
     for (const id of s.petOut) if (id in s.pets && s.task) s.pets[id] += (ms / 1000) * (1 + this.mod('pet.xp') / 100)
+    yardTick(this, ms)
+    doorTick(this, ms)
     if (s.hearth.left > 0) s.hearth.left = Math.max(0, s.hearth.left - ms)
     // oil only burns while there is something to light
     if (s.oil > 0 && s.task && !this.keeper) { s.oil = Math.max(0, s.oil - ms); if (!s.oil) this.dirty() }
@@ -1418,6 +1432,7 @@ export class Game {
     this.s.clock += ms - sim
     if (this.s.boon && this.s.clock >= this.s.boon) { this.s.boon = 0; this.dirty() }
     this.tally = null
+    doorAway(this, ms)
     for (const id of was) { const x = this.plotState(id)!; if (x.ready || x.sick) t.ready.push(x.sick ? `${x.crop.name} fell ill` : `${x.crop.name} ready to harvest`) }
     this.s.expeditions.forEach((x, i) => { if (!exp[i] && this.expeditionReady(i)) t.ready.push(`${EXPEDITION[x.id].name} has returned`) })
     if (ship && home(this)) t.ready.push(`The ${this.s.harbour.name} is back from ${VOYAGE[this.s.harbour.out!.id].name}`)

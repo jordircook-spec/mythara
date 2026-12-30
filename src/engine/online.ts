@@ -1,16 +1,21 @@
 /** Talking to the Hi Scores. Nothing is sent until a player joins, and then only what is written in `sheet`. */
 import { HISCORES } from '../data/online'
+import { RULE_BOARDS } from '../data/rules'
 import { SKILL_IDS } from '../data/skills'
+import { type Sent, sentTeam } from './arena'
 import { counters, type SharedChest } from './clan'
 import type { Game } from './game'
+import { rulesText } from './rules'
 import type { SkillId } from './types'
 
-export interface Looks { skin: number; frame: string; title: string }
+/** `rules` are the hard rules that still hold, and `fell` is what ended a One Life */
+export interface Looks { skin: number; frame: string; title: string; rules?: string; fell?: string }
 export interface Place { rank: number; name: string; look: Looks; score: number; tie: number; you?: boolean }
 export interface Board { all: number; me: { rank: number | null; score: number; tie: number; ahead: { name: string; score: number; tie: number } | null } | null; rows: Place[] }
 export interface Hero { name: string; look: Looks; joined: string; posted: string | null; scores: Record<string, [score: number, rank: number, tie: number]> | null }
 export type Answer = { ok: true; name?: string; later?: boolean } | { ok: false; why: string }
 
+const RULE_KINDS = Object.fromEntries(RULE_BOARDS.map((b) => [b.id, b]))
 /** the address and key in use, or nothing when there are none. The tests bring their own. */
 export const server = () => { const o = (globalThis as { starmendScores?: typeof HISCORES }).starmendScores ?? HISCORES; return o.url && o.key ? o : null }
 
@@ -37,13 +42,16 @@ export const sheet = (g: Game) => {
     xp: Object.fromEntries(SKILL_IDS.map((k) => [k, Math.floor(g.life(k))])),
     more: {
       quests: Object.keys(s.questsDone).length, works: g.measure('works'), hunt: s.hunt.best, points: g.points(), log: Object.keys(s.log).length,
-      bosses: g.measure('bosskills'), kills: g.measure('kills'), laurels: g.measure('laurels'), medals: g.measure('medalsNow'), dawns: g.measure('dawns'),
+      bosses: g.measure('bosskills'), kills: g.measure('kills'), laurels: g.measure('laurels'), medals: g.measure('medalsNow'), dawns: g.measure('dawns'), arena: s.arena.best,
     } as Record<string, number>,
     look: { skin: s.look.skin, frame: s.look.frame, title: s.look.title },
+    rules: rulesText(s.rules),
+    ...(s.fell && { fell: s.fell.by.slice(0, 40) }),
+    team: sentTeam(g) as Sent,
   }
 }
 /** what a board would say about this hero right now, without asking anybody */
-export const mine = (g: Game, board: string): [score: number, tie: number] => board === 'overall' ? [g.total(), Math.floor(g.totalXp())] : board in g.s.xp ? [Math.floor(g.life(board as SkillId)), 0] : [sheet(g).more[board] ?? 0, 0]
+export const mine = (g: Game, board: string): [score: number, tie: number] => board === 'overall' || board in RULE_KINDS ? [g.total(), Math.floor(g.totalXp())] : board in g.s.xp ? [Math.floor(g.life(board as SkillId)), 0] : [sheet(g).more[board] ?? 0, 0]
 
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('')
 /** joins, or changes the name of somebody who has */
@@ -74,6 +82,14 @@ export const readBoard = (g: Game, board: string, start = 1) => call<Board>('rea
 export const readFriends = (g: Game, board: string) => call<{ rows: Place[] }>('read_friends', { board, names: g.s.scores?.friends ?? [], key: g.s.scores?.key ?? null })
 export const readHero = (name: string) => call<Hero | null>('read_hero', { name })
 export const report = (g: Game, name: string) => call<Answer>('report_name', { key: g.s.scores?.key ?? '', name })
+
+// ---------------------------------------------------------------- friends' pets
+export interface Team { name: string; look: Looks; team: unknown }
+/** teams go up with everything else. A `404` from these means the database has not been given this part yet */
+export const readTeams = (names: string[]) => call<Team[]>('read_teams', { names })
+let teams = false
+export async function hasTeams(): Promise<boolean> { if (!teams) try { await readTeams([]); teams = true } catch (e) { if ((e as Error).message !== '404') throw e } return teams }
+export const readTeam = async (name: string): Promise<Team | null> => (await readTeams([name]))[0] ?? null
 
 // ---------------------------------------------------------------- clans, races and world events (server/clans.sql)
 export interface ClanTask { no: number; stat: string; goal: number; need: number; done: number; mine: number; finished: boolean }

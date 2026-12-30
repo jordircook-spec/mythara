@@ -361,7 +361,7 @@ export interface Pet {
   desc: string
   /** bonus at level 1; grows to five times as much at level 50 */
   mods: Mods
-  from: { skill?: SkillId; monster?: string; quest?: string; dungeon?: string; season?: boolean; achievement?: string; fair?: boolean }
+  from: { skill?: SkillId; monster?: string; quest?: string; dungeon?: string; season?: boolean; achievement?: string; fair?: boolean; visitors?: number; arena?: boolean }
   odds?: number
   forms: [name: string, level: number][]
 }

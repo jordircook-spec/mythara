@@ -21,8 +21,11 @@ Release 1. Counts come from `npm run validate`.
 | Guilds | 4 | |
 | Festivals | 12, one a month | |
 | Shops | 26 | |
-| Achievements | 267 | several hundred |
-| Pets | 48 | |
+| Achievements | 287 | several hundred |
+| Pets | 50, and 3 lent by the ring | |
+| Visitors | 12, each with a keepsake | |
+| Pet Ring | 24 rivals, 6 cups, 8 collars | |
+| Hard rules | 3, to mix as you like | |
 | House rooms | 10 | |
 | Constellations | 12, with 110 stars | |
 | Letters | 8 | |
@@ -47,9 +50,12 @@ Release 1. Counts come from `npm run validate`.
 - **The Harbour.** A ship with four parts to improve, ten voyages, and keepsakes to bring home.
 - **Guilds, the Long Table, the Almanac.** Jobs that change, guests who come for supper, gear sockets with sigils, and a festival every month.
 - **Laurels.** Every 20 million experience past level 200, in any skill, without end.
-- **Hi Scores.** Every player who picks a name has a place overall, this week, in each skill and on nine boards for deeds. The rules are kept by the database, not by the game: see [docs/HISCORES.md](docs/HISCORES.md).
+- **Hi Scores.** Every player who picks a name has a place overall, this week, in each skill and on ten boards for deeds, and one for each hard way to play. The rules are kept by the database, not by the game: see [docs/HISCORES.md](docs/HISCORES.md).
 - **Clans.** Up to twenty friends, a name, a badge and a code. Three tasks every 24 hours, a giant every week, a hall with eight rooms, and a table of clans. The clan's work is counted by the database. There is no chat.
 - **Friend races and world events.** One skill for one day against a friend, and one goal a week for everybody.
+- **Visitors.** While somebody is playing there is sometimes a knock at the door. Twelve people, each with something to do together that takes under a minute. A good visit pays, a bad one costs nothing, and each friend made leaves a keepsake with a small lasting bonus. They never cover what is being done, and can be switched off.
+- **The Pet Ring.** Teams of three, one turn at a time, six natures that are strong or weak against each other, two tricks for every pet. Pets are the same ones that help with skills, and their level is the same level. Ribbons are only won, and only buy collars and treats. Friends' teams are kept by the Hi Scores database.
+- **More than one hero.** Up to four on a device, each with a save of their own. A new one can take on One Life, Self-Made and Fierce World, which have Hi Scores of their own. A One Life cannot be lost while the game is closed, and putting back an older save does not bring it back.
 - **The Sky.** A star falls for every half hour of work, watched or not. Stars finish constellations, and each constellation is a lasting bonus. Some fall across the screen and can be caught.
 - **Letters.** One hidden in each of eight regions, found by surveying. They tell the story of the eight who came before.
 - **Plans.** Any item that can be made has *Plan it*: the steps from raw materials, what must be bought, how long it takes, and one button that does them all.
@@ -62,7 +68,7 @@ Release 1. Counts come from `npm run validate`.
 
 ## How it is checked
 
-- `npm test`: 93 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
+- `npm test`: 135 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
 - `npm run test:buttons`: presses the buttons on every page and fails if one does nothing, breaks, or a page scrolls sideways. Long lists of the same thing are sampled.
 - `npm run test:devices`: 13 checks of one account on two devices.
 - `npm run test:offline`: the game opens again, hero and pictures included, with the connection gone.
@@ -70,6 +76,7 @@ Release 1. Counts come from `npm run validate`.
 - `npm run test:moments`: the big cards (a kingdom raised, a chest opened, a constellation mended) can be seen on five sizes of screen.
 - `npm run test:hiscores`: the Hi Scores database on this machine, cheats included. `npm run test:scores`: the Hi Scores pages in a real browser.
 - `npm run test:clans`: the rules for clans, races and world events in a database on this machine, cheats included. `npm run test:together`: two phones in one clan, in a real browser. `node tests/upgrade.mjs <older hiscores.sql>`: names and scores live through an update of the database.
+- `npm run test:callers`: all twelve visits played through, bouts fought to the end, and heroes started, swapped, lost and deleted, on a phone and a tablet.
 - `npm run test:phone`: 33 checks of the iPhone version with a pretend App Store: saves, lamp oil, adverts closed early, purchases cancelled, approved by a parent and refunded, and moving a hero across from the browser.
 - `.github/workflows/iphone.yml`: on every change, a Mac at GitHub builds the real app, buys things and watches an advert in it, and takes pictures of eleven screens. What it saw is on the branches `seen-on-*`. GitHub's Macs are scarce, so it can take a few tries to get one.
 - `npm run test:desktop`: 12 checks of the Steam version in its own window: saves as files, everything included, and nothing on sale.

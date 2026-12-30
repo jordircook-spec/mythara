@@ -79,5 +79,7 @@ export async function probe() {
 export const invites = () => T.state?.races.filter((r) => r.asked && !r.ends && !r.declined).length ?? 0
 export const chestsOf = (kind: 'clan' | 'event' | 'race') => (T.state ? waiting(app.g, T.state.chests).filter((c) => (kind === 'clan' ? /^[tb]:/ : kind === 'event' ? /^e:/ : /^r:/).test(c.id)) : [])
 export const eventNow = () => EVENTS[T.state?.event.kind ?? ((weekNo(serverTime()) % EVENTS.length) + EVENTS.length) % EVENTS.length]
+/** somebody else has been picked up: what was known was about the last one */
+shared.turned = () => { T.state = null; T.at = 0; T.tried = 0; T.lost = false; if (togetherOn() && app.g.s.scores) void sync(true) }
 /** off the Hi Scores is out of the clan as well */
 export function forget() { T.state = null; if (app.g.s.clan) { app.g.s.clan = null; app.g.dirty() } }

@@ -17,5 +17,6 @@ export const DEEDS: Deed[] = [
   { id: 'kills', name: 'Creatures beaten', unit: 'creatures', icon: 'items/steel_sword', blurb: 'Mostly rats. It is always mostly rats.' },
   { id: 'laurels', name: 'Laurels', unit: 'laurels', icon: 'season/cup_1', blurb: 'For carrying on after level 200.' },
   { id: 'dawns', name: 'Dawns', unit: 'dawns', icon: 'items/last_lantern', blurb: 'Finished a skill, and began it again.' },
+  { id: 'arena', name: 'Pet Ring', unit: 'level', icon: 'arena/ribbon', blurb: 'The best side from the village that their pets have beaten.' },
   { id: 'medals', name: 'Fair medals', unit: 'medals', icon: 'items/fair_ticket', blurb: 'Won at the Fairground, with their own hands.' },
 ]

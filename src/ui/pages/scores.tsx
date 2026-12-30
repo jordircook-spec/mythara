@@ -11,41 +11,47 @@ import { app, bump, close, go, open, saveNow, toast, useGame } from '../store'
 import { Portrait } from './character'
 import { forget, togetherOn } from '../together'
 import { AskRace } from './races'
+import { lookUpTeam } from './arena'
+import { RuleMarks } from '../heroes'
+import { RULE_BOARDS } from '../../data/rules'
+import { readRules, ruled } from '../../engine/rules'
 
 /** there are Hi Scores when there is somewhere to keep them, and the page is allowed to go there */
 export const scoresOn = () => !!O.server() && !(window as unknown as { claude?: unknown }).claude
 const DEED = Object.fromEntries(DEEDS.map((d) => [d.id, d]))
+const HARD = Object.fromEntries(RULE_BOARDS.map((x) => [x.id, x]))
 const isSkill = (b: string): b is SkillId => (SKILL_IDS as string[]).includes(b)
-const nameOf = (b: string) => (b === 'overall' ? 'Overall' : b === 'week' ? 'This week' : b === 'lastweek' ? 'Last week' : isSkill(b) ? skillName(b) : DEED[b].name)
-const iconOf = (b: string) => (isSkill(b) ? `skills/${b}` : DEED[b]?.icon ?? 'season/cup_1')
+const nameOf = (b: string) => (b === 'overall' ? 'Overall' : b === 'week' ? 'This week' : b === 'lastweek' ? 'Last week' : isSkill(b) ? skillName(b) : HARD[b]?.name ?? DEED[b].name)
+const iconOf = (b: string) => (isSkill(b) ? `skills/${b}` : DEED[b]?.icon ?? HARD[b]?.icon ?? 'season/cup_1')
 const seen = (xp: number) => levelFor(xp, TOP_LEVEL)
 const LOST = 'The scorekeeper is not answering. Everything you do is still counted on this device.'
 export const place = (n: number) => { const t = n % 100, o = n % 10; return `${full(n)}${t > 10 && t < 14 ? 'th' : o === 1 ? 'st' : o === 2 ? 'nd' : o === 3 ? 'rd' : 'th'}` }
 /** the big number and the small one beside a name */
 function Mark({ b, score, tie }: { b: string; score: number; tie: number }) {
-  if (b === 'overall') return <span class="mark"><b>{fmt(score)}</b><small>{fmt(tie)} XP</small></span>
+  if (b === 'overall' || b in HARD) return <span class="mark"><b>{fmt(score)}</b><small>{fmt(tie)} XP</small></span>
   if (isSkill(b)) return <span class="mark"><b>{seen(score)}</b><small>{fmt(score)} XP</small></span>
   return <span class="mark"><b>{fmt(score)}</b><small>{DEED[b]?.unit ?? 'XP'}</small></span>
 }
 /** how far off the next hero is, in words */
 const gap = (b: string, mine: { score: number; tie: number }, a: { score: number; tie: number }) => {
-  if (b === 'overall') return a.score > mine.score ? `${full(a.score - mine.score)} ${a.score - mine.score === 1 ? 'level' : 'levels'}` : `${fmt(Math.max(1, a.tie - mine.tie))} XP`
+  if (b === 'overall' || b in HARD) return a.score > mine.score ? `${full(a.score - mine.score)} ${a.score - mine.score === 1 ? 'level' : 'levels'}` : `${fmt(Math.max(1, a.tie - mine.tie))} XP`
   if (isSkill(b) || b === 'week' || b === 'lastweek') return `${fmt(a.score - mine.score)} XP`
   return a.score === mine.score ? 'nothing but who got there first' : `${full(a.score - mine.score)} ${DEED[b].unit === 'rank' ? 'ranks' : DEED[b].unit}`
 }
 
 export function Scores() {
   const g = app.g, me = g.s.scores
-  const start = app.arg && (app.arg === 'friends' || app.arg === 'week' || isSkill(app.arg) || app.arg in DEED) ? app.arg : 'overall'
-  const [tab, setTab] = useState<'overall' | 'week' | 'skills' | 'deeds' | 'friends'>(isSkill(start) ? 'skills' : start in DEED ? 'deeds' : start as 'overall')
+  const start = app.arg && (app.arg === 'friends' || app.arg === 'week' || isSkill(app.arg) || app.arg in DEED || app.arg in HARD) ? app.arg : 'overall'
+  const [tab, setTab] = useState<'overall' | 'week' | 'skills' | 'deeds' | 'hard' | 'friends'>(isSkill(start) ? 'skills' : start in DEED ? 'deeds' : start in HARD ? 'hard' : start as 'overall')
   const [skill, setSkill] = useState<string>(isSkill(start) ? start : taskSkill())
   const [deed, setDeed] = useState(start in DEED ? start : 'bosses')
+  const [rule, setRule] = useState(start in HARD ? start : ruled(g.s.rules)[0]?.id ?? 'one')
   const [last, setLast] = useState(false)
   const [among, setAmong] = useState('overall')
   const [from, setFrom] = useState(1)
-  const [d, setD] = useState<{ key: string; board?: O.Board; friends?: O.Place[]; lost?: boolean } | null>(null)
+  const [d, setD] = useState<{ key: string; board?: O.Board; friends?: O.Place[]; lost?: boolean; soon?: boolean } | null>(null)
   const [again, setAgain] = useState(0)
-  const board = tab === 'skills' ? skill : tab === 'deeds' ? deed : tab === 'week' ? (last ? 'lastweek' : 'week') : tab === 'friends' ? among : 'overall'
+  const board = tab === 'skills' ? skill : tab === 'deeds' ? deed : tab === 'hard' ? rule : tab === 'week' ? (last ? 'lastweek' : 'week') : tab === 'friends' ? among : 'overall'
   const key = `${tab} ${board} ${from} ${me?.name ?? ''} ${me?.friends.join() ?? ''} ${again}`
   useEffect(() => {
     let on = true
@@ -55,6 +61,7 @@ export function Scores() {
         if (r && !r.ok && r.why === 'too fast') toast({ tone: 'plain', icon: 'season/cup_1', text: 'The scorekeeper is still adding that up', sub: 'Try again in a few hours', key: 'fast' })
         if (tab === 'friends') { const x = await O.readFriends(g, board); if (on) setD({ key, friends: x.rows }) }
         else {
+          if (tab === 'hard' && !(await O.hasTeams())) { if (on) setD({ key, soon: true }); return }
           const x = await O.readBoard(g, board, from)
           if (board === 'overall' && x.me?.rank && g.s.scores) { g.s.scores.rank = x.me.rank; g.s.scores.all = x.all }
           if (on) setD({ key, board: x })
@@ -70,21 +77,22 @@ export function Scores() {
     <>
       <Head region="skyreach" icon="season/cup_1" title="Hi Scores" sub="Every name on here is a real player." right={me && <Btn kind="icon" title="Your name and friends" onClick={() => open(() => <Mine onChange={() => setAgain((x) => x + 1)} />)}><Icon n="more" /></Btn>} />
       {!me && <Join onDone={() => setAgain((x) => x + 1)} />}
-      <Tabs items={[['overall', 'Overall'], ['week', 'This week'], ['skills', 'Skills'], ['deeds', 'Deeds'], ...(me ? [['friends', 'Friends'] as ['friends', string]] : [])]} value={tab} set={(v) => pick(() => setTab(v))} />
+      <Tabs items={[['overall', 'Overall'], ['week', 'This week'], ['skills', 'Skills'], ['deeds', 'Deeds'], ['hard', 'Hard modes'], ...(me ? [['friends', 'Friends'] as ['friends', string]] : [])]} value={tab} set={(v) => pick(() => setTab(v))} />
       {tab === 'skills' && <div class="skillpick" role="group" aria-label="Skill">{SKILLS.map((k) => <button type="button" key={k.id} class={skill === k.id ? 'on' : ''} title={k.name} aria-label={k.name} onClick={() => pick(() => setSkill(k.id))}><Art k={`skills/${k.id}`} s={36} /></button>)}</div>}
       {tab === 'deeds' && <div class="row chips scroll">{DEEDS.map((x) => <button type="button" key={x.id} class={deed === x.id ? 'on' : ''} onClick={() => pick(() => setDeed(x.id))}>{x.name}</button>)}</div>}
+      {tab === 'hard' && <div class="row chips scroll">{RULE_BOARDS.map((x) => <button type="button" key={x.id} class={rule === x.id ? 'on' : ''} onClick={() => pick(() => setRule(x.id))}>{x.name}</button>)}</div>}
       {tab === 'week' && <div class="row chips"><button type="button" class={last ? '' : 'on'} onClick={() => pick(() => setLast(false))}>This week</button><button type="button" class={last ? 'on' : ''} onClick={() => pick(() => setLast(true))}>Last week</button></div>}
       {tab === 'friends' && <div class="row chips scroll">{['overall', 'week', ...DEEDS.map((x) => x.id)].map((x) => <button type="button" key={x} class={among === x ? 'on' : ''} onClick={() => pick(() => setAmong(x))}>{nameOf(x)}</button>)}</div>}
-      <div class="boardhead"><Art k={iconOf(board)} s={44} /><span><h2>{tab === 'friends' ? `Friends: ${nameOf(board)}` : nameOf(board)}</h2><small>{board === 'week' ? `Experience learned since Monday. A fresh start for everybody in ${untilMonday()}.` : board === 'lastweek' ? 'How last week finished.' : board === 'overall' ? 'Every level in every skill, added up.' : isSkill(board) ? 'The most experience, and the level it makes.' : DEED[board].blurb}</small></span></div>
+      <div class="boardhead"><Art k={iconOf(board)} s={44} /><span><h2>{tab === 'friends' ? `Friends: ${nameOf(board)}` : nameOf(board)}</h2><small>{board === 'week' ? `Experience learned since Monday. A fresh start for everybody in ${untilMonday()}.` : board === 'lastweek' ? 'How last week finished.' : board === 'overall' ? 'Every level in every skill, added up.' : isSkill(board) ? 'The most experience, and the level it makes.' : HARD[board]?.blurb ?? DEED[board].blurb}</small></span></div>
       {mine && <div class="mine"><b class="rk">{mine.rank ? place(mine.rank) : '-'}</b><span><strong>You{mine.rank ? <> of {full(b!.all)}</> : null}</strong><small>{!mine.rank ? 'Your name is being looked at, so it is not shown for now.' : mine.ahead ? <><button type="button" class="link" onClick={() => open(() => <Rival name={mine.ahead!.name} />)}>{mine.ahead.name}</button> is {gap(board, mine, mine.ahead)} ahead</> : board === 'lastweek' ? 'You won the week.' : 'Nobody is ahead of you. Do not look down.'}</small></span><Mark b={board} score={mine.score} tie={mine.tie} />{mine.rank && !rows?.some((r) => r.you) ? <Btn kind="sm" onClick={() => setFrom(Math.max(1, mine.rank! - 10))}>Find me</Btn> : null}</div>}
-      {me && b && !mine && <p class="dim centre">{board === 'week' ? 'You are on this one as soon as you have learned something this week.' : board === 'lastweek' ? 'You were not on this one.' : 'You have nothing on this board yet.'}</p>}
-      {now?.lost ? <div class="empty"><Art k="season/cup_3" s={72} /><p>{LOST}</p><Btn onClick={() => setAgain((x) => x + 1)}>Try again</Btn></div>
+      {me && b && !mine && <p class="dim centre">{board === 'week' ? 'You are on this one as soon as you have learned something this week.' : board === 'lastweek' ? 'You were not on this one.' : tab === 'hard' ? 'This board is for heroes who set out with that rule. Start one under Settings, beside the one you have.' : 'You have nothing on this board yet.'}</p>}
+      {now?.soon ? <Empty icon="rules/one">These boards are not switched on yet. Whoever looks after the Hi Scores has one more thing to paste.</Empty> : now?.lost ? <div class="empty"><Art k="season/cup_3" s={72} /><p>{LOST}</p><Btn onClick={() => setAgain((x) => x + 1)}>Try again</Btn></div>
         : !rows ? <div class="waiting" role="status"><Art k="season/cup_1" s={72} /><p>Asking the scorekeeper</p></div>
         : tab === 'friends' && !me?.friends.length ? <Empty icon="season/cup_2">Nobody here yet but you. Find somebody by name and follow them, and you can race.</Empty>
         : !rows.length ? <Empty icon="season/cup_1">{from > 1 ? 'That is everybody.' : 'Nobody is on this board yet. First place is empty.'}</Empty>
         : <div class={now ? '' : 'stale'}>
-            {from === 1 && rows.length >= 3 && <div class="podium">{[rows[1], rows[0], rows[2]].map((r) => <button type="button" key={r.name} class={`p${r.rank}${r.you ? ' you' : ''}`} onClick={() => open(() => <Rival name={r.name} />)}><Portrait s={r.rank === 1 ? 84 : 66} of={r} /><Art k={`season/cup_${r.rank}`} s={r.rank === 1 ? 54 : 44} /><strong>{r.name}</strong>{r.look.title && <em>{r.look.title}</em>}<Mark b={board} score={r.score} tie={r.tie} /></button>)}</div>}
-            <ol class="board">{(from === 1 && rows.length >= 3 ? rows.slice(3) : rows).map((r) => <li key={r.name}><button type="button" class={r.you ? 'you' : ''} onClick={() => open(() => <Rival name={r.name} />)}><b class={`rk r${r.rank}`}>{full(r.rank)}</b><Portrait s={40} of={r} /><span><strong>{r.name}</strong>{r.look.title && <small>{r.look.title}</small>}</span><Mark b={board} score={r.score} tie={r.tie} /></button></li>)}</ol>
+            {from === 1 && rows.length >= 3 && <div class="podium">{[rows[1], rows[0], rows[2]].map((r) => <button type="button" key={r.name} class={`p${r.rank}${r.you ? ' you' : ''}`} onClick={() => open(() => <Rival name={r.name} />)}><Portrait s={r.rank === 1 ? 84 : 66} of={r} /><Art k={`season/cup_${r.rank}`} s={r.rank === 1 ? 54 : 44} /><strong>{r.name} <RuleMarks rules={readRules(r.look.rules ?? '')} fell={r.look.fell} s={18} /></strong>{board === 'one' && r.look.fell ? <em>Fell to {r.look.fell}</em> : r.look.title ? <em>{r.look.title}</em> : null}<Mark b={board} score={r.score} tie={r.tie} /></button>)}</div>}
+            <ol class="board">{(from === 1 && rows.length >= 3 ? rows.slice(3) : rows).map((r) => <li key={r.name}><button type="button" class={r.you ? 'you' : ''} onClick={() => open(() => <Rival name={r.name} />)}><b class={`rk r${r.rank}`}>{full(r.rank)}</b><Portrait s={40} of={r} /><span><strong>{r.name} <RuleMarks rules={readRules(r.look.rules ?? '')} fell={r.look.fell} s={20} /></strong>{board === 'one' && r.look.fell ? <small>Fell to {r.look.fell}</small> : r.look.title ? <small>{r.look.title}</small> : null}</span><Mark b={board} score={r.score} tie={r.tie} /></button></li>)}</ol>
           </div>}
       {tab !== 'friends' && b && b.all > 50 && <div class="row centre pager"><Btn off={from === 1} onClick={() => setFrom(1)}>Top</Btn><Btn off={from === 1} onClick={() => setFrom(Math.max(1, from - 50))}>Up 50</Btn><Btn off={from + 50 > b.all} onClick={() => setFrom(from + 50)}>Down 50</Btn></div>}
       <Find />
@@ -138,9 +146,10 @@ export function Rival({ name }: { name: string }) {
   const sc = h.scores ?? {}, you = me && me.name === h.name, follows = me?.friends.some((x) => x.toLowerCase() === h.name.toLowerCase())
   const line = (b: string) => { const x = sc[b] ?? [0, 0, 0], y = O.mine(g, b); const a = isSkill(b) ? seen(x[0]) : x[0], c = isSkill(b) ? seen(y[0]) : y[0]; return { a, c, rank: x[1] } }
   const ahead = SKILL_IDS.filter((k) => (sc[k]?.[0] ?? 0) > O.mine(g, k)[0]).length
-  return <Sheet wide title={<>{h.name}<small>{h.look.title || 'Adventurer'}</small></>} foot={you ? undefined : <>
+  return <Sheet wide title={<>{h.name}<small>{h.look.title || 'Adventurer'} <RuleMarks rules={readRules(h.look.rules ?? '')} fell={h.look.fell} s={20} /></small></>} foot={you ? undefined : <>
       {me && <Btn kind={follows ? '' : 'gold'} off={!follows && me.friends.length >= 49} onClick={() => { me.friends = follows ? me.friends.filter((x) => x.toLowerCase() !== h.name.toLowerCase()) : [...me.friends, h.name]; play('tap'); saveNow(); bump() }}>{follows ? 'Stop following' : 'Follow as a friend'}</Btn>}
       {me && togetherOn() && <Btn onClick={() => open(() => <AskRace name={h.name} hero={h} />)}>Race them</Btn>}
+      <Btn onClick={() => void lookUpTeam(h.name)}>Fight their pets</Btn>
       {me && <Btn kind="sm" off={told === 2} onClick={() => { if (!told) setTold(1); else { setTold(2); O.report(g, h.name).then((r) => toast({ tone: r.ok ? 'plain' : 'bad', text: r.ok ? 'Thank you. It will be looked at' : r.why }), () => { setTold(0); toast({ tone: 'bad', text: 'The scorekeeper is not answering' }) }) } }}>{told === 2 ? 'Name reported' : told ? 'Report it: the name is rude' : 'Report this name'}</Btn>}
     </>}>
     <div class="rivalhead"><Portrait s={92} of={h} /><span><b>{sc.overall ? `${place(sc.overall[1])} overall` : 'Nothing scored yet'}</b><small>Total level {full(sc.overall?.[0] ?? 0)}, {fmt(sc.overall?.[2] ?? 0)} XP{sc.week ? <><br />{fmt(sc.week[0])} XP this week</> : null}</small>{!you && <small>{ahead === 0 ? 'You are ahead in every skill.' : ahead === SKILL_IDS.length ? 'Ahead of you in every skill. For now.' : `Ahead of you in ${ahead} of ${SKILL_IDS.length} skills.`}</small>}</span></div>

@@ -38,6 +38,9 @@ import { Fair } from './pages/fair'
 import { Scores, scoresOn } from './pages/scores'
 import { Clan } from './pages/clan'
 import { Races } from './pages/races'
+import { Arena, ringWaits } from './pages/arena'
+import { Door, doorBadge, Knocking } from './pages/door'
+import { Fell } from './heroes'
 import { WorldEvent } from './pages/event'
 import { chestsOf, invites, probe, togetherOn } from './together'
 import { jobReady } from '../engine/places'
@@ -60,6 +63,7 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
   { id: 'table', name: 'Enchanter’s Table', icon: 'skills/enchanting', group: 'you', page: () => <Table /> },
   { id: 'pets', name: 'Pets', icon: 'items/feather', group: 'you', page: () => <Pets /> },
   { id: 'character', name: 'Character', icon: 'items/steel_helm', group: 'you', page: () => <Character key={app.arg} /> },
+  { id: 'door', name: 'Front Door', icon: 'keep/pedlar', group: 'you', page: () => <Door /> },
   { id: 'clan', name: 'Clan', icon: 'items/steel_shield', group: 'friends', page: () => <Clan key={app.arg} />, on: togetherOn },
   { id: 'races', name: 'Friend Races', icon: 'items/horn_whistle', group: 'friends', page: () => <Races />, on: togetherOn },
   { id: 'event', name: 'World Event', icon: 'items/meridian_shard', group: 'friends', page: () => <WorldEvent />, on: togetherOn },
@@ -70,6 +74,7 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
   { id: 'hunt', name: 'Great Hunt', icon: 'items/slayers_ring', group: 'world', page: () => <Hunt /> },
   { id: 'harbour', name: 'Harbour', icon: 'skills/sailing', group: 'world', page: () => <Harbour /> },
   { id: 'fair', name: 'Fairground', icon: 'items/fair_ticket', group: 'world', page: () => <Fair key={app.arg} /> },
+  { id: 'arena', name: 'Pet Ring', icon: 'arena/ribbon', group: 'world', page: () => <Arena key={app.arg} /> },
   { id: 'guilds', name: 'Guild Hall', icon: 'items/guild_seal', group: 'world', page: () => <Guilds key={app.arg} /> },
   { id: 'shops', name: 'Shops', icon: 'items/gold', group: 'world', page: () => <Shops key={app.arg} /> },
   { id: 'sky', name: 'The Sky', icon: 'items/star_fragment', group: 'world', page: () => <Sky key={app.arg} /> },
@@ -100,6 +105,8 @@ function badge(id: string): number {
   if (id === 'almanac') return pageReady(g)
   if (id === 'table') return tableBadge()
   if (id === 'clan' || id === 'event') return togetherOn() ? chestsOf(id).length : 0
+  if (id === 'door') return doorBadge()
+  if (id === 'arena') return ringWaits() ? 1 : 0
   if (id === 'races') return togetherOn() ? chestsOf('race').length + invites() : 0
   return 0
 }
@@ -195,6 +202,7 @@ export function App() {
       <div class="stage">
         <Top />
         <main id="main" key="main"><Safe key={`${app.page}/${app.arg}`}>{page()}</Safe></main>
+        <Knocking />
         <Now />
         <nav class="bottom" aria-label="Main">
           {NAV.filter((n) => BOTTOM.includes(n.id)).map((n) => <button type="button" key={n.id} class={app.page === n.id || (n.id === 'skills' && app.page === 'skill') ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={32} /><span>{n.name}</span></button>)}
@@ -205,6 +213,7 @@ export function App() {
       <Opened />
       <Raised />
       <Falling />
+      <Fell />
       {app.away && <AwayReport t={app.away} />}
       <Toasts />
       <b hidden>{g.version}</b>

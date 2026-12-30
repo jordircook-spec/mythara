@@ -11,6 +11,7 @@ from . import zoo as Z
 from . import lands as Y
 from . import keepsakes as K
 from . import menagerie as M_
+from . import callers as C_
 
 DIAG = (0, math.radians(45), 0)
 
@@ -261,6 +262,8 @@ def scenes():
     for k, s in Y.ships().items():
         J[k] = figure(s['fn'], s['turn'], s['tilt'], size=800, out=640)
     K.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
+    C_.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
+    J.update(C_.scenes())
     for k, s in {**B.monsters(), **Z.monsters()}.items():
         J['monsters/' + k] = figure(s['fn'], s['turn'], s['tilt'])
     for k, s in {**B.bosses(), **Z.bosses()}.items():
@@ -271,6 +274,6 @@ def scenes():
         J['people/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=640, out=512)
     for k, s in M_.titans().items():
         J['monsters/' + k] = figure(s['fn'], s['turn'], s['tilt'], bloom=.75)
-    for k, s in {**B.pets(), **Z.pets(), **M_.pets(), **M_.spirits()}.items():
+    for k, s in {**B.pets(), **Z.pets(), **M_.pets(), **M_.spirits(), **C_.pets()}.items():
         J['pets/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=400, out=288)
     return J

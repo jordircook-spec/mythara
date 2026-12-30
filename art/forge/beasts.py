@@ -1858,6 +1858,8 @@ def npcs():
     from .menagerie import npcs as yet_more
     D.update(more(person, animal, mask))
     D.update(yet_more(person, animal, mask))
+    from .callers import npcs as callers
+    D.update(callers(person, animal, mask))
     return D
 
 

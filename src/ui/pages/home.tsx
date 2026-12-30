@@ -20,6 +20,10 @@ import { dur, fmt } from '../format'
 import { Art, Bar, Btn, Cell, Head, Icon, Panel } from '../kit'
 import { app, bump, go, open, saveNow, since } from '../store'
 import { HomeTip } from '../homescreen'
+import { nextRival } from '../../engine/arena'
+import { ringWaits } from './arena'
+import { orderReady } from './door'
+import { Heroes } from '../heroes'
 import { ActivitySheet, SCENE } from './skill'
 import { QuestSheet, stepNeeds, stepText } from './quests'
 import { MonsterSheet } from './combat'
@@ -67,6 +71,8 @@ export function Home() {
             {P.jobReady(g) > 0 && <button type="button" class="rowcard on" onClick={() => go('guilds')}><Art k="items/guild_seal" s={42} /><span><b>{P.jobReady(g)} guild {P.jobReady(g) === 1 ? 'request' : 'requests'} to hand in</b><small>The Guild Hall</small></span></button>}
             {togetherOn() && !(s.scores && T.state) && g.total() >= 60 && <button type="button" class="rowcard" onClick={() => go('clan')}><Art k="items/steel_shield" s={42} /><span><b>Clans</b><small>Three tasks a day with your friends, and a hall to build</small></span></button>}
             {scoresOn() && s.scores?.rank && <button type="button" class="rowcard" onClick={() => go('scores')}><Art k="season/cup_1" s={42} /><span><b>You are {place(s.scores.rank)} on the Hi Scores</b><small>Of {fmt(s.scores.all ?? s.scores.rank)} players</small></span></button>}
+            {s.door.order && <button type="button" class={`rowcard ${orderReady() ? 'on' : ''}`} onClick={() => go('door')}><Art k={ITEMS[s.door.order.item].icon} s={42} /><span><b>{orderReady() ? 'The palace order is ready to hand in' : 'An order for the palace'}</b><small>{fmt(Math.min(s.door.order.n, g.count(s.door.order.item)))} of {fmt(s.door.order.n)} {ITEMS[s.door.order.item].name}</small></span></button>}
+            {ringWaits() && <button type="button" class="rowcard" onClick={() => go('arena')}><Art k={nextRival(g)!.art} s={42} /><span><b>{nextRival(g)!.who} is waiting at the Pet Ring</b><small>Your three look ready for it</small></span></button>}
             {s.contract && <button type="button" class="rowcard" onClick={() => go('skill', 'slayer')}><Art k="skills/slayer" s={42} /><span><b>Contract: {MONSTERS.find((m) => m.id === s.contract!.monster)!.name}</b><small>{s.contract.left} of {s.contract.n} to go</small></span></button>}
             {(g.s.sky.found > 0 || g.s.sky.lit > 0) && <button type="button" class={`rowcard ${s.sky.found ? 'on' : ''}`} onClick={() => go('sky')}><Art k="items/star_fragment" s={42} /><span><b>{s.sky.found ? `${fmt(s.sky.found)} star${s.sky.found > 1 ? 's' : ''} to put back` : 'The sky is healing'}</b><small>{sk.now ? `${sk.now.name}: ${sk.into} of ${sk.now.stars.length}` : 'Every constellation is whole'}</small></span></button>}
             {rise && <button type="button" class={`rowcard ${R.canRaise(g, rise.id).ok ? 'on' : ''}`} onClick={() => go('kingdoms', rise.id)}><Art k="items/meridian_shard" s={42} /><span><b>{rise.name}: {R.work(g, rise.id)!.name}</b><Bar pct={R.workPct(g, rise.id) * 100} cls="mini gold" /><small>{R.canRaise(g, rise.id).ok ? 'Everything is there. Raise it' : `${R.worksDone(g, rise.id)} of ${rise.works.length} raised`}</small></span></button>}
@@ -83,7 +89,7 @@ export function Home() {
 /** told once, to somebody who was here before it was */
 function WhatsNew() {
   const g = app.g, n = NEWS.find((x) => !g.s.stats[`news:${x.id}`] && (!x.together || togetherOn()))
-  return n ? <Panel title={n.title} cls="shares" right={<Btn kind="sm" onClick={() => { g.stat(`news:${n.id}`); saveNow(); bump() }}>Got it</Btn>}><div class="list">{n.things.map((x) => <button type="button" class="rowcard" key={x.name} onClick={() => go(...x.go)}><Art k={x.icon} s={42} /><span><b>{x.name}</b><small>{x.text}</small></span></button>)}</div></Panel> : null
+  return n ? <Panel title={n.title} cls="shares" right={<Btn kind="sm" onClick={() => { g.stat(`news:${n.id}`); saveNow(); bump() }}>Got it</Btn>}><div class="list">{n.things.map((x) => <button type="button" class="rowcard" key={x.name} onClick={() => (x.go[0] === 'heroes' ? open(() => <Heroes />) : go(...x.go))}><Art k={x.icon} s={42} /><span><b>{x.name}</b><small>{x.text}</small></span></button>)}</div></Panel> : null
 }
 /** what is going on with other people */
 function Company() {

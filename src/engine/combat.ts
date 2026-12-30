@@ -4,6 +4,8 @@ import { MONSTER, BOSSES, mobHit, mobHp } from '../data/monsters'
 import { OPPOSES, PRAYER, SPELL, SPELLS } from '../data/magic'
 import { DUNGEON } from '../data/world'
 import { PETS } from '../data/meta'
+import { FIERCE } from '../data/rules'
+import { lose } from './rules'
 import { beastPct } from './places'
 import type { Ability, Equip, Monster, SkillId, Spell, StatusId, Style, WeaponKind, WeaponSpecial } from './types'
 import { OMENS } from '../data/road'
@@ -115,7 +117,7 @@ export function odds(g: Game, foe: Foe) {
   return { me: Math.round(chance(a.roll, b.defRoll[i] * (b.m.weak === a.style ? 0.7 : 1)) * 100), foe: Math.round(chance(b.roll, a.defRoll[IDX[b.m.style]]) * 100 * (1 - a.evade / 100)), a, b }
 }
 /** a preview of a monster you are not fighting */
-export function ghost(id: string): Foe { const m = MONSTER[id]; return { id, hp: m.hp, max: m.hp, scale: 1, level: m.level, next: 0, n: 0, used: [], shield: 0, enrage: [], status: {} } }
+export function ghost(id: string, fierce = false): Foe { const m = MONSTER[id], hp = Math.round(m.hp * (fierce ? FIERCE.hp : 1)); return { id, hp, max: hp, scale: fierce ? FIERCE.scale : 1, level: m.level, next: 0, n: 0, used: [], shield: 0, enrage: [], status: {} } }
 
 // ---------------------------------------------------------------- starting and spawning
 export function begin(g: Game) {
@@ -124,7 +126,12 @@ export function begin(g: Game) {
   g.s.fight = { foe: null, wait: 600, waitTotal: 600, next: 600, n: 0, energy: 0, status: {}, kills: 0, noEat: true, wind: false, curse: 0, ward: 0, started: g.s.clock, loot: [], xp: 0, dealt: 0, taken: 0, ...(d ? (d.endless ? { dungeon: d.id, floor: d.hunt ? Math.max(1, Math.min(g.s.hunt.from, huntTop(g))) : 1 } : { dungeon: d.id, wave: 0 }) : {}) }
   g.s.prayers = g.s.prayers.filter((p) => PRAYER[p].level <= g.level('prayer'))
 }
+/** whoever is next, and tougher for a hero who asked for a fierce world. The clan’s giant is already measured against whoever is fighting it */
 export function foeFor(g: Game): { id: string; scale: number; level: number; hp: number; omen?: string } {
+  const x = nextFoe(g), d = g.s.fight!.dungeon
+  return g.s.rules.fierce && !(d && DUNGEON[d].giant) ? { ...x, hp: Math.round(x.hp * FIERCE.hp), scale: x.scale * FIERCE.scale } : x
+}
+function nextFoe(g: Game): { id: string; scale: number; level: number; hp: number; omen?: string } {
   const f = g.s.fight!, t = g.s.task!
   if (f.floor) {
     const d = DUNGEON[t.id]
@@ -406,12 +413,15 @@ function hurt(g: Game, n: number, kind: 'hit' | 'dot' | 'ability'): boolean {
 function fall(g: Game) {
   const s = g.s, by = MONSTER[s.fight!.foe!.id].name
   endless(g)
+  // nobody loses their One Life while they are not there to see it
+  if (s.rules.one && g.tally) { s.hp = 1; g.stat('limped'); g.next(`${by} nearly had you. You got home with your life`); return }
   const lost = Math.min(Math.round(s.gold * 0.05), 250 + g.total() * 60)
   g.gold(-lost)
   g.stat('deaths')
   if (g.tally) g.tally.deaths++
   s.hp = Math.round(g.maxHp() * 0.5)
   g.emit({ type: 'defeat', by })
+  lose(g, 'one', by)
   g.next(`Defeated by ${by}${lost ? `, and lost ${lost.toLocaleString('en-GB')} gold` : ''}`)
 }
 /** remembers how far up the Endless Stair you got */

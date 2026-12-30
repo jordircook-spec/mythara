@@ -9,7 +9,8 @@ import { dur, fmt, full } from '../format'
 import { Art, artUrl, Btn, Cell, Gold, Head, Icon, Need, Panel, Sheet, Tabs, skillName } from '../kit'
 import { Boast } from '../boast'
 import { shell } from '../shell'
-import { act, app, bump, close, go, open, saveNow, useGame } from '../store'
+import { HeroesPanel, RuleMarks } from '../heroes'
+import { act, app, bump, close, go, open, saveNow, sharedFrames, useGame } from '../store'
 
 export const HEROES = ['The Shepherd', 'The Ranger', 'The Scholar', 'The Sellsword', 'The Sailor', 'The Pilgrim', 'The Smith', 'The Stranger', 'The Starcaller', 'The Emberknight', 'The Frostwarden', 'The Lamplighter']
 /** the first eight are everybody's; the others belong to the phone app */
@@ -29,9 +30,10 @@ export function Character() {
   const row = (a: string, b: string | number) => <tr><th>{a}</th><td>{b}</td></tr>
   return (
     <>
-      <Head region={bannerOf(s.look.banner)} title={<>{s.name}{s.look.title && <em class="titled"> {s.look.title}</em>}</>} sub={`Combat level ${g.combatLevel()}. Total level ${fmt(g.total())}.${s.clan ? ` Of ${s.clan.name}.` : ''}`} right={<span class="withbadge"><Portrait s={92} />{s.clan && <button type="button" title={s.clan.name} aria-label={s.clan.name} onClick={() => go('clan')}><ClanBadge badge={s.clan.badge} colour={s.clan.colour} s={40} crown={!!s.clan.crown} /></button>}</span>} />
+      <Head region={bannerOf(s.look.banner)} title={<>{s.name}{s.look.title && <em class="titled"> {s.look.title}</em>} <RuleMarks rules={s.rules} fell={s.fell?.by} s={30} /></>} sub={`Combat level ${g.combatLevel()}. Total level ${fmt(g.total())}.${s.clan ? ` Of ${s.clan.name}.` : ''}`} right={<span class="withbadge"><Portrait s={92} />{s.clan && <button type="button" title={s.clan.name} aria-label={s.clan.name} onClick={() => go('clan')}><ClanBadge badge={s.clan.badge} colour={s.clan.colour} s={40} crown={!!s.clan.crown} /></button>}</span>} />
       <Tabs items={[['me', 'Profile'], ['talents', 'Talents', spare > 0 ? spare : false], ['house', 'House']]} value={tab} set={setTab} />
       {tab === 'me' && <><div class="row"><Btn kind="gold" onClick={() => open(() => <Look />)}>Change how you look</Btn><Btn onClick={() => go('equipment')}>Equipment</Btn><Btn onClick={() => open(() => <Boast />)}>Make a card to share</Btn></div>
+        <HeroesPanel />
         <div class="two"><Panel title="Record"><table class="stats wide"><tbody>
           {row('Total experience', full(g.totalXp()))}{row('Skills at 99', `${SKILL_IDS.filter((k) => g.ever(k) >= 99).length} of ${SKILL_IDS.length}`)}{row('Skills at 200', `${SKILL_IDS.filter((k) => g.ever(k, 200) >= 200).length} of ${SKILL_IDS.length}`)}{row('Quests finished', Object.keys(s.questsDone).length)}{row('Monsters defeated', fmt(t.kills ?? 0))}{row('Bosses defeated', fmt(t.bosskills ?? 0))}{row('Dungeons cleared', fmt(t.dungeons ?? 0))}{row('Rare finds', fmt(t.uniques ?? 0))}{row('Things found', fmt(Object.keys(s.log).length))}{row('Achievement points', fmt(g.points()))}{row('Gold earned', fmt(t.goldEarned ?? 0))}{row('Defeats', fmt(t.deaths ?? 0))}{row('Time played', dur(s.clock))}{row('Adventuring since', new Date(s.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}</tbody></table></Panel>
           <Panel title="Trophies" right={<small class="dim">{s.trophies.length} of {g.trophySlots()} stands</small>}>{g.trophySlots() ? <><div class="cells">{s.trophies.map((id) => <Cell key={id} id={id} s={72} onClick={(x) => { g.display(x); bump() }} />)}</div><Btn onClick={() => open(() => <TrophySheet />)}>Choose trophies</Btn></> : <p class="dim">Build a Trophy Hall in your house to put your best finds on show. Each one on a stand is only for looking at, and for being looked at.</p>}</Panel></div></>}
@@ -44,14 +46,14 @@ function Look() {
   const g = useGame(), l = g.s.look
   const [name, setName] = useState(g.s.name)
   const titles = ['', ...new Set([...g.s.season.titles, ...Object.keys(g.s.achieved).map((a) => ACHIEVEMENT[a]?.title).filter((x): x is string => !!x)])]
-  const banners = [...new Set(['hearthmere', ...g.s.season.banners])], frames = [...new Set(['plain', ...g.s.season.frames, ...shell.frames(), l.frame])], mine = [...new Set([...HEROES.keys()].filter((i) => i < FREE).concat(shell.heroes(), l.skin % HEROES.length))]
+  const banners = [...new Set(['hearthmere', ...g.s.season.banners])], frames = [...new Set(['plain', ...g.s.season.frames, ...shell.frames(), ...sharedFrames(), l.frame])], mine = [...new Set([...HEROES.keys()].filter((i) => i < FREE).concat(shell.heroes(), l.skin % HEROES.length))]
   return <Sheet title="How you look" foot={<Btn kind="gold" onClick={() => { g.s.name = name.trim().slice(0, 20) || g.s.name; saveNow(); close() }}>Done</Btn>}>
     <label class="field">Name<input id="hero-name" value={name} maxLength={20} onInput={(e) => setName(e.currentTarget.value)} /></label>
     <h3>Who you are</h3><div class="heroes">{mine.map((i) => <button type="button" key={i} class={l.skin % HEROES.length === i ? 'on' : ''} onClick={() => { l.skin = i; bump() }}><Art k={`people/hero_${i + 1}`} s={84} /><small>{HEROES[i]}</small></button>)}</div>
     <h3>Frame</h3><div class="heroes">{frames.map((f) => <button type="button" key={f} class={l.frame === f ? 'on' : ''} onClick={() => { l.frame = f; bump() }}><span class="frame" style={{ width: 60, height: 60, '--a': FRAMES[f].colours[0], '--b': FRAMES[f].colours[1], '--c': FRAMES[f].colours[2] }} /><small>{FRAMES[f].name}</small></button>)}</div>
     <h3>Banner</h3><div class="heroes">{banners.map((b) => <button type="button" key={b} class={l.banner === b ? 'on' : ''} onClick={() => { l.banner = b; bump() }}><span class="thumb" style={{ backgroundImage: artUrl(bannerOf(b)) }} /><small>{b === 'hearth' ? 'Hearthlight' : REGION[b]?.name}</small></button>)}</div>
     <h3>Title</h3><div class="row chips">{titles.map((x) => <button type="button" key={x} class={l.title === x ? 'on' : ''} onClick={() => { l.title = x; bump() }}>{x || 'None'}</button>)}</div>
-    <p class="dim">Frames, banners and titles come from the season, achievements and quests. None of them make you stronger.</p></Sheet>
+    <p class="dim">Frames, banners and titles come from the season, achievements, quests and hard rules. None of them make you stronger.</p></Sheet>
 }
 function TrophySheet() { const g = useGame(); const l = Object.keys(g.s.log).filter((i) => ITEMS[i] && ['epic', 'legendary', 'mythic', 'divine'].includes(ITEMS[i].rarity)); return <Sheet title="Trophies" icon="items/talent_star"><p class="dim">Anything epic or better that you have ever found can stand here.</p><div class="cells">{l.map((i) => <Cell key={i} id={i} sel={g.s.trophies.includes(i)} s={56} onClick={(x) => { act(g.display(x)) }} />)}</div>{!l.length && <p>Nothing worth a stand yet. It will come.</p>}</Sheet> }
 
