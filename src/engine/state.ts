@@ -5,6 +5,7 @@ import { SKILL_IDS } from '../data/skills'
 import { xpFor } from './xp'
 import type { Rules } from '../data/rules'
 import { newArena, type Arena } from './arena'
+import { newMuster, type Muster } from './muster'
 import { newDoor, type Door } from './door'
 import { newPath, type PathState } from './paths'
 import type { Boost } from '../data/paths'
@@ -198,6 +199,8 @@ export interface Save {
   arena: Arena
   /** the hero path being walked, and how far along each of them this hero has been */
   path: PathState
+  /** the four big ones: stars, chests, and the fight that is going on */
+  raid: Muster
   /** outfits earned: 1 until it has been looked at, then 2 */
   outfits: Record<string, number>
   /** the harder ways this hero is being played, and how the One Life ended, if it did */
@@ -216,7 +219,7 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
   return {
     v: SAVE_VERSION, id: Math.random().toString(36).slice(2, 10) + now.toString(36), name, look: { skin: 1, hair: 1, hairColour: 2, tunic: 0, trim: 0, frame: 'plain', banner: 'hearthmere', title: '' },
     created: now, clock: 0, last: now, rng: seed, gold: 40,
-    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, k === 'hitpoints' ? xpFor(10) : 0])) as Save['xp'], past: {}, dawns: {}, clan: null, opened: [], boon: 0, door: newDoor(), arena: newArena(), path: newPath(), outfits: {}, rules: {}, mastery: {}, pool: {},
+    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, k === 'hitpoints' ? xpFor(10) : 0])) as Save['xp'], past: {}, dawns: {}, clan: null, opened: [], boon: 0, door: newDoor(), arena: newArena(), path: newPath(), raid: newMuster(), outfits: {}, rules: {}, mastery: {}, pool: {},
     bank: { shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 }, order: ['shrimp', 'bronze_arrow', 'wisp_rune', 'gale_rune'], locked: {}, tabs: [],
     equip: { cape: 'travellers_cloak' }, ammo: 0, food: [null, null], foodAt: 0, loadouts: [], hp: 100, faith: 20, stance: { melee: 'accurate', ranged: 'accurate', magic: 'standard' }, spell: '', prayers: [],
     auto: { special: true, retreat: true, repeat: true, potion: false, meal: false, contract: false, moves: true }, buffs: [], hearth: { pct: 0, left: 0 }, task: null, queue: [], fight: null, plots: {}, expeditions: [], survey: {}, secrets: {}, flags: {}, regions: { hearthmere: 1 },

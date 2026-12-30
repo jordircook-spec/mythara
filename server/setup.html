@@ -27,7 +27,7 @@ details{margin-top:10px}summary{color:#9fd8ff;cursor:pointer}
 <main>
 <img src="../icon-180.png" alt="" />
 <h1>Turn on the online parts</h1>
-<p>This page is for the owner of the game. Four steps, about two minutes. Nobody’s scores are lost. Do it once now, even if you have done it before: this copy also turns on the <b>hard mode Hi Scores</b> and <b>friends’ pet teams</b>.</p>
+<p>This page is for the owner of the game. Four steps, about two minutes. Nobody’s scores are lost. Do it once now, even if you have done it before: this copy also turns on <b>raids with friends</b>, <b>clan wars</b> and the <b>private code</b> that keeps a hero safe.</p>
 <ol>
   <li><b>1</b><div><p>Press this. It copies some text for you.</p><button class="go" id="copy" type="button">Copy the text</button>
     <details><summary>It did not copy</summary><small>Press in the box below, hold, choose Select All, then Copy.</small><textarea id="sql" readonly spellcheck="false" aria-label="The text to copy">__SQL__</textarea></details></div></li>
@@ -51,7 +51,7 @@ $('check').onclick = async () => {
   try {
     const ask = (what, body) => fetch(url + '/rest/v1/rpc/' + what, { method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body })
     // the newest thing in the text first, then the clans
-    let r = await ask('read_backup', '{"find":"-"}'); if (r.ok) r = await ask('read_teams', '{"names":[]}'); if (r.ok) r = await ask('open_clans', '{}')
+    let r = await ask('read_backup', '{"find":"-"}'); if (r.ok) r = await ask('find_raids', '{"key":""}'); if (r.ok) r = await ask('read_teams', '{"names":[]}'); if (r.ok) r = await ask('open_clans', '{}')
     if (r.ok) { say('ok', 'Yes! Everything is on. Close your game and open it again.'); $('check').classList.add('done') }
     else say('no', r.status === 404 ? 'Not yet. Do steps 1, 2 and 3 again, then wait a few seconds and press this once more.' : 'Something else is wrong. Send a picture of this page to Claude. (' + r.status + ')')
   } catch { say('no', 'Nobody answered. Check that you are online, and press it again.') }

@@ -1,6 +1,7 @@
 /** Every item in the game. Families are generated from the ladders in tiers.ts; the rest is written out by hand. */
 import type { Equip, ItemDef, ItemType, Mods, Rarity, SkillReq } from '../engine/types'
-import { ARMOUR, GEMS, HIDES, METALS, ROBES, WEAPONS, WOODS, guard, power } from './tiers'
+import { ARMOUR, CHAKRAM, GEMS, HIDES, METALS, ROBES, WAND, WEAPONS, WOODS, guard, power } from './tiers'
+import { PIECES, RAID_SETS } from './raids'
 import { TRADE_ITEMS } from './trades'
 
 export const ITEMS: Record<string, ItemDef> = {}
@@ -244,6 +245,7 @@ const plain: [string, string, ItemType, Rarity, number, string][] = [
   ['pure_essence', 'Pure Essence', 'resource', 'uncommon', 18, 'Quarried from the city under the sand. It hums one clear note.'],
   ['meridian_shard', 'Meridian Shard', 'token', 'divine', 0, 'The shard you woke up holding. It is always a little warm.'],
   ['slayer_mark', 'Slayer Mark', 'token', 'rare', 0, 'Paid by the Lantern Order for finished contracts. Captain Hale trades for them.'],
+  ['muster_coin', 'Muster Coin', 'token', 'epic', 0, 'Struck for everybody who turned up. The quartermaster by the fire swaps them for whatever the big ones left behind.'],
   ['season_token', 'Ember Token', 'token', 'epic', 0, 'Earned on the season track. Spend them on cosmetics.'],
   ['talent_star', 'Talent Star', 'token', 'mythic', 0, 'Grants one talent point when used.'],
 ]
@@ -393,11 +395,23 @@ const U: Record<string, [string, U]> = {
   uncounted_shroud: ['Shroud of the Uncounted', { slot: 'cape', lv: 98, rarity: 'mythic', desc: 'There are names sewn into the lining, in a great many hands.', text: '+8% damage, +8% dodge, +4% experience in everything', eq: { def: [34, 34, 40], mods: { 'dmg.all': 8, evade: 8, 'xp.all': 4 } } }],
   travellers_cloak: ["Traveller's Cloak", { slot: 'cape', lv: 1, rarity: 'common', desc: 'It was around your shoulders when they found you.', text: '+2% experience in everything', eq: { def: [2, 2, 2], mods: { 'xp.all': 2 } } }],
 }
+// what the four big ones leave behind: a set of armour each, that suits every way of fighting, and one weapon for each of them
+for (const p of PIECES) {
+  const set = RAID_SETS.find((x) => x.parts.includes(p.id)), P = power(p.lv), W = p.weapon && WEAPONS[p.weapon], share = p.kind === 'head' ? 0.18 : p.kind === 'body' ? 0.33 : 0.25, G = guard(p.lv) * share
+  const eq: Partial<Equip> =
+    W ? { style: 'melee', kind: W.kind, speed: W.speed, twoHand: W.twoHand, acc: R(P * W.acc * 1.06), str: R(P * W.str * 1.06) }
+    : p.id === 'used_harpoon' ? { style: 'ranged', kind: 'chakram', speed: CHAKRAM.speed, noAmmo: true, acc: R(P * CHAKRAM.acc * 1.05), str: R(P * CHAKRAM.str * 1.05) }
+    : p.kind === 'ranged' ? { style: 'ranged', kind: 'longbow', speed: 2700, twoHand: true, acc: R(P * 1.15), str: R(P * 1.08) }
+    : p.id === 'bottled_storm' ? { style: 'magic', kind: 'wand', speed: WAND.speed, acc: R(P * WAND.acc * 1.05), str: R(p.lv * 0.32 + 2) }
+    : p.kind === 'magic' ? { style: 'magic', kind: 'staff', speed: 2700, twoHand: true, acc: R(P * 1.14), str: R(p.lv * 0.36 + 3) }
+    : { acc: R(P * share * 0.42), str: R(P * share * 0.17), def: [R(G), R(G * 1.02), R(G * 0.92)], ...(set && { set: set.id }) }
+  U[p.id] = [p.name, { slot: p.kind === 'head' || p.kind === 'body' || p.kind === 'legs' ? p.kind : 'weapon', lv: p.lv, rarity: p.rarity, desc: p.desc, text: p.text, eq: { ...eq, ...(p.passive && { passive: p.passive }), ...(p.mods && { mods: p.mods }) } }]
+}
 const RV: Record<Rarity, number> = { common: 1, uncommon: 3, rare: 9, epic: 24, legendary: 60, mythic: 150, divine: 400 }
 for (const [id, [name, u]] of Object.entries(U)) {
   const w = u.slot === 'weapon'
   const req = u.req ?? (u.lv <= 1 ? {} : w ? (u.eq.style === 'ranged' ? { ranged: u.lv } : u.eq.style === 'magic' ? { magic: u.lv } : { attack: u.lv }) : u.slot === 'ring' || u.slot === 'amulet' ? { hitpoints: u.lv } : { defence: u.lv })
-  add(id, name, w ? 'weapon' : u.slot === 'ring' || u.slot === 'amulet' ? 'jewellery' : 'armour', u.rarity, u.value ?? (40 + u.lv * u.lv * 2.4) * RV[u.rarity] * 0.5, u.desc, { tier: u.lv, equip: { slot: u.slot, req, passiveText: u.text, tier: u.lv, ...u.eq } as Equip })
+  add(id, name, w ? 'weapon' : u.slot === 'ring' || u.slot === 'amulet' ? 'jewellery' : 'armour', u.rarity, u.value ?? (40 + u.lv * u.lv * 2.4) * RV[u.rarity] * 0.5, u.desc, { tier: u.lv, equip: { slot: u.slot, req, passiveText: u.text, tier: u.lv, ...u.eq } as Equip, ...(PIECES.some((p) => p.id === id) && { untradeable: true }) })
 }
 
 export const UNIQUE_IDS = Object.keys(U)

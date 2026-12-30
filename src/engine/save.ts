@@ -5,6 +5,7 @@
  */
 import { isOutfit, mendSkin } from './outfits'
 import { mendPath } from './paths'
+import { mendMuster } from './muster'
 import { ACTIVITY, PLOTS, CROP } from '../data/activities'
 import { GAME } from '../data/fair'
 import { GUILD } from '../data/guilds'
@@ -155,6 +156,7 @@ export function repair(raw: unknown): Save {
     order: typeof or.item === 'string' && item(or.item) && num(or.n, 0, 1e6, 0) >= 1 ? { item: or.item, n: Math.floor(num(or.n, 1, 1e6, 1)), gold: Math.floor(num(or.gold, 0, 1e9, 0)), until: num(or.until, 0, 1e14, 0) } : null,
     parcel: num(dr.parcel, 0, 1e14, 0), song: typeof so.id === 'string' && so.id in SONG && num(so.left, 0, SONG_MS, 0) > 0 ? { id: so.id, left: num(so.left, 0, SONG_MS, 0) } : null, tale: Math.floor(num(dr.tale, 0, 1e6, 0)),
   }
+  s.raid = mendMuster(r.raid)
   const ar = obj(r.arena), mine = (id: unknown): id is string => typeof id === 'string' && id in s.pets
   s.arena = {
     team: [...new Set((Array.isArray(ar.team) ? ar.team : []).filter((id): id is string => mine(id) || (typeof id === 'string' && id in LENT_BY)))].slice(0, 3), beat: counts(ar.beat, (id) => id in RIVAL), ribbons: Math.floor(num(ar.ribbons, 0, 1e7, 0)),

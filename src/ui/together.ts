@@ -5,6 +5,7 @@ import { EVENTS, weekNo } from '../data/clans'
 import { play } from '../audio/sound'
 import { app, bump, note, saveNow, shared, toast } from './store'
 import { scoresOn } from './pages/scores'
+import { forgetRoom } from './raidroom'
 import { skillName } from './kit'
 
 const FLAG = 'starmend.together'
@@ -35,6 +36,12 @@ function hear(r: O.Shared) {
       if (!y && x.asked && !x.ends) { play('quest'); toast({ tone: 'plain', icon: `skills/${x.skill}`, text: `${x.with} wants to race you`, sub: `${skillName(x.skill)}, for a day. Have a look at Friend Races`, key: `race${x.id}` }) }
       if (y && !y.ends && x.ends) toast({ tone: 'good', icon: `skills/${x.skill}`, text: `The race with ${x.with} has begun`, sub: `Who learns the most ${skillName(x.skill)} in 24 hours`, key: `race${x.id}` })
       if (y && !y.over && x.over) toast({ tone: x.mine > x.theirs ? 'gold' : 'plain', big: x.mine > x.theirs, icon: `skills/${x.skill}`, text: x.mine > x.theirs ? `You beat ${x.with}` : x.mine === x.theirs ? `A dead heat with ${x.with}` : `${x.with} won this one`, sub: skillName(x.skill), key: `race${x.id}` })
+    }
+    const w = c?.war, x = was.clan?.id === c?.id ? was.clan?.war : undefined
+    if (w && x) {
+      if (w.now && x.now?.id !== w.now.id) { play('horn'); toast({ tone: 'gold', big: true, icon: 'wars/fight', text: 'War', sub: `Against ${w.now.them[0]}, for a week`, key: 'war' }) }
+      if (w.last && x.now?.id === w.last.id) { play(w.last.won === 1 ? 'rare' : 'quest'); toast({ tone: w.last.won === 1 ? 'gold' : 'plain', big: true, icon: w.last.won === 1 ? 'wars/cup_1' : 'wars/spoon', text: w.last.won === 1 ? 'You won the war' : w.last.won === 0 ? 'The war ended even' : 'The war is lost', sub: `Against ${w.last.them[0]}`, key: 'war' }) }
+      if (c.leader) for (const q of w.asked) if (!x.asked.some((y) => y.id === q.id)) { play('quest'); toast({ tone: 'plain', icon: 'wars/fight', text: `${q.name} want a war`, sub: 'Have a look on the clan page', key: `war${q.id}` }) }
     }
     if (was.week === r.week && was.event.done < was.event.goal && r.event.done >= r.event.goal) toast({ tone: 'gold', big: true, icon: EVENTS[r.event.kind].icon, text: EVENTS[r.event.kind].name, sub: 'Done, by everybody together' })
   }
@@ -77,9 +84,9 @@ export async function probe() {
 }
 /** races somebody else is waiting on, and chests not yet opened */
 export const invites = () => T.state?.races.filter((r) => r.asked && !r.ends && !r.declined).length ?? 0
-export const chestsOf = (kind: 'clan' | 'event' | 'race') => (T.state ? waiting(app.g, T.state.chests).filter((c) => (kind === 'clan' ? /^[tb]:/ : kind === 'event' ? /^e:/ : /^r:/).test(c.id)) : [])
+export const chestsOf = (kind: 'clan' | 'event' | 'race') => (T.state ? waiting(app.g, T.state.chests).filter((c) => (kind === 'clan' ? /^[tbw]:/ : kind === 'event' ? /^e:/ : /^r:/).test(c.id)) : [])
 export const eventNow = () => EVENTS[T.state?.event.kind ?? ((weekNo(serverTime()) % EVENTS.length) + EVENTS.length) % EVENTS.length]
 /** somebody else has been picked up: what was known was about the last one */
-shared.turned = () => { T.state = null; T.at = 0; T.tried = 0; T.lost = false; if (togetherOn() && app.g.s.scores) void sync(true) }
+shared.turned = () => { forgetRoom(); T.state = null; T.at = 0; T.tried = 0; T.lost = false; if (togetherOn() && app.g.s.scores) void sync(true) }
 /** off the Hi Scores is out of the clan as well */
-export function forget() { T.state = null; if (app.g.s.clan) { app.g.s.clan = null; app.g.dirty() } }
+export function forget() { forgetRoom(); T.state = null; if (app.g.s.clan) { app.g.s.clan = null; app.g.dirty() } }

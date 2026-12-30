@@ -1,6 +1,14 @@
 /** What has been added lately, told once on the home page to somebody who was playing before it was there. Newest first. */
-export interface News { id: string; title: string; /** only once there is a clan database */ together?: true; things: { icon: string; name: string; text: string; go: [string, string?] }[] }
+export interface News { id: string; title: string; /** only once there is a clan database */ together?: true; /** only once it has raids and wars in it */ rooms?: true; things: { icon: string; name: string; text: string; go: [string, string?] }[] }
 export const NEWS: News[] = [
+  { id: 'wars', title: 'New: with your friends', rooms: true, things: [
+    { icon: 'raids/horn', name: 'Raids with friends', text: 'Blow the horn, give your friends four letters, and go together', go: ['raids', 'friends'] },
+    { icon: 'wars/cup_2', name: 'Clan wars', text: 'Your clan against another for a week. There is a shelf for the trophies', go: ['clan', 'war'] },
+  ] },
+  { id: 'raids', title: 'New in the game', things: [
+    { icon: 'raids/horn', name: 'Raids', text: 'Four of you, one enormous thing, and a job for each. The village lends you three', go: ['raids'] },
+    { icon: 'items/crowscarer', name: '24 new pieces', text: 'Every one of them came off something that did not want to give it up', go: ['raids', 'cart'] },
+  ] },
   { id: 'paths', title: 'New in the game', things: [
     { icon: 'paths/striker', name: 'Hero paths', text: 'Knight, Ranger, Mage, or something odder. Each has its own three moves', go: ['path'] },
     { icon: 'people/hero_26', name: 'Outfits', text: '25 new ways to look, all earned by playing. You may have some already', go: ['character', 'outfits'] },

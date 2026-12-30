@@ -69,13 +69,15 @@ const S: Record<string, () => void> = {
   boss: () => { tone(55, 0, 1.6, 0.5, 'sawtooth', 41, 0.02); tone(82, 0, 1.4, 0.25, 'triangle', 55, 0.02); hiss(180, 0.7, 0, 1.1, 0.5, 'lowpass', 60, 0.01); tone(110, 0.32, 1.1, 0.2, 'square', 73, 0.05) },
   rare: () => { [523, 784, 1047, 1568, 2093].forEach((f, i) => bell(f, i * 0.07, 1.4, 0.12)); tone(131, 0, 1.2, 0.18, 'triangle', undefined, 0.05); hiss(6000, 0.6, 0.1, 1, 0.05, 'highpass', undefined, 0.3) },
   knock: () => { [0, 0.16, 0.42].forEach((at, i) => { tone(170 - i * 6, at, 0.09, 0.5, 'triangle', 88); hiss(620, 1.6, at, 0.05, 0.5); tone(96, at, 0.12, 0.3, 'sine', 60) }) },
+  whoosh: () => hiss(700 * v(), 0.9, 0, 0.24, 0.28, 'bandpass', 2600, 0.06),
+  horn: () => { [[147, 0, 0.5], [220, 0.42, 1.5]].forEach(([f, at, d]) => { tone(f, at, d, 0.24, 'sawtooth', undefined, 0.07); tone(f * 1.005, at, d, 0.16, 'triangle', undefined, 0.09); tone(f * 2, at, d, 0.05, 'sine', undefined, 0.1) }) },
   ring: () => { bell(1180, 0, 0.7, 0.16); bell(1180, 0.14, 0.9, 0.16) },
   quest: () => { [440, 554, 659, 880].forEach((f, i) => bell(f, i * 0.12, 0.9, 0.12)); [220, 277, 330].forEach((f) => tone(f, 0.36, 1.2, 0.06, 'triangle', undefined, 0.1)) },
   death: () => { [220, 196, 165, 110].forEach((f, i) => tone(f, i * 0.2, 0.6, 0.16, 'triangle')) },
   bad: () => { tone(200, 0, 0.1, 0.12, 'square', 160) },
 }
 export type Sfx = keyof typeof S
-export function play(name: string, gap = 40) {
+export function play(name: Sfx, gap = 40) {
   if (!ctx || volume <= 0 || document.hidden || ctx.state !== 'running') return
   const now = performance.now()
   if (now - (last[name] ?? 0) < gap) return

@@ -8,7 +8,7 @@ import { HISCORES } from './src/data/online.ts'
 const setup = (): Plugin => { let dist = 'dist'; return {
   name: 'setup', apply: 'build', configResolved(c) { dist = c.build.outDir },
   closeBundle() {
-    const sql = ['hiscores', 'clans', 'backups'].map((f) => readFileSync(`server/${f}.sql`, 'utf8')).join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    const sql = ['hiscores', 'clans', 'wars', 'raids', 'backups'].map((f) => readFileSync(`server/${f}.sql`, 'utf8')).join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;')
     mkdirSync(`${dist}/setup`, { recursive: true })
     writeFileSync(`${dist}/setup/index.html`, readFileSync('server/setup.html', 'utf8').replace('__SQL__', () => sql).replace('__URL__', HISCORES.url).replace('__KEY__', HISCORES.key).replace('__PROJECT__', new URL(HISCORES.url).hostname.split('.')[0]))
   },

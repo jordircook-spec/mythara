@@ -13,6 +13,7 @@ from . import keepsakes as K
 from . import menagerie as M_
 from . import callers as C_
 from . import wardrobe as W_
+from . import musters as U_
 
 DIAG = (0, math.radians(45), 0)
 
@@ -265,6 +266,8 @@ def scenes():
     K.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
     C_.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
     J.update(C_.scenes())
+    U_.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
+    J.update(U_.scenes())
     W_.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
     for k, s in W_.outfits().items():
         J['people/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=640, out=512)
@@ -277,6 +280,8 @@ def scenes():
     for k, s in B.heroes().items():
         J['people/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=640, out=512)
     for k, s in M_.titans().items():
+        J['monsters/' + k] = figure(s['fn'], s['turn'], s['tilt'], bloom=.75)
+    for k, s in U_.bosses().items():
         J['monsters/' + k] = figure(s['fn'], s['turn'], s['tilt'], bloom=.75)
     for k, s in {**B.pets(), **Z.pets(), **M_.pets(), **M_.spirits(), **C_.pets()}.items():
         J['pets/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=400, out=288)

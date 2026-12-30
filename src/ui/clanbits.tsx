@@ -31,6 +31,7 @@ function forWhat(c: SharedChest): string {
   if (p[0] === 't') return cap(taskOf(c.stat ?? '').text.replace('# ', '').replace(' # times', '').replace(' #', ''))
   if (p[0] === 'b') return `Giant beaten, star ${p[3]}`
   if (p[0] === 'e') return `${EVENTS[c.kind ?? 0]?.name ?? 'World event'}, part ${p[2]} of 4`
+  if (p[0] === 'w') return c.won ? 'A clan war won' : 'A clan war fought'
   return c.tier > 1 ? 'A race won' : 'A race run'
 }
 /** shared chests that are waiting to be opened */

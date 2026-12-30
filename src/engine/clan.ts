@@ -39,7 +39,7 @@ export const hallTotal = (hall: Record<string, number>) => HALL.reduce((t, r) =>
 export const roomCost = (level: number): number | undefined => HALL_COST[level]
 
 // ---------------------------------------------------------------- shared chests
-export interface SharedChest { id: string; tier: number; stat?: string; kind?: number }
+export interface SharedChest { id: string; tier: number; stat?: string; kind?: number; won?: boolean }
 export const waiting = (g: Game, chests: SharedChest[]) => { const had = new Set(g.s.opened); return chests.filter((c) => !had.has(c.id)) }
 export const chestGold = (g: Game, tier: number) => (200 + g.total() * 10) * Math.min(5, tier)
 /** opens one, and remembers it so that it cannot be opened twice */
@@ -50,6 +50,7 @@ export function openShared(g: Game, c: SharedChest): Ok {
   g.gold(chestGold(g, c.tier))
   g.seasonXp(40 * c.tier)
   g.stat('shared')
+  if (c.id.startsWith('w:')) { g.stat('wars'); if (c.won) g.stat('warswon') }
   g.putBack(casket, n)
   const r = g.open(casket, n)
   g.touch()

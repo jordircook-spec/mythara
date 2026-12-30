@@ -6,7 +6,7 @@ Release 1. Counts come from `npm run validate`.
 | --- | --- | --- |
 | Skills | 39, each to level 200 | 42 |
 | Activities | 720 | |
-| Items | 867 | |
+| Items | 892 | |
 | Monsters | 91 | 150 |
 | Bosses | 21, and 4 clan giants | 20 |
 | Quests | 169 | 100 |
@@ -21,13 +21,14 @@ Release 1. Counts come from `npm run validate`.
 | Guilds | 4 | |
 | Festivals | 12, one a month | |
 | Shops | 26 | |
-| Achievements | 296 | several hundred |
+| Achievements | 313 | several hundred |
 | Pets | 50, and 3 lent by the ring | |
 | Visitors | 12, each with a keepsake | |
 | Pet Ring | 24 rivals, 6 cups, 8 collars | |
 | Hard rules | 3, to mix as you like | |
 | Hero paths | 6, with 18 moves and 50 levels each | |
 | Outfits | 25, beside the 12 heroes | |
+| Raids | 4, with 24 pieces of gear and five stars of difficulty | |
 | House rooms | 10 | |
 | Constellations | 12, with 110 stars | |
 | Letters | 8 | |
@@ -60,6 +61,8 @@ Release 1. Counts come from `npm run validate`.
 - **More than one hero.** Up to four on a device, each with a save of their own. A new one can take on One Life, Self-Made and Fierce World, which have Hi Scores of their own. A One Life cannot be lost while the game is closed, and putting back an older save does not bring it back.
 - **Hero paths.** Six, changed at any time but in a fight, and each remembers its own level. Fighting teaches them. A path gives three moves, used by themselves or by hand, a little of what it is good at with every level, and one of four parts to play: guard, striker, mender or helper. Measured at level 95 with the path finished, against ordinary creatures, a path adds between 8% and 41% to the damage done, and the ones that add least save the most food.
 - **Outfits.** Twelve come from hero paths and thirteen from things done elsewhere: a hundred and twenty harvests, a lost One Life, a night's work with the game closed. They change the picture and no number.
+- **Raids.** Four heroes, one giant, and rounds in which everybody chooses at once. The boss shows what is coming, and every blow has an answer that somebody in the four can give. Alone, three of eight villagers come along and choose for themselves. With friends, a room in the database has a code of four letters and keeps every choice; the fight itself is worked out by each phone from the same choices, so all of them see the same thing. A hero whose player has gone carries on by itself after 35 seconds, and any fight can be left to play itself.
+- **Clan wars.** Two clans for seven days on three fronts. Points come from the work the database already counts for the clan's tasks, are averaged over the members who turned up, and count for a quarter past a thousand a day on one front, so neither size nor staying up all night decides it. A clan can be asked by name, or found by looking. After half a day of nobody, a house clan stands in, and says that it is one. There is a chest for everybody who did half an hour or more of work, whichever way it went.
 - **A guide for somebody new.** Elder Ottoline walks a new hero through the first ten minutes: ten small steps, each lighting up the thing to press, ending with the first quest done, a sword on, and work to come back to. Pages and skills then appear on the menus a few at a time, by total level. Nothing is locked: every link still works, and one button opens everything. Heroes from before this keep every page.
 - **The Sky.** A star falls for every half hour of work, watched or not. Stars finish constellations, and each constellation is a lasting bonus. Some fall across the screen and can be caught.
 - **Letters.** One hidden in each of eight regions, found by surveying. They tell the story of the eight who came before.
@@ -74,7 +77,7 @@ Release 1. Counts come from `npm run validate`.
 
 ## How it is checked
 
-- `npm test`: 151 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
+- `npm test`: 162 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
 - `npm run test:buttons`: presses the buttons on every page and fails if one does nothing, breaks, or a page scrolls sideways. Long lists of the same thing are sampled.
 - `npm run test:devices`: 13 checks of one account on two devices.
 - `npm run test:offline`: the game opens again, hero and pictures included, with the connection gone.
@@ -86,6 +89,8 @@ Release 1. Counts come from `npm run validate`.
 - `npm run test:guide`: a new hero, on a phone and a tablet, presses only what Elder Ottoline lights up, and finishes her quest.
 - `npm run test:callers`: all twelve visits played through, bouts fought to the end, and heroes started, swapped, lost and deleted, on a phone and a tablet.
 - `npm run test:path`: choosing a path, its moves in a real fight, wearing an outfit, and a save from before either existed, on a phone and a tablet.
+- `npm run test:raids`: a raid chosen, fought and looted, on a phone and a tablet. `npm run test:raidrooms`: the rules for raiding with friends in a database on this machine, cheats and late answers included. `npm run test:raidfriends`: two and three real browsers in one raid, one losing its signal, one leaving.
+- `npm run test:wars`: clan wars in a database whose clock can be moved: a week at a time, ties, quarters, house clans, people changing sides. `npm run test:warpage`: the same from the players' side.
 - `npm run test:phone`: 33 checks of the iPhone version with a pretend App Store: saves, lamp oil, adverts closed early, purchases cancelled, approved by a parent and refunded, and moving a hero across from the browser.
 - `.github/workflows/iphone.yml`: on every change, a Mac at GitHub builds the real app, buys things and watches an advert in it, and takes pictures of eleven screens. What it saw is on the branches `seen-on-*`. GitHub's Macs are scarce, so it can take a few tries to get one.
 - `npm run test:desktop`: 12 checks of the Steam version in its own window: saves as files, everything included, and nothing on sale.

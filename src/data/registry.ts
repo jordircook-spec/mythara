@@ -1,4 +1,5 @@
 /** Joins the databases together: works out where every item comes from and what it is for, and checks that nothing points at something missing. */
+import { COIN, COMPANIONS, KINDS as TURN_KINDS, PIECES, RAIDS } from './raids'
 import { ACTIVITIES, ACTIVITY, CROPS, PLOTS } from './activities'
 import { CAPES } from './capes'
 import { LEGEND } from './legends'
@@ -61,6 +62,9 @@ for (const r of ROOMS) for (const t of r.tiers) for (const [i] of t.cost) add(US
 for (const k of ['travellers_cloak']) add(SOURCES, k, { text: 'You woke up wearing it', icon: ITEMS[k].icon })
 add(SOURCES, 'meridian_shard', { text: 'It was in your hand when you woke', icon: ITEMS.meridian_shard.icon })
 add(SOURCES, 'season_token', { text: 'The Season of Embers track', icon: 'items/season_token', go: ['season'] })
+for (const r of RAIDS) { for (const id of r.loot) add(SOURCES, id, { text: `Raid: ${r.boss}`, icon: r.art, go: ['raids'] }) }
+add(SOURCES, COIN, { text: 'Winning raids', icon: 'raids/horn', go: ['raids'] })
+for (const p of PIECES) add(USES, COIN, { text: `The cart: ${p.name}`, icon: `items/${p.id}`, go: ['raids', 'cart'] })
 add(SOURCES, 'fair_ticket', { text: 'Playing the games at the fair', icon: 'items/fair_ticket', go: ['fair'] })
 add(SOURCES, 'guild_seal', { text: 'Finishing guild requests', icon: 'items/guild_seal', go: ['guilds'] })
 for (const k of KINGDOMS) {
@@ -204,6 +208,10 @@ export function artKeys(): string[] {
   for (const r of [...RULES, STARLESS]) k.add(r.icon)
   for (const s of SONGS) k.add(s.icon)
   for (const x of ['arena/ribbon', 'arena/treat', 'halls/ring', 'halls/door']) k.add(x)
+  for (const r of RAIDS) k.add(r.art)
+  for (const x of Object.keys(TURN_KINDS)) k.add(`raids/${x}`)
+  for (const x of ['raids/horn', 'raids/swat', 'raids/up', 'halls/raid', 'halls/war', 'wars/gather', 'wars/make', 'wars/fight', 'wars/cup_1', 'wars/cup_2', 'wars/spoon']) k.add(x)
+  for (const c of COMPANIONS) k.add(c.art)
   for (const b of BADGES) k.add(b)
   k.add('halls/clan')
   for (const x of GAMES) k.add(`fair/${x.id}`)

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 /** what is pasted into Supabase, in order */
-export const FILES = ['hiscores.sql', 'clans.sql', 'backups.sql']
+export const FILES = ['hiscores.sql', 'clans.sql', 'wars.sql', 'raids.sql', 'backups.sql']
 const HOME = '/usr/lib/postgresql'
 const bin = process.env.PGBIN ?? (existsSync(HOME) ? join(HOME, readdirSync(HOME).sort().at(-1), 'bin') : '')
 /** with `clock`, the database's idea of the time can be moved on: await db.pass('3 hours') */

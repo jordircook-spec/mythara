@@ -11,14 +11,15 @@ import { act, app, close, go, open, saveNow, toast, useGame } from '../store'
 import { ask, chestsOf, dayLeft, sync, T, weekLeft } from '../together'
 import { Portrait } from './character'
 import { Join, place, Rival } from './scores'
+import { Trophies, War } from './war'
 
-type Tab = 'today' | 'boss' | 'hall' | 'members' | 'table'
+type Tab = 'today' | 'war' | 'boss' | 'hall' | 'members' | 'table'
 const words = (stat: string, n: number) => taskOf(stat).text.replace('#', full(n))
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
 export function Clan() {
   const g = app.g, me = g.s.scores, st = useShared(), c = st?.clan
-  const [tab, setTab] = useState<Tab>((['boss', 'hall', 'members', 'table'] as string[]).includes(app.arg) ? app.arg as Tab : 'today')
+  const [tab, setTab] = useState<Tab>((['war', 'boss', 'hall', 'members', 'table'] as string[]).includes(app.arg) ? app.arg as Tab : 'today')
   const top = (kids: preact.ComponentChildren) => <Head region="halls/clan" icon={g.s.clan ? undefined : 'items/last_lantern'} title={g.s.clan?.name ?? 'Clans'} sub={g.s.clan ? undefined : 'Up to twenty friends, one badge, and something new to do together every day.'} right={kids}>{null}</Head>
   if (!me) return <>{top(null)}<Join why="Clans go by the name you have on the Hi Scores, so choose that first. It takes a moment." onDone={() => void sync(true)} /><Promise_ /></>
   if (!st) return <>{top(null)}<Asking /></>
@@ -31,8 +32,8 @@ export function Clan() {
         <div class="row"><Btn kind="gold" onClick={() => open(() => <Invite />)}>Invite a friend</Btn><Btn kind="icon" title={c.leader ? 'Run the clan' : 'Clan choices'} onClick={() => open(() => <Drawer />)}><Icon n="more" /></Btn></div></div>
     </section>
     <Stale />
-    <Tabs items={[['today', 'Today', left], ['boss', 'Giant'], ['hall', 'Hall'], ['members', 'Members'], ['table', 'Best clans']]} value={tab} set={setTab} />
-    {tab === 'today' ? <><Chests list={chestsOf('clan')} /><Today c={c} /></> : tab === 'boss' ? <Giant c={c} /> : tab === 'hall' ? <Hall c={c} lim={st.limits} /> : tab === 'members' ? <Members c={c} /> : <Table />}
+    <Tabs items={[['today', 'Today', left], ...(c.war ? [['war', 'War', c.leader ? c.war.asked.length : 0] as [Tab, string, number]] : []), ['boss', 'Giant'], ['hall', 'Hall'], ['members', 'Members'], ['table', 'Best clans']]} value={tab} set={setTab} />
+    {tab === 'today' ? <><Chests list={chestsOf('clan')} /><Today c={c} /></> : tab === 'war' && c.war ? <><Chests list={chestsOf('clan').filter((x) => x.id.startsWith('w:'))} /><War c={c} w={c.war} /></> : tab === 'boss' ? <Giant c={c} /> : tab === 'hall' ? <Hall c={c} lim={st.limits} /> : tab === 'members' ? <Members c={c} /> : <Table />}
   </>
 }
 /** what a clan is, for somebody who has not seen one */
@@ -161,6 +162,7 @@ function Hall({ c, lim }: { c: O.Clan; lim: O.Shared['limits'] }) {
       <Bar pct={(done / HALL_TOP) * 100} cls="gold tall" label="The hall">{done === HALL_TOP ? 'Every room, all the way to the roof' : `${Math.floor((done / HALL_TOP) * 100)}%`}</Bar>
       <p class="dim centre">{can ? `Send things you have made or found. You can send ${mine} more ${mine === 1 ? 'load' : 'loads'} today.` : mine ? 'The builders have all that they can use today.' : 'You have sent all that you can today. The builders thank you, and are sitting down.'} What is built is for everybody in the clan, all the time.</p>
     </Panel>
+    {c.war && <Trophies w={c.war} />}
     <div class="hallrooms">{HALL.map((r) => { const [lv, n] = c.hall[r.id] ?? [0, 0], cost = C.roomCost(lv), have = C.loadsOf(g, r).reduce((t, x) => t + x.loads, 0); return <Panel key={r.id} cls={`hroom ${lv ? 'built' : ''}`} title={<><Art k={r.icon} s={40} />{r.name}</>} right={<span class="pips">{HALL_COST.map((_, i) => <i key={i} class={i < lv ? 'on' : ''} />)}</span>}>
       <p class="dim">{r.text}</p>{lv > 0 && <ModList mods={r.mods} scale={lv} />}
       {cost === undefined ? <p class="ok">Finished. They have hung a picture of you all over the door.</p> : <>

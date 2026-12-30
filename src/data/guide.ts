@@ -37,7 +37,7 @@ export const GUIDE_GIFT = { gold: 250, items: [['casket_1', 1], ['shrimp', 25]] 
 /** the total level each page opens at. A new hero begins at 48. Anything not here is there from the start. */
 export const PAGES_AT: Record<string, number> = {
   shops: 52, world: 54, season: 60, achievements: 64, sky: 68, door: 72, collections: 76, pets: 82, bestiary: 88, path: 90, scores: 94, dungeons: 100, almanac: 108, clan: 114, fair: 120,
-  guilds: 130, arena: 140, races: 148, event: 148, hunt: 156, harbour: 170, table: 185, kingdoms: 200,
+  guilds: 130, arena: 140, raids: 145, races: 148, event: 148, hunt: 156, harbour: 170, table: 185, kingdoms: 200,
 }
 /** or sooner, for somebody who has already met what is in it */
 export const SOONER: Record<string, (g: Game) => boolean> = {

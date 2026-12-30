@@ -67,6 +67,14 @@ An `id` is permanent and never shown: saves and picture files are filed under it
 
 `server/clans.sql` adds these beside the Hi Scores. The game sends its lifetime counters with its scores (`counters` in `src/engine/clan.ts`); the database works out what has been done since last time, caps it by the time that has passed, and shares it out to the hero's clan tasks, giant, races and the event of the week. It answers with everything the pages show, chests included, and the save remembers which chests were opened. `src/ui/together.ts` holds the last answer and asks again every few minutes. `src/data/clans.ts` has the words, rooms, giants and events, and `tests/clans.mjs` fails if the two lists ever differ.
 
+## Raids
+
+`src/data/raids.ts` is the raids: bosses, what each of their moves does and what answers it, and the villagers. `src/engine/raid.ts` plays a fight out of a setup and a list of rounds and nothing else: no clock and no random numbers but those that come from the setup's seed. So a fight is saved as its choices, and four phones that hold the same choices hold the same fight. `RAID_RULES` is a number that goes with every setup: raise it when a change would make an old fight come out differently. `src/engine/muster.ts` puts a party together, pays out, and keeps the raid in the save. `server/raids.sql` is only a room that passes the choices round, and `src/ui/raidroom.ts` asks it for news while a page is looking.
+
+## Clan wars
+
+`server/wars.sql` hooks into two places in `clans.sql`: `cl_count`, which hands it the work it has just counted, and `cl_state`, which asks it what to show. Nothing runs on a timer: a war that is over is closed by whoever asks next. `src/ui/pages/war.tsx` draws it.
+
 ## A hero kept online
 
 `server/backups.sql` is one table and three functions: keep, read, drop. `src/engine/vault.ts` turns the code into two things with PBKDF2: where to look, and an AES-GCM key. The save is squeezed, locked and sent; the database stores it under a hash of the address. Every copy has a number, and one is only replaced by somebody who names the number they last saw, so a device that is behind cannot write over one that is ahead. `src/ui/keeper.ts` decides when to send, and what to do when another device has played on.

@@ -65,10 +65,11 @@ try {
   await p.click('[title="Your name and friends"]'); await p.waitForSelector('.sheet #score-name'); await shot(p, 'scores-mine'); await p.click('text=Leave the Hi Scores'); await p.click('text=Yes, take me off'); await p.waitForSelector('.joinup')
   check('leaving takes the name down', (await db.rpc('read_hero', { name: 'Wren of Winnow' })) === null)
   { // the game's own timer sends the score in the same breath as the page: the page has to wait for it, however slow it is
-    const { c, p } = await phone(save); let posts = 0
-    await p.route('**/rpc/post_scores', async (r) => { posts++; await new Promise((f) => setTimeout(f, 1500)); await r.continue() })
+    const { c, p } = await phone(save); const posts = []
+    // once the page knows that there are clans, the score goes with those instead
+    await p.route(/rpc\/(post_scores|together)$/, async (r) => { posts.push(r.request().url().split('/').pop()); await new Promise((f) => setTimeout(f, 1500)); await r.continue() })
     await p.goto(`${url}#scores`); await p.waitForSelector('.podium'); await p.fill('#score-name', 'Slow Coach'); await p.click('text=Join the Hi Scores')
-    await p.waitForSelector('.mine', { timeout: 8000 }).catch(() => {}); check('a slow scorekeeper still gives a place at once', (await p.locator('.mine').count()) === 1 && posts === 1, posts); await c.close()
+    await p.waitForSelector('.mine', { timeout: 8000 }).catch(() => {}); check('a slow scorekeeper still gives a place at once', (await p.locator('.mine').count()) === 1 && posts.length > 0 && new Set(posts).size === posts.length, [await p.locator('.mine').count(), posts]); if (process.env.SAY) console.log(posts); await c.close()
   }
   { // heroes who chose a harder way, and the pets of a friend
     const { pack, unpack } = await tsImport('../src/engine/save.ts', import.meta.url), key = 'brave-'.padEnd(40, 'x'), s = unpack(save)

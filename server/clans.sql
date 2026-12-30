@@ -252,7 +252,8 @@ begin
   perform public.ev_deal();
   select * into e from public.ev_events x join public.ev_kinds() y on y.kind = x.kind where x.week = w;
   select m.clan into the_clan from public.cl_members m where m.hero = me and h.helps <= d;
-  if the_clan is not null then perform public.cl_deal(the_clan); end if;
+  -- and towards the war, if there is one (wars.sql)
+  if the_clan is not null then perform public.cl_deal(the_clan); perform public.wa_count(me, the_clan, gains, share, h.counted); end if;
   for k, v in select * from jsonb_each_text(gains) loop
     g := floor(v::numeric * share);
     continue when g < 1;
@@ -338,6 +339,7 @@ begin
       'week', (select jsonb_agg(x.whole order by x.day) from (select (w + i) as day, (select count(t.finished) from public.cl_tasks t where t.clan = c.id and t.day = w + i) as whole from generate_series(0, d - w) i) x),
       'tasks', (select jsonb_agg(jsonb_build_object('no', t.no, 'stat', t.stat, 'goal', t.goal, 'need', t.need, 'done', t.done, 'mine', coalesce(p.n, 0), 'finished', t.finished is not null) order by t.no) from public.cl_tasks t left join public.cl_help p on p.clan = t.clan and p.day = t.day and p.no = t.no and p.hero = me where t.clan = c.id and t.day = d),
       'boss', (select jsonb_build_object('star', b.star, 'goal', b.goal, 'need', b.need, 'done', b.done, 'mine', coalesce(p.n, 0), 'beaten', b.finished is not null) from public.cl_bosses b left join public.cl_blows p on p.clan = b.clan and p.week = b.week and p.star = b.star and p.hero = me where b.clan = c.id and b.week = w order by b.star desc limit 1),
+      'war', public.wa_view(me, c.id),
       'hall', coalesce((select jsonb_object_agg(r.room, jsonb_build_array(r.level, r.loads)) from public.cl_hall r where r.clan = c.id), '{}'),
       'sent', jsonb_build_array(coalesce((select l.n from public.cl_loads l where l.clan = c.id and l.day = d and l.hero = me), 0), coalesce((select sum(l.n) from public.cl_loads l where l.clan = c.id and l.day = d), 0)),
       'members', (select jsonb_agg(jsonb_build_object('name', h.name, 'look', h.look, 'leader', x.leader, 'you', h.id = me, 'loads', x.loads, 'level', coalesce(s.score, 0), 'seen', extract(epoch from greatest(h.posted, x.joined)) * 1000,
@@ -352,6 +354,7 @@ begin
     select jsonb_build_object('id', 't:' || t.clan || ':' || t.day || ':' || t.no, 'tier', public.cl_tier(t.clan, t.day), 'stat', t.stat) as j from public.cl_help p join public.cl_tasks t on t.clan = p.clan and t.day = p.day and t.no = p.no where p.hero = me and p.day >= d - 13 and t.finished is not null and p.n >= t.need
     union all select jsonb_build_object('id', 'b:' || b.clan || ':' || b.week || ':' || b.star, 'tier', b.star) from public.cl_blows p join public.cl_bosses b on b.clan = p.clan and b.week = p.week and b.star = p.star where p.hero = me and p.week >= w - 14 and b.finished is not null and p.n >= b.need
     union all select jsonb_build_object('id', 'e:' || v.week || ':' || q, 'tier', q, 'kind', v.kind) from public.ev_help p join public.ev_events v on v.week = p.week, generate_series(1, 4) q where p.hero = me and p.week >= w - 14 and p.n >= v.need and v.done >= v.goal * q / 4.0
+    union all select q from public.wa_chests(me) q
     -- two races a day pay, and only when both ran
     union all select jsonb_build_object('id', 'r:' || y.id, 'tier', case when y.m > y.t then 2 else 1 end) from (select r.id, z.m, z.t, row_number() over (partition by (r.ends at time zone 'utc')::date order by r.id) as i from public.ra_races r, lateral (select (public.ra_view(me, r) ->> 'mine')::numeric as m, (public.ra_view(me, r) ->> 'theirs')::numeric as t, (public.ra_view(me, r) ->> 'over')::boolean as o) z where me in (r.asker, r.asked) and r.ends > public.cl_now() - interval '14 days' and z.o and z.m > 0 and z.t > 0) y where y.i <= 2
   ) x;

@@ -1,3 +1,4 @@
+import { roomsOn } from '../raidroom'
 import { place, scoresOn } from './scores'
 import { chestsOf, eventNow, T, togetherOn } from '../together'
 import { ClanBadge } from '../clanbits'
@@ -100,7 +101,7 @@ function PathTip() {
   return <Panel title="What sort of hero are you?" right={<Btn kind="sm" onClick={() => { g.s.flags.nopath = 1; saveNow(); bump() }}>Later</Btn>}><button type="button" class="pathtip" onClick={() => go('path')}>{PATHS.map((p) => <Art key={p.id} k={heroArt(skinOf(p.id))} s={74} />)}<span>Pick one of six paths. Each has three moves of its own, and an outfit to go with them. You can change your mind.</span></button></Panel>
 }
 function WhatsNew() {
-  const g = app.g, n = NEWS.find((x) => !g.s.stats[`news:${x.id}`] && (!x.together || togetherOn()))
+  const g = app.g, n = NEWS.find((x) => !g.s.stats[`news:${x.id}`] && (!x.together || togetherOn()) && (!x.rooms || roomsOn()))
   return n ? <Panel title={n.title} cls="shares" right={<Btn kind="sm" onClick={() => { g.stat(`news:${n.id}`); saveNow(); bump() }}>Got it</Btn>}><div class="list">{n.things.map((x) => <button type="button" class="rowcard" key={x.name} onClick={() => (x.go[0] === 'heroes' ? open(() => <Heroes />) : go(...x.go))}><Art k={x.icon} s={42} /><span><b>{x.name}</b><small>{x.text}</small></span></button>)}</div></Panel> : null
 }
 /** what is going on with other people */

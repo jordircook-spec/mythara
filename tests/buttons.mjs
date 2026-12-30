@@ -13,18 +13,20 @@ import { postgres, rest } from './pg.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
 
 const SKILLS = 'woodcutting mining fishing foraging hunter archaeology farming thieving cartography firemaking cooking smithing fletching crafting herblore runecrafting construction attack strength defence hitpoints ranged magic beekeeping ranching diving stargazing sailing tailoring brewing glassblowing enchanting tinkering inscription minstrelsy taming summoning prayer slayer'.split(' ')
-const PAGES = ['home', 'path', 'kingdoms', 'kingdoms-winnow', 'kingdoms-the_forty', 'kingdoms-aurelion', 'harbour', 'guilds', 'guilds-explorers', 'bestiary', 'table', 'almanac', 'hunt', 'fair', ...['bell', 'ducks', 'cups', 'cards', 'tune', 'goblins', 'eggs', 'glass'].map((x) => `fair-${x}`), 'shops-guildstore', 'shops-prizes', 'sky', 'sky-letters', 'skills', 'combat', 'combat-bosses', 'combat-spells', 'combat-prayers', 'quests', 'inventory', 'equipment', 'bank', 'shops', 'shops-upgrades', 'shops-hale', 'world', 'region-hearthmere', 'region-gallowmoor', 'region-rift', 'dungeons', 'dungeons-expeditions', 'season', 'achievements', 'collections', 'collections-items', 'collections-bosses', 'collections-relics', 'collections-legends', 'pets', 'character', 'character-outfits', 'character-talents', 'character-house', 'options', 'scores', 'door', 'arena', 'arena-team', 'arena-stall', 'arena-friends', 'scores-one', 'clan', 'clan-boss', 'clan-hall', 'clan-members', 'clan-table', 'races', 'event', ...SKILLS.map((s) => `skill-${s}`)]
+const PAGES = ['home', 'path', 'raids', 'raids-cart', 'raids-fight', 'raids-friends', 'clan-war', 'kingdoms', 'kingdoms-winnow', 'kingdoms-the_forty', 'kingdoms-aurelion', 'harbour', 'guilds', 'guilds-explorers', 'bestiary', 'table', 'almanac', 'hunt', 'fair', ...['bell', 'ducks', 'cups', 'cards', 'tune', 'goblins', 'eggs', 'glass'].map((x) => `fair-${x}`), 'shops-guildstore', 'shops-prizes', 'sky', 'sky-letters', 'skills', 'combat', 'combat-bosses', 'combat-spells', 'combat-prayers', 'quests', 'inventory', 'equipment', 'bank', 'shops', 'shops-upgrades', 'shops-hale', 'world', 'region-hearthmere', 'region-gallowmoor', 'region-rift', 'dungeons', 'dungeons-expeditions', 'season', 'achievements', 'collections', 'collections-items', 'collections-bosses', 'collections-relics', 'collections-legends', 'pets', 'character', 'character-outfits', 'character-talents', 'character-house', 'options', 'scores', 'door', 'arena', 'arena-team', 'arena-stall', 'arena-friends', 'scores-one', 'clan', 'clan-boss', 'clan-hall', 'clan-members', 'clan-table', 'races', 'event', ...SKILLS.map((s) => `skill-${s}`)]
 const only = process.argv[2] ? new RegExp(process.argv[2]) : /./
 const dir = mkdtempSync(join(tmpdir(), 'starmend-'))
 execFileSync('npx', ['tsx', 'tools/saves.ts', dir])
 const save = readFileSync(join(dir, `${process.env.SAVE ?? 'mid'}.txt`), 'utf8')
 // the pages with other people in them get a scorekeeper on this machine, and a hero with a clan, a friend, a race to answer and a chest to open; every other page has none
-const SHARED = /^(scores|clan|races|event|arena-friends)/
-const { pack, unpack } = await tsImport('../src/engine/save.ts', import.meta.url)
+const SHARED = /^(scores|clan|races|event|arena-friends|raids-friends)/
+const [{ pack, unpack }, { Game }, P, M] = await Promise.all(['save', 'game', 'paths', 'muster'].map((f) => tsImport(`../src/engine/${f}.ts`, import.meta.url)))
+/** somebody with a path, and for the fight itself, somebody in the middle of one */
+const raider = (fight) => { const g = new Game(unpack(save)); P.walk(g, 'ranger'); if (fight) M.setOut(g, 'stook', 1, M.company(g).map((npc) => ({ npc }))); return pack(g.s) }
 const db = PAGES.some((p) => SHARED.test(p) && only.test(p)) ? await postgres({ clock: true }) : null, api = db && (await rest(db))
 let heroes = 0
 async function company() {
-  const n = ++heroes, me = `me-${n}-`.padEnd(32, 'k'), pal = `pal-${n}-`.padEnd(32, 'k'), s = unpack(save), did = { 'did:mining': 0, kills: 0, 'did:woodcutting': 0, 'did:firemaking': 0 }
+  const n = ++heroes, me = `me-${n}-`.padEnd(32, 'k'), pal = `pal-${n}-`.padEnd(32, 'k'), s = unpack(raider()), did = { 'did:mining': 0, kills: 0, 'did:woodcutting': 0, 'did:firemaking': 0 }
   await db.rpc('join_hiscores', { key: me, name: `Wren ${n}` }); await db.rpc('join_hiscores', { key: pal, name: `Pip ${n}` })
   const c = await db.rpc('make_clan', { key: me, name: `Lanterns ${n}`, badge: n % 24, colour: n % 12 }); await db.rpc('join_clan', { key: pal, code: c.clan.code })
   for (const key of [me, pal]) await db.rpc('together', { key, sent: { xp: s.xp, more: {}, did } })
@@ -46,12 +48,12 @@ const sign = () => {
 async function crawl(page, size) {
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: size, isMobile: size.width < 800, hasTouch: size.width < 800, reducedMotion: 'reduce' })
   const shared = SHARED.test(page)
-  await context.addInitScript(([t, o]) => { if (!location.protocol.startsWith('http')) return; localStorage.setItem('starmend.save', t); globalThis.starmendScores = o }, [shared ? await company() : save, shared ? { url: api.url, key: 'sb_publishable_test' } : { url: '', key: '' }])
+  await context.addInitScript(([t, o]) => { if (!location.protocol.startsWith('http')) return; localStorage.setItem('starmend.save', t); globalThis.starmendScores = o }, [shared ? await company() : /^raids/.test(page) ? raider(page === 'raids-fight') : save, shared ? { url: api.url, key: 'sb_publishable_test' } : { url: '', key: '' }])
   const p = await context.newPage()
   const errs = []
   p.on('pageerror', (e) => errs.push(e.message))
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()) })
-  const back = async (all) => { await p.keyboard.press('Escape'); await p.evaluate((h) => { location.hash = h }, page); await p.waitForTimeout(40); if (await p.locator('.veil').count() || (await p.locator('#main button').count()) !== all) await fresh() }
+  const back = async (all) => { await p.keyboard.press('Escape'); await p.evaluate((h) => { location.hash = h }, page); await p.waitForTimeout(40); if (page === 'raids-fight' || await p.locator('.veil').count() || (await p.locator('#main button').count()) !== all) await fresh() }
   const fresh = async () => { await p.goto('about:blank'); await p.goto(`${url}#${page}`); await p.waitForSelector('#main'); await p.waitForTimeout(shared ? 500 : 60) }
   const press = async (where, i) => {
     const b = p.locator(where).nth(i)

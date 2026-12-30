@@ -23,11 +23,13 @@ import { plan } from './plan'
 import { kingdomsWhole, laurels, laurelsTotal, pagesDone, roadMods, turnPage, worksTotal } from './road'
 import { fillJobs, home, medalsOf, notesTotal, placeMods, rankNo, tableMods } from './places'
 import { GUILDS } from '../data/guilds'
+import { RAID_SETS } from '../data/raids'
 import '../data/clans'
 import { clanMods } from './clan'
 import { DAWNS, DAWN_GIFT, dawnMods } from '../data/road'
 import { VOYAGE } from '../data/harbour'
 import { arenaMods, cupsWon, yardTick } from './arena'
+import { piecesGot, starsGot } from './muster'
 import { pathBest, pathMods, pathsDone } from './paths'
 import { outfitCheck, outfitsGot } from './outfits'
 import type { PathId } from '../data/paths'
@@ -80,6 +82,7 @@ const SETS: Record<string, { name: string; parts: string[]; mods: Mods; text: st
 for (const m of METALS) SETS[m.id] = { name: m.name, parts: ['helm', 'platebody', 'platelegs', 'gauntlets', 'boots'].map((k) => `${m.id}_${k}`), mods: m.set, text: m.setText }
 for (const h of HIDES) SETS[h.id] = { name: h.name, parts: ['cowl', 'body', 'chaps', 'vambraces', 'boots'].map((k) => `${h.id}_${k}`), mods: h.set, text: h.setText }
 for (const r of ROBES) SETS[r.id] = { name: r.name, parts: ['hood', 'robe', 'skirt'].map((k) => `${r.id}_${k}`), mods: r.set, text: r.setText }
+for (const r of RAID_SETS) SETS[r.id] = { name: r.name, parts: r.parts, mods: r.mods, text: r.text }
 export { SETS }
 
 export class Game {
@@ -1317,6 +1320,8 @@ export class Game {
       case 'pathsdone': return pathsDone(this)
       case 'outfits': return outfitsGot(this)
       case 'arenabest': return s.arena.best
+      case 'raidstars': return starsGot(this)
+      case 'raidpieces': return piecesGot(this)
       case 'notes': return notesTotal(this)
       case 'guildranks': return GUILDS.reduce((t, x) => t + rankNo(this, x.id), 0) - GUILDS.length
       case 'guildtop': return GUILDS.filter((x) => rankNo(this, x.id) >= x.ranks.length).length

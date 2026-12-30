@@ -15,8 +15,11 @@ CACHE = os.environ.get('FORGE_CACHE', os.path.join(HERE, '.cache'))
 OUT = os.path.join(HERE, '..', 'public', 'art')
 TILE, GRID = 192, 8
 # added later: these go after everything else, so that the older sheets stay as they are and nobody has to load them again
-LATE = ('arena', 'collars', 'keep', 'rules', 'paths')
+LATE = ('arena', 'collars', 'keep', 'rules', 'paths', 'raids', 'wars')
 SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'season', 'curios', 'almanac', *LATE)
+# the same goes for these items
+LATE_ITEMS = set('''muster_coin stook_hat harvest_coat harvest_breeches last_resort crowscarer lantern_stick figurehead barnacle_coat sea_legs kedge used_harpoon bottled_storm
+dustveil wednesday_best motheaten minute_hand second_hand hour_hand half_crown good_side plinth_greaves last_chisel negative_space other_face'''.split())
 # the pieces the fair's games are played with: they must all be there the moment a game starts
 PIECE = re.compile(r'fair/[sc]_')
 METAL = 'bronze iron steel mithril adamantite runic dragon ancient celestial abyssal eternal'.split()
@@ -28,6 +31,8 @@ def shelf(key):
     kind, name = key.split('/', 1)
     if kind in LATE:
         return (9, kind, name)
+    if name in LATE_ITEMS:
+        return (9, 'raids', name)
     if kind != 'items':
         return (0, kind, name)
     for i, m in enumerate(METAL):

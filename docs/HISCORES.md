@@ -8,7 +8,9 @@ With the second file in place there is also:
 - **Friend races.** One skill, 24 hours, and whoever learns the most.
 - **World events.** One goal a week for everybody, with a chest at every quarter.
 
-With the third there are **private codes**: a copy of a hero kept online, which one word and twelve letters bring back on any device. The game locks the copy with the code before sending it, and sends only a fingerprint of the code, so nobody can read a copy in the database or tell whose it is. A code that is lost cannot be looked up.
+With [`server/wars.sql`](../server/wars.sql) there are **clan wars**: two clans for seven days, on three fronts, from the same work the clan's tasks count. With [`server/raids.sql`](../server/raids.sql) there are **raids with friends**: a room with a code of four letters, what each hero chose in each round, and nothing else. The room is thrown away soon after the raid is over.
+
+With `server/backups.sql` there are **private codes**: a copy of a hero kept online, which one word and twelve letters bring back on any device. The game locks the copy with the code before sending it, and sends only a fingerprint of the code, so nobody can read a copy in the database or tell whose it is. A code that is lost cannot be looked up.
 
 The scores live in a small online database. In this repository they are switched on: the address and public key are in `src/data/online.ts`. Take those out and there is no Hi Scores page, and nothing is ever sent to anybody.
 
@@ -16,11 +18,11 @@ The scores live in a small online database. In this repository they are switched
 
 1. Go to **supabase.com**, press **Start your project** and sign up. The free plan is enough.
 2. Press **New project**. Call it `starmend`. Let it make a strong database password and keep that password somewhere safe. Pick the region nearest your players. Press **Create** and wait a minute or two.
-3. Open **SQL Editor** in the menu on the left. Open [`server/hiscores.sql`](../server/hiscores.sql) in this repository, copy all of it, paste it in, and press **Run**. It should say *Success*. Then do the same with [`server/clans.sql`](../server/clans.sql) and [`server/backups.sql`](../server/backups.sql). All three can be run again at any time, to update them, and nothing is lost.
+3. Open **SQL Editor** in the menu on the left. Open [`server/hiscores.sql`](../server/hiscores.sql) in this repository, copy all of it, paste it in, and press **Run**. It should say *Success*. Then do the same with `clans.sql`, `wars.sql`, `raids.sql` and [`backups.sql`](../server/backups.sql), in that order. All five can be run again at any time, to update them, and nothing is lost.
 4. Press **Connect** at the top of the page. It shows the **Project URL** (it looks like `https://abcdefgh.supabase.co`) and the **publishable key** (it starts `sb_publishable_`). The key is also under **Settings**, **API Keys**; if there is not one yet, make one there.
 5. Put both in [`src/data/online.ts`](../src/data/online.ts) and build the game.
 
-The build also makes a page at `setup/` that has all the files behind one **Copy** button, a link to the right place in Supabase, and a button that says whether it worked. The game asks the database what it can do: without the second file there is no clan, race or event page, without the third nothing is said about private codes, and they appear by themselves once they are there.
+The build also makes a page at `setup/` that has all the files behind one **Copy** button, a link to the right place in Supabase, and a button that says whether it worked. The game asks the database what it can do: without `clans.sql` there is no clan, race or event page, without `wars.sql` no war on it, without `raids.sql` raids are with villagers only, without `backups.sql` nothing is said about private codes, and they appear by themselves once they are there.
 
 The publishable key and the address are made to be public. **Never share the secret key (`sb_secret_`) or the database password with anybody**, and never put them in this repository.
 
@@ -43,8 +45,8 @@ Names are 3 to 16 letters and numbers. Rude ones are refused, and so are copies 
 
 ## What is kept about a player
 
-The name they chose, their hero's look and title, their scores, the hard rules they play by, their team of three pets, when they joined and last played, and if they use them their clan, what they did for it, and their races. No email address, no real name, nothing about their device. Leaving, from the Hi Scores page, deletes all of it at once.
+The name they chose, their hero's look and title, their scores, the hard rules they play by, their team of three pets, when they joined and last played, and if they use them their clan, what they did for it and its wars, and their races. While they are raiding, their hero's path, strength and look, and what they chose. No email address, no real name, nothing about their device. Leaving, from the Hi Scores page, deletes all of it at once.
 
 ## Testing it
 
-`npm run test:hiscores` runs the script in a Postgres on this machine and tries everything in it, cheats included. `npm run test:scores` plays through the page in a real browser against the same database. `npm run test:clans` and `npm run test:together` do the same for clans, races and events. None of them touch the internet.
+`npm run test:hiscores` runs the script in a Postgres on this machine and tries everything in it, cheats included. `npm run test:scores` plays through the page in a real browser against the same database. `npm run test:clans` and `npm run test:together` do the same for clans, races and events, `test:wars` and `test:warpage` for clan wars, and `test:raidrooms` and `test:raidfriends` for raids. None of them touch the internet.

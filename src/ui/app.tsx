@@ -1,3 +1,4 @@
+import { raidBadge, Raids } from './pages/raids'
 import { Component, type ComponentChildren, type VNode } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { ACTIVITY } from '../data/activities'
@@ -47,6 +48,7 @@ import { pageOpen, skillOpen, visited } from '../engine/guide'
 import { book, Guide, guideBeat, ToCome } from './guide'
 import { WorldEvent } from './pages/event'
 import { chestsOf, invites, probe, togetherOn } from './together'
+import { probeRooms } from './raidroom'
 import { jobReady } from '../engine/places'
 import { pageReady } from '../engine/road'
 import { openFinder, setPages } from './find'
@@ -79,6 +81,7 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
   { id: 'hunt', name: 'Great Hunt', icon: 'items/slayers_ring', group: 'world', page: () => <Hunt /> },
   { id: 'harbour', name: 'Harbour', icon: 'skills/sailing', group: 'world', page: () => <Harbour /> },
   { id: 'fair', name: 'Fairground', icon: 'items/fair_ticket', group: 'world', page: () => <Fair key={app.arg} /> },
+  { id: 'raids', name: 'Raids', icon: 'raids/horn', group: 'world', page: () => <Raids key={app.arg} /> },
   { id: 'arena', name: 'Pet Ring', icon: 'arena/ribbon', group: 'world', page: () => <Arena key={app.arg} /> },
   { id: 'guilds', name: 'Guild Hall', icon: 'items/guild_seal', group: 'world', page: () => <Guilds key={app.arg} /> },
   { id: 'shops', name: 'Shops', icon: 'items/gold', group: 'world', page: () => <Shops key={app.arg} /> },
@@ -117,6 +120,7 @@ function badge(id: string): number {
   if (id === 'table') return tableBadge()
   if (id === 'clan' || id === 'event') return togetherOn() ? chestsOf(id).length : 0
   if (id === 'door') return doorBadge()
+  if (id === 'raids') return raidBadge()
   if (id === 'arena') return ringWaits() ? 1 : 0
   if (id === 'races') return togetherOn() ? chestsOf('race').length + invites() : 0
   return 0
@@ -201,7 +205,7 @@ function Toasts() {
 export function App() {
   const g = useGame()
   const [, set] = useState(0)
-  useEffect(() => { void probe() }, [])
+  useEffect(() => { void probe(); void probeRooms().catch(() => { /* offline: whatever was so last time */ }) }, [])
   guideBeat()
   useEffect(() => { if (!app.fresh) visited(app.g, app.page === 'skill' ? `s:${app.arg}` : app.page) }, [app.page, app.arg, app.g])
   if (app.otherTab) return <div class="block"><Art k="items/meridian_shard" s={96} /><h1>Playing somewhere else</h1><p>{app.otherTab === 'device' ? 'Another device has been playing this save. Two at once would overwrite each other, so this one has stepped aside.' : 'Starmend is open in another tab. Two at once would overwrite each other, so this one has stepped aside.'}</p><Btn kind="gold" onClick={() => location.reload()}>Play here instead</Btn></div>
