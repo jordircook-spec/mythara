@@ -3,6 +3,8 @@
  * LocalStore keeps the live save and three rolling backups in the browser. A server-backed store with accounts
  * would implement the same four methods (see docs/ARCHITECTURE.md); none exists yet and the game never claims one does.
  */
+import { isOutfit, mendSkin } from './outfits'
+import { mendPath } from './paths'
 import { ACTIVITY, PLOTS, CROP } from '../data/activities'
 import { GAME } from '../data/fair'
 import { GUILD } from '../data/guilds'
@@ -117,7 +119,10 @@ export function repair(raw: unknown): Save {
   s.last = num(r.last, 0, 1e14, Date.now())
   s.ammo = Math.floor(num(r.ammo, 0, 1e9, 0))
   for (const [slot, id] of Object.entries(s.equip)) if (!id || !ITEMS[id]?.equip || ITEMS[id].equip!.slot !== slot) delete s.equip[slot as 'weapon']
+  s.path = mendPath(r.path, s.clock)
+  s.outfits = counts(r.outfits, isOutfit, 2)
   s.look = { ...base.look, ...obj(r.look) } as Save['look']
+  s.look.skin = mendSkin(s.outfits, s.look.skin)
   s.auto = { ...base.auto, ...obj(r.auto) } as Save['auto']
   s.settings = { ...base.settings, ...obj(r.settings) } as Save['settings']
   s.stance = { ...base.stance, ...obj(r.stance) } as Save['stance']

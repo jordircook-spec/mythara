@@ -1,4 +1,6 @@
 /** The running game and everything the interface shares: the loop, saving, time away, messages and which page is open. */
+import { heroArt, OUTFIT, skinOf } from '../data/outfits'
+import { MOVE, PATH, PATH_TOP } from '../data/paths'
 import { NEWS } from '../data/news'
 import type { VNode } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
@@ -29,7 +31,7 @@ import { fmt, setShort } from './format'
 import { type Buzz, shell } from './shell'
 
 export interface Toast { id: number; tone: 'good' | 'bad' | 'plain' | 'gold'; text: string; icon?: string; sub?: string; rarity?: Rarity; big?: boolean; n?: number; key?: string }
-export interface Floater { id: number; on: 'foe' | 'me'; n: number; kind: string; x: number }
+export interface Floater { id: number; on: 'foe' | 'me'; n: number; kind: string; x: number; text?: string }
 /** numbers take turns across four lanes, so two blows landing together can both be read */
 const LANES = [24, 66, 42, 82]
 export interface Feed { id: number; icon: string; text: string; tone?: string; at: number }
@@ -175,6 +177,31 @@ function hear(e: GameEvent) {
       app.floaters = [...app.floaters.slice(-9), f]
       setTimeout(() => { app.floaters = app.floaters.filter((x) => x !== f) }, 1000)
       if (e.kind === 'ability' || e.kind === 'special' || e.kind === 'crit') app.shake = performance.now()
+      break
+    }
+    case 'move': case 'purse': {
+      if (app.page !== 'combat') break
+      if (e.type === 'move') play('special', 70)
+      else play('coins', 70)
+      const f = { id: uid++, on: 'me' as const, n: 0, kind: e.type, x: e.type === 'move' ? 4 : 30, text: e.type === 'move' ? MOVE[e.id].name : `+${fmt(e.n)} gold` }
+      app.floaters = [...app.floaters.slice(-9), f]
+      setTimeout(() => { app.floaters = app.floaters.filter((x) => x !== f) }, 1300)
+      break
+    }
+    case 'path': {
+      const p = PATH[e.id], m = p.moves.find((x) => x.level === e.level), st = p.steps.find((x) => x.level === e.level)
+      play(m || st ? 'mastery' : 'level')
+      toast({ tone: 'gold', icon: m?.icon ?? p.icon, text: `${p.name}: path level ${e.level}`, sub: m ? `New move: ${m.name}. ${m.text}` : st ? `${st.name}: ${st.text}` : e.level >= PATH_TOP ? `You may call yourself ${p.title}` : undefined, key: 'path' })
+      if (m || st) note(p.icon, `${p.name}, path level ${e.level}: ${m?.name ?? st!.name}`, 'gold')
+      break
+    }
+    case 'outfit': {
+      const o = OUTFIT[e.ids[0]]
+      // the one that comes with choosing a path has a page of its own
+      if (e.ids.length === 1 && o.path?.[1] === 1) break
+      play('rare')
+      toast({ tone: 'gold', big: true, icon: heroArt(skinOf(o.id)), text: e.ids.length > 1 ? `You have earned ${e.ids.length} outfits` : `Outfit: ${o.name}`, sub: e.ids.length > 1 ? 'Try them on under Character' : o.text })
+      note(heroArt(skinOf(o.id)), e.ids.length > 1 ? `Earned ${e.ids.length} outfits` : `Earned an outfit: ${o.name}`, 'gold')
       break
     }
     case 'defeat': play('death'); if (!s.rules.one) toast({ tone: 'bad', big: true, icon: 'items/bones', text: 'You were defeated', sub: `by ${e.by}. You wake up sore, but alive.` }); break

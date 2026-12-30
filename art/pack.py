@@ -15,7 +15,7 @@ CACHE = os.environ.get('FORGE_CACHE', os.path.join(HERE, '.cache'))
 OUT = os.path.join(HERE, '..', 'public', 'art')
 TILE, GRID = 192, 8
 # added later: these go after everything else, so that the older sheets stay as they are and nobody has to load them again
-LATE = ('arena', 'collars', 'keep', 'rules')
+LATE = ('arena', 'collars', 'keep', 'rules', 'paths')
 SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'season', 'curios', 'almanac', *LATE)
 # the pieces the fair's games are played with: they must all be there the moment a game starts
 PIECE = re.compile(r'fair/[sc]_')

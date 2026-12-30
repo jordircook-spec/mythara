@@ -12,6 +12,7 @@ from . import lands as Y
 from . import keepsakes as K
 from . import menagerie as M_
 from . import callers as C_
+from . import wardrobe as W_
 
 DIAG = (0, math.radians(45), 0)
 
@@ -264,6 +265,9 @@ def scenes():
     K.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
     C_.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
     J.update(C_.scenes())
+    W_.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
+    for k, s in W_.outfits().items():
+        J['people/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=640, out=512)
     for k, s in {**B.monsters(), **Z.monsters()}.items():
         J['monsters/' + k] = figure(s['fn'], s['turn'], s['tilt'])
     for k, s in {**B.bosses(), **Z.bosses()}.items():

@@ -1,4 +1,5 @@
 /** Bouts between companions. A bout is worked out one turn at a time from what each side chose, so the page can show it, the tests can run it, and nobody can lose anything by closing the game. */
+import { heroArt } from '../data/outfits'
 import { against, BUILDS, COLLAR, COLLARS, CUPS, cupOf, EDGE, fightingOf, GROWN, isLent, KINDS, LENT, LENT_BY, PAID, PAY, RIVAL, TREAT, TRICK_2, VILLAGERS, YARD, type Kind, type Nature } from '../data/arena'
 import { PET, PET_MAX, PETS } from '../data/meta'
 import { purse } from './door'
@@ -227,7 +228,7 @@ export function place(g: Game, i: number, id: string): Ok {
   g.touch()
   return yes
 }
-export const mySide = (g: Game): Side => side(g.s.name, `people/hero_${(g.s.look.skin % 12) + 1}`, teamOf(g).map((id) => [id, levelOf(g, id), wearing(g, id)] as const))
+export const mySide = (g: Game): Side => side(g.s.name, heroArt(g.s.look.skin), teamOf(g).map((id) => [id, levelOf(g, id), wearing(g, id)] as const))
 export const sideLevel = (s: Side) => s.team.reduce((t, x) => t + x.level, 0) / Math.max(1, s.team.length)
 
 export const cupsWon = (g: Game) => CUPS.filter((c) => c.rivals.every((r) => g.s.arena.beat[r.id])).length

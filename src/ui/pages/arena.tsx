@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { against, BUILDS, COLLAR, COLLARS, CUPS, cupOf, fightingOf, isLent, KINDS, LENT, LENT_BY, NATURES, RIVAL, TREAT, TRICK_2, type Kind, type Nature } from '../../data/arena'
 import { PET, PET_MAX } from '../../data/meta'
+import { heroArt } from '../../data/outfits'
 import * as A from '../../engine/arena'
 import * as O from '../../engine/online'
 import { play } from '../../audio/sound'
@@ -196,7 +197,7 @@ function Yard() {
 
 // ---------------------------------------------------------------- real players' teams
 const LOST = 'The ringmaster is not answering. Try again in a while.'
-export const meetPlayer = (t: O.Team) => { const l = A.readTeam(t.team); if (!l.length) { toast({ tone: 'plain', text: `${t.name} has not sent a team yet` }); return } const n = (t.look?.skin ?? 0) % 12; open(() => <Meet who={{ player: t.name }} them={A.side(t.name, `people/hero_${n + 1}`, l)} words={{ won: `${t.name} will hear about this. Well, they will if you tell them.`, lost: `${t.name} was not even here, and won.` }} said="They picked this team themselves. It fights by its own head while they are away." />) }
+export const meetPlayer = (t: O.Team) => { const l = A.readTeam(t.team); if (!l.length) { toast({ tone: 'plain', text: `${t.name} has not sent a team yet` }); return } open(() => <Meet who={{ player: t.name }} them={A.side(t.name, heroArt(t.look?.skin ?? 0), l)} words={{ won: `${t.name} will hear about this. Well, they will if you tell them.`, lost: `${t.name} was not even here, and won.` }} said="They picked this team themselves. It fights by its own head while they are away." />) }
 export async function lookUpTeam(name: string) { try { const t = await O.readTeam(name); if (t) meetPlayer(t); else toast({ tone: 'plain', text: `${name} has not sent a team yet`, sub: 'They need to open the Pet Ring first' }) } catch (e) { toast({ tone: 'bad', text: (e as Error).message === '404' ? 'Friends’ teams are not switched on yet' : LOST }) } }
 function Friends() {
   const g = app.g, me = g.s.scores, [l, setL] = useState<O.Team[] | null>(null), [bad, setBad] = useState<'' | 'lost' | 'none'>(''), [name, setName] = useState(''), [again, setAgain] = useState(0)
@@ -213,7 +214,7 @@ function Friends() {
   return <>
     <p class="dim">Your team is up on the board as {me.name}. Whoever you follow on the Hi Scores is here, with everybody in your clan.</p>
     {!l ? <div class="waiting" role="status"><Art k="arena/ribbon" s={72} /><p>Asking the ringmaster</p></div> : !l.length ? <Empty icon="arena/ribbon">{names.length ? 'None of them has sent a team yet. Tell them about the Pet Ring.' : 'You are not following anybody yet. Look somebody up below.'}</Empty>
-      : <div class="list">{l.map((t) => { const x = A.readTeam(t.team), over = g.s.arena.over.includes(t.name); return <button type="button" class="rowcard" key={t.name} onClick={() => meetPlayer(t)}><Art k={`people/hero_${((t.look?.skin ?? 0) % 12) + 1}`} s={50} /><span><b>{t.name}</b><small>{over ? 'You have beaten this one' : `Level ${Math.round(x.reduce((a, [, n]) => a + n, 0) / Math.max(1, x.length))} on average`}</small></span><span class="minis">{x.map(([p], i) => <Art k={PET[p].icon} s={36} key={i} />)}</span><Icon n="right" /></button> })}</div>}
+      : <div class="list">{l.map((t) => { const x = A.readTeam(t.team), over = g.s.arena.over.includes(t.name); return <button type="button" class="rowcard" key={t.name} onClick={() => meetPlayer(t)}><Art k={heroArt(t.look?.skin ?? 0)} s={50} /><span><b>{t.name}</b><small>{over ? 'You have beaten this one' : `Level ${Math.round(x.reduce((a, [, n]) => a + n, 0) / Math.max(1, x.length))} on average`}</small></span><span class="minis">{x.map(([p], i) => <Art k={PET[p].icon} s={36} key={i} />)}</span><Icon n="right" /></button> })}</div>}
     <Panel title="Look for a team"><form class="findhero" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void lookUpTeam(name.trim()) }}><label class="field">A player’s name<input id="team-find" value={name} maxLength={16} autoComplete="off" autoCapitalize="words" onInput={(e) => setName(e.currentTarget.value)} /></label><Btn kind="gold" off={!name.trim()} onClick={() => void lookUpTeam(name.trim())}>Look</Btn></form></Panel>
   </>
 }

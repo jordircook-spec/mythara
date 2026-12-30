@@ -19,6 +19,8 @@ import { masteryProgress, progress, TOP_LEVEL } from '../../engine/xp'
 import { dur, fmt } from '../format'
 import { Art, Bar, Btn, Cell, Head, Icon, Panel } from '../kit'
 import { app, bump, go, open, saveNow, since } from '../store'
+import { heroArt, skinOf } from '../../data/outfits'
+import { PATHS } from '../../data/paths'
 import { HomeTip } from '../homescreen'
 import { VaultTip } from '../vault'
 import { nextRival } from '../../engine/arena'
@@ -58,6 +60,7 @@ export function Home() {
         <div>
           <VaultTip />
           <HomeTip />
+          <PathTip />
           <WhatsNew />
           {togetherOn() && s.scores && T.state && <Company />}
           {near.length > 0 && <Panel title="Nearly there"><div class="list">{near.map((n) => <button type="button" class="rowcard" key={n.text} onClick={n.go}><Art k={n.icon} s={42} /><span><b>{n.text}</b><small>{n.sub}</small><Bar pct={Math.min(100, n.pct)} cls="mini gold" /></span></button>)}</div></Panel>}
@@ -90,6 +93,12 @@ export function Home() {
   )
 }
 /** told once, to somebody who was here before it was */
+/** for somebody who has not said yet what sort of hero they are */
+function PathTip() {
+  const g = app.g
+  if (g.s.path.id || !pageOpen(g, 'path') || g.s.flags.nopath || g.s.guide.at >= 0) return null
+  return <Panel title="What sort of hero are you?" right={<Btn kind="sm" onClick={() => { g.s.flags.nopath = 1; saveNow(); bump() }}>Later</Btn>}><button type="button" class="pathtip" onClick={() => go('path')}>{PATHS.map((p) => <Art key={p.id} k={heroArt(skinOf(p.id))} s={74} />)}<span>Pick one of six paths. Each has three moves of its own, and an outfit to go with them. You can change your mind.</span></button></Panel>
+}
 function WhatsNew() {
   const g = app.g, n = NEWS.find((x) => !g.s.stats[`news:${x.id}`] && (!x.together || togetherOn()))
   return n ? <Panel title={n.title} cls="shares" right={<Btn kind="sm" onClick={() => { g.stat(`news:${n.id}`); saveNow(); bump() }}>Got it</Btn>}><div class="list">{n.things.map((x) => <button type="button" class="rowcard" key={x.name} onClick={() => (x.go[0] === 'heroes' ? open(() => <Heroes />) : go(...x.go))}><Art k={x.icon} s={42} /><span><b>{x.name}</b><small>{x.text}</small></span></button>)}</div></Panel> : null

@@ -75,6 +75,10 @@ An `id` is permanent and never shown: saves and picture files are filed under it
 
 `src/data/guide.ts` holds what Elder Ottoline says, how each step is finished, what to light up, and the total level each page and skill appears at. `src/engine/guide.ts` moves it along. `guide` in the save is made only by `begin` in `src/ui/store.ts`; a save without one has every page.
 
+## Hero paths and outfits
+
+`src/data/paths.ts` is the six paths: what a level gives, and three moves each, as plain numbers. `src/engine/paths.ts` keeps the levels, and `useMove` in `src/engine/combat.ts` is the one place that a move happens, whether a finger or the hero chose it, so time away is the same fight. `src/data/outfits.ts` is every way to look: 12 heroes to begin with, then outfits, numbered in one list because the online boards already store that number. `src/engine/outfits.ts` hands them out.
+
 ## Towards multiplayer
 
 The engine runs unchanged in Node, which the tests and the balance tool already do. A server can hold the save, call the same methods and be the only one to advance time. What is missing is accounts and a server that owns each save; none of that is built.

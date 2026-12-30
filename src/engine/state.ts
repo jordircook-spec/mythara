@@ -6,6 +6,8 @@ import { xpFor } from './xp'
 import type { Rules } from '../data/rules'
 import { newArena, type Arena } from './arena'
 import { newDoor, type Door } from './door'
+import { newPath, type PathState } from './paths'
+import type { Boost } from '../data/paths'
 
 /** lamp oil, in the phone app: what it gives, how long each pour lasts and how much the lamp holds */
 export const OIL_PCT = 10, OIL_EACH = 2 * 3_600_000, OIL_MAX = 4 * OIL_EACH
@@ -47,6 +49,8 @@ export interface Foe {
   omen?: string
   /** has been hit at least once */
   struck?: boolean
+  /** its purse has been taken already */
+  robbed?: boolean
   wind?: { ability: string; left: number; total: number; braced?: boolean }
 }
 export interface Fight {
@@ -72,6 +76,9 @@ export interface Fight {
   wind: boolean
   curse: number
   ward: number
+  /** what the moves of your path have done for you, and for how long; and what still has to be broken before you are */
+  boost?: Partial<Record<Boost, { n: number; left: number }>>
+  barrier?: number
   /** time until the spirit beside you strikes */
   ally?: number
   started: number
@@ -118,7 +125,7 @@ export interface Save {
   curse?: string
   ward?: string
   prayers: string[]
-  auto: { special: boolean; retreat: boolean; repeat: boolean; potion: boolean; meal: boolean; contract: boolean }
+  auto: { special: boolean; retreat: boolean; repeat: boolean; potion: boolean; meal: boolean; contract: boolean; /** the moves of your path are used by themselves */ moves: boolean }
   buffs: Buff[]
   hearth: { pct: number; left: number }
   /** lamp oil: milliseconds of extra experience left. Only the phone app has a way to pour any. */
@@ -189,6 +196,10 @@ export interface Save {
   door: Door
   /** companions in the ring: the team, the cups, the collars */
   arena: Arena
+  /** the hero path being walked, and how far along each of them this hero has been */
+  path: PathState
+  /** outfits earned: 1 until it has been looked at, then 2 */
+  outfits: Record<string, number>
   /** the harder ways this hero is being played, and how the One Life ended, if it did */
   rules: Rules
   fell?: { by: string; at: number; total: number; xp: number; all?: 1 }
@@ -205,10 +216,10 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
   return {
     v: SAVE_VERSION, id: Math.random().toString(36).slice(2, 10) + now.toString(36), name, look: { skin: 1, hair: 1, hairColour: 2, tunic: 0, trim: 0, frame: 'plain', banner: 'hearthmere', title: '' },
     created: now, clock: 0, last: now, rng: seed, gold: 40,
-    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, k === 'hitpoints' ? xpFor(10) : 0])) as Save['xp'], past: {}, dawns: {}, clan: null, opened: [], boon: 0, door: newDoor(), arena: newArena(), rules: {}, mastery: {}, pool: {},
+    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, k === 'hitpoints' ? xpFor(10) : 0])) as Save['xp'], past: {}, dawns: {}, clan: null, opened: [], boon: 0, door: newDoor(), arena: newArena(), path: newPath(), outfits: {}, rules: {}, mastery: {}, pool: {},
     bank: { shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 }, order: ['shrimp', 'bronze_arrow', 'wisp_rune', 'gale_rune'], locked: {}, tabs: [],
     equip: { cape: 'travellers_cloak' }, ammo: 0, food: [null, null], foodAt: 0, loadouts: [], hp: 100, faith: 20, stance: { melee: 'accurate', ranged: 'accurate', magic: 'standard' }, spell: '', prayers: [],
-    auto: { special: true, retreat: true, repeat: true, potion: false, meal: false, contract: false }, buffs: [], hearth: { pct: 0, left: 0 }, task: null, queue: [], fight: null, plots: {}, expeditions: [], survey: {}, secrets: {}, flags: {}, regions: { hearthmere: 1 },
+    auto: { special: true, retreat: true, repeat: true, potion: false, meal: false, contract: false, moves: true }, buffs: [], hearth: { pct: 0, left: 0 }, task: null, queue: [], fight: null, plots: {}, expeditions: [], survey: {}, secrets: {}, flags: {}, regions: { hearthmere: 1 },
     upgrades: {}, rooms: {}, trophies: [], talents: {}, stars: 0, pets: {}, petOut: [], quests: {}, questsDone: {}, contract: null, contractsRow: 0, log: { travellers_cloak: 1, meridian_shard: 1, shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 },
     kills: {}, best: {}, achieved: {}, stats: {}, daily: { day: '', tasks: [], week: '', weekly: [] }, season: { id: 'embers', xp: 0, claimed: [], tokens: 0, frames: ['plain'], banners: ['hearthmere'], titles: [] }, shop: { day: '', bought: {} }, trades: [],
     settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false, visitors: true }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, page: '', plan: null, guide: { at: -1, all: 1, open: {}, fresh: [] },

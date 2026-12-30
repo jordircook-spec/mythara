@@ -41,6 +41,10 @@ The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](pr
   <img src="docs/readme/20-rules.jpg" width="24%" alt="Choosing hard rules for a new hero">
 </p>
 <p>
+  <img src="docs/readme/21-path.jpg" width="24%" alt="Choosing a hero path: Knight, Ranger, Mage, Candlebearer and two more">
+  <img src="docs/readme/22-outfits.jpg" width="24%" alt="Outfits earned by playing: a scarecrow, a hen, a bedsheet and somebody who works nights">
+</p>
+<p>
   <img src="docs/readme/8-plan.jpg" width="24%" alt="A plan: every step to a Celestial Longsword, worked out">
   <img src="docs/readme/4-bank.jpg" width="24%" alt="A full bank">
   <img src="docs/readme/5-quest.jpg" width="24%" alt="A quest from Elder Ottoline">
@@ -68,6 +72,8 @@ The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](pr
 - **Hard ways to play.** Start another hero, up to four, and take on One Life, Self-Made, a Fierce World, or all three. Each has its own Hi Scores. The hero you have now is never touched.
 - **Friend races and world events.** One skill, one day, and whoever learns the most. And one goal a week for everybody who plays.
 - **Your hero, safe.** A short private code brings your hero back on any phone, tablet or computer. No email, no password. The copy is locked with your code, so nobody else can read it.
+- **Six hero paths.** Be a Knight, a Ranger or a Mage. Or a Candlebearer, a Magpie or a Beekeeper, who has brought her girls. Each has three moves of its own, a part to play and a look, and you can change your mind.
+- **Outfits.** 25 other ways to look, every one earned by playing and none of them for sale. They change nothing but the picture, so your best armour still does the work.
 - **Easy to start.** Elder Ottoline shows you round for the first ten minutes, and the rest of the game opens a little at a time.
 - **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look, your scores and what you do for your clan are sent, and leaving deletes them.
 - **Mastery beyond the skill.** All 720 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
@@ -105,6 +111,7 @@ npm run test:vault     # one hero on two devices with a private code, in a real 
 npm run test:guide     # somebody new, who does only what the guide says
 npm run test:together  # two phones in one clan, in a real browser
 npm run test:callers   # visitors, the Pet Ring and more than one hero, in a real browser
+npm run test:path      # hero paths and outfits, in a real browser
 npm run test:phone     # the iPhone version, with a pretend App Store
 npm run test:desktop   # the Steam version, in its own window
 npm run validate       # checks every table for broken references and missing pictures

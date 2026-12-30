@@ -4,7 +4,7 @@ import { FRAMES } from '../data/meta'
 import { OIL_EACH, OIL_MAX, OIL_PCT } from '../engine/state'
 import { dur } from '../ui/format'
 import { Art, Bar, Btn, Head, Panel } from '../ui/kit'
-import { HEROES } from '../ui/pages/character'
+import { HEROES } from '../data/outfits'
 import { app, go } from '../ui/store'
 import { adverts, buy, choices, has, links, look, prices, restore, status, type Thing, watch } from './shop'
 

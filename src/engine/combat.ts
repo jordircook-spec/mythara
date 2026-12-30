@@ -12,7 +12,9 @@ import { OMENS } from '../data/road'
 import { GIANTS } from '../data/clans'
 import { huntFoe, huntTop, huntWon } from './road'
 import { giantFoe } from './clan'
-import type { Game } from './game'
+import type { Boost, Move } from '../data/paths'
+import { movePower, movesKnown, moveWait, pathXp } from './paths'
+import type { Game, Ok } from './game'
 import { SLOTS } from './game'
 import type { Foe, Fight, Stance, StatusMap } from './state'
 
@@ -84,11 +86,12 @@ export function mine(g: Game, foe?: Foe | null) {
     if (style === 'ranged' && !w?.noAmmo && s.ammo <= 0) { max *= 0.4; weak = true }
   }
   max *= (1 + dmgPct / 100) * (1 - (st.weaken?.power ?? 0) / 100)
-  const speed = ((w?.speed ?? 2400) / (1 + (k('atkspeed') + (stance === 'rapid' ? 12 : 0)) / 100)) * (1 + (st.chill?.power ?? 0) / 100)
+  const up = (b: Boost) => s.fight?.boost?.[b]?.n ?? 0
+  const speed = ((w?.speed ?? 2400) / (1 + (k('atkspeed') + up('haste') + (stance === 'rapid' ? 12 : 0)) / 100)) * (1 + (st.chill?.power ?? 0) / 100)
   const defLevel = g.level('defence') + (stance === 'defensive' || stance === 'longrange' || stance === 'warding' ? 3 : stance === 'balanced' ? 1 : 0)
   const defRoll = def.map((d) => (defLevel + 9) * (d + 64) * (1 + k('def.all') / 100)) as [number, number, number]
-  const crit = 4 + k('crit') + (w?.passive?.[0] === 'crit' ? w.passive[1] : 0)
-  return { style, stance, acc, str, def: def as [number, number, number], roll, max: Math.max(1, Math.round(max)), speed, defRoll, crit, dr: Math.min(60, k('dr')), evade: Math.min(40, k('evade')), spell, weak, weapon: w, accPct, dmgPct }
+  const crit = 4 + k('crit') + up('focus') + (w?.passive?.[0] === 'crit' ? w.passive[1] : 0)
+  return { style, stance, acc, str, def: def as [number, number, number], roll, max: Math.max(1, Math.round(max)), speed, defRoll, crit, dr: Math.min(60, k('dr')), guard: up('guard'), evade: Math.min(40, k('evade')) + up('nimble'), spell, weak, weapon: w, accPct, dmgPct }
 }
 const IDX: Record<Style, 0 | 1 | 2> = { melee: 0, ranged: 1, magic: 2 }
 
@@ -168,6 +171,7 @@ export function untilNext(g: Game): number {
     n = Math.min(n, f.next, f.foe.wind ? f.foe.wind.left : f.foe.next)
     for (const st of [f.status, f.foe.status]) for (const k in st) { const x = st[k as StatusId]!; n = Math.min(n, x.tick, x.left) }
     if (f.curse > 0) n = Math.min(n, f.curse)
+    if (f.boost) for (const k in f.boost) n = Math.min(n, f.boost[k as Boost]!.left)
     if (f.ally !== undefined) n = Math.min(n, Math.max(1, f.ally))
   }
   if (f.ward > 0) n = Math.min(n, f.ward)
@@ -191,6 +195,11 @@ export function tick(g: Game, ms: number) {
   }
   if (f.curse > 0) f.curse -= ms
   const foe = f.foe
+  if (f.boost) for (const k in f.boost) {
+    const b = f.boost[k as Boost]!
+    if (k === 'warmth') s.hp = Math.min(max, s.hp + (max * b.n * Math.min(ms, b.left)) / 100000)
+    if ((b.left -= ms) <= 0.5) delete f.boost[k as Boost]
+  }
   if (dots(g, f.status, ms, 'me')) return
   if (s.fight !== f || f.foe !== foe) return
   if (dots(g, foe.status, ms, 'foe')) return
@@ -248,6 +257,7 @@ function pay(g: Game, sp: Spell) {
 function attack(g: Game) {
   const s = g.s, f = s.fight!, foe = f.foe!
   keepAuras(g)
+  if (s.auto.moves && ownMoves(g)) return
   const a = mine(g, foe), b = theirs(g, foe), i = IDX[a.style]
   f.next = a.speed
   f.n++
@@ -303,6 +313,59 @@ function attack(g: Game) {
     if (pid === 'wave' && f.n % 4 === 0 && deal(g, Math.round((dmg * pw) / 100), 'hit')) return
   }
 }
+/** one of the moves from the path you are on; true when that ends the fight */
+function perform(g: Game, m: Move): boolean {
+  const s = g.s, f = s.fight!, foe = f.foe!, a = mine(g, foe), b = theirs(g, foe), pow = movePower(g), max = g.maxHp()
+  // a move always lands, but it lands better on somebody you can hit
+  const top = a.max * pow * (0.1 + 0.9 * chance(a.roll, b.defRoll[IDX[a.style]] * (b.m.weak === a.style ? 0.7 : 1)))
+  s.path.ready[m.id] = s.clock + m.every * 1000
+  g.stat('moves')
+  g.emit({ type: 'move', id: m.id })
+  if (m.cleanse) f.status = {}
+  if (m.heal) { const n = Math.min(max - s.hp, (max * m.heal * pow) / 100); mend(g, n); if (n >= 1) g.emit({ type: 'hit', on: 'me', n: Math.round(n), kind: 'heal' }) }
+  if (m.barrier) f.barrier = Math.round((max * m.barrier * pow) / 100)
+  for (const [k, n, sec] of m.boost ?? []) (f.boost ??= {})[k] = { n: k === 'warmth' ? n * pow : n, left: sec * 1000 }
+  if (m.stagger && !foe.wind) foe.next += MONSTER[foe.id].boss ? m.stagger / 2 : m.stagger
+  if (m.status) afflict(foe.status, ...m.status)
+  if (m.harm) afflict(foe.status, m.harm[0], (top * m.harm[1]) / 100, m.harm[2])
+  if (m.steal && !foe.robbed) {
+    foe.robbed = true
+    const [, hi] = MONSTER[foe.id].gold
+    if (hi) { const n = g.earn(g.rng.int(...MONSTER[foe.id].gold) * m.steal, 'gold.monster'); g.stat('fingered'); if (n) g.emit({ type: 'purse', n }) }
+  }
+  for (let h = 0; h < (m.hit ? m.hits ?? 1 : 0); h++) {
+    const crit = g.rng.chance(a.crit), dmg = (0.6 + 0.4 * g.rng.next()) * top * m.hit! * (crit ? 1.6 : 1)
+    foe.struck = true
+    const heal = g.mod('lifesteal')
+    if (heal) mend(g, (Math.min(dmg, foe.hp) * heal) / 100)
+    if (deal(g, dmg, crit ? 'crit' : 'special')) return true
+  }
+  return false
+}
+/** used when a move is left to itself: at a sensible moment, and no more than one with each swing */
+function ownMoves(g: Game): boolean {
+  const s = g.s, f = s.fight!, foe = f.foe!, share = s.hp / g.maxHp(), left = foe.hp / foe.max, big = !!MONSTER[foe.id].boss
+  const sick = Object.keys(f.status).length > 0
+  for (const m of movesKnown(g).slice().reverse()) {
+    if (moveWait(g, m) > 0) continue
+    const now = m.when === 'strike' ? left > 0.08 : m.when === 'long' ? left > (big ? 0.15 : 0.45) : m.when === 'purse' ? !foe.robbed && MONSTER[foe.id].gold[1] > 0
+      : m.when === 'danger' ? !!foe.wind || share < 0.6 : share < (m.level > 1 ? 0.5 : 0.75) || (!!m.cleanse && sick && share < 0.7)
+    if (now) return perform(g, m)
+  }
+  return false
+}
+/** a move, by hand */
+export function useMove(g: Game, id: string): Ok {
+  const f = g.s.fight, m = movesKnown(g).find((x) => x.id === id)
+  if (!m) return { ok: false, why: 'You have not learned that yet' }
+  if (!f?.foe) return { ok: false, why: 'There is nobody to use it on' }
+  const w = moveWait(g, m)
+  if (w > 0) return { ok: false, why: `${m.name} is ready again in ${Math.ceil(w / 1000)} seconds` }
+  if (m.steal && f.foe.robbed && !m.hit) return { ok: false, why: 'Its pockets are empty' }
+  perform(g, m)
+  g.touch()
+  return { ok: true }
+}
 /** the spirit beside you strikes on its own clock, and always hits; true when that ends the fight */
 function companion(g: Game, ms: number): boolean {
   const f = g.s.fight!, a = g.spirit()?.ally
@@ -334,6 +397,7 @@ function deal(g: Game, n: number, kind: 'hit' | 'crit' | 'dot' | 'special' | 'al
   else if (style === 'ranged') { if (st === 'longrange') { give('ranged', 0.5); give('defence', 0.5) } else give('ranged', 1) }
   else if (st === 'warding') { give('magic', 0.45); give('defence', 0.45) } else give('magic', 0.9)
   f.xp += g.addXp('hitpoints', real * 0.133)
+  pathXp(g, xp)
   if (foe.hp <= 0) { slain(g); return true }
   return false
 }
@@ -376,7 +440,7 @@ function strike(g: Game, mult: number, ability: boolean, sure = false, braced = 
   if (g.rng.chance(a.evade)) { g.emit({ type: 'hit', on: 'me', n: 0, kind: 'miss' }); return 'miss' }
   if (!ability && w?.passive?.[0] === 'parry' && g.rng.chance(w.passive[1])) { g.emit({ type: 'hit', on: 'me', n: 0, kind: 'block' }); return 'miss' }
   if (!sure && g.rng.next() > chance(b.roll * (ability ? 1.25 : 1), a.defRoll[IDX[b.m.style]])) { g.emit({ type: 'hit', on: 'me', n: 0, kind: 'miss' }); return 'miss' }
-  let dmg = (sure ? 0.55 + 0.45 * g.rng.next() : 0.12 + 0.88 * g.rng.next()) * b.max * mult * (1 - a.dr / 100)
+  let dmg = (sure ? 0.55 + 0.45 * g.rng.next() : 0.12 + 0.88 * g.rng.next()) * b.max * mult * (1 - a.dr / 100) * (1 - a.guard / 100)
   if (f.status.curse) dmg *= 1 + f.status.curse.power / 100
   if (b.m.element === 'ember' && ability) dmg *= 1 - g.mod('ward.ember') / 200
   if (braced) dmg *= 0.35
@@ -388,6 +452,12 @@ function strike(g: Game, mult: number, ability: boolean, sure = false, braced = 
 function hurt(g: Game, n: number, kind: 'hit' | 'dot' | 'ability'): boolean {
   const s = g.s, f = s.fight!
   n = Math.max(1, Math.round(n))
+  if (f.barrier) {
+    const x = Math.min(f.barrier, n)
+    f.barrier -= x
+    n -= x
+    if (n <= 0) { g.emit({ type: 'hit', on: 'me', n: 0, kind: 'block' }); return false }
+  }
   s.hp -= n
   f.taken += n
   g.emit({ type: 'hit', on: 'me', n, kind })
@@ -403,6 +473,7 @@ function hurt(g: Game, n: number, kind: 'hit' | 'dot' | 'ability'): boolean {
       g.stat('retreats')
       if (f.dungeon) { endless(g); g.next('You were hurt and left the dungeon'); return true }
       f.status = {}
+      delete f.boost
       f.resting = true
       pause(f, 1000)
       return true

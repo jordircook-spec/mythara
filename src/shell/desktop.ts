@@ -1,5 +1,5 @@
 /** The desktop app, sold on Steam: paid for once, so everything the phone app sells is included. Saves are files, kept by apps/steam. */
-import { FREE, HEROES } from '../ui/pages/character'
+import { FREE, HEROES } from '../data/outfits'
 import { HeldStore } from '../engine/save'
 import { shell } from '../ui/shell'
 

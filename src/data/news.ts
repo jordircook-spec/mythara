@@ -1,6 +1,10 @@
 /** What has been added lately, told once on the home page to somebody who was playing before it was there. Newest first. */
 export interface News { id: string; title: string; /** only once there is a clan database */ together?: true; things: { icon: string; name: string; text: string; go: [string, string?] }[] }
 export const NEWS: News[] = [
+  { id: 'paths', title: 'New in the game', things: [
+    { icon: 'paths/striker', name: 'Hero paths', text: 'Knight, Ranger, Mage, or something odder. Each has its own three moves', go: ['path'] },
+    { icon: 'people/hero_26', name: 'Outfits', text: '25 new ways to look, all earned by playing. You may have some already', go: ['character', 'outfits'] },
+  ] },
   { id: 'callers', title: 'New in the game', things: [
     { icon: 'people/v_pedlar', name: 'Visitors at the door', text: 'Now and then somebody knocks while you play. Answer, and see what they want', go: ['door'] },
     { icon: 'arena/ribbon', name: 'The Pet Ring', text: 'Three of your pets against three of somebody else’s. Six cups to win', go: ['arena'] },

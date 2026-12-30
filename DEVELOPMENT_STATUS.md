@@ -21,11 +21,13 @@ Release 1. Counts come from `npm run validate`.
 | Guilds | 4 | |
 | Festivals | 12, one a month | |
 | Shops | 26 | |
-| Achievements | 287 | several hundred |
+| Achievements | 296 | several hundred |
 | Pets | 50, and 3 lent by the ring | |
 | Visitors | 12, each with a keepsake | |
 | Pet Ring | 24 rivals, 6 cups, 8 collars | |
 | Hard rules | 3, to mix as you like | |
+| Hero paths | 6, with 18 moves and 50 levels each | |
+| Outfits | 25, beside the 12 heroes | |
 | House rooms | 10 | |
 | Constellations | 12, with 110 stars | |
 | Letters | 8 | |
@@ -56,6 +58,8 @@ Release 1. Counts come from `npm run validate`.
 - **Visitors.** While somebody is playing there is sometimes a knock at the door. Twelve people, each with something to do together that takes under a minute. A good visit pays, a bad one costs nothing, and each friend made leaves a keepsake with a small lasting bonus. They never cover what is being done, and can be switched off.
 - **The Pet Ring.** Teams of three, one turn at a time, six natures that are strong or weak against each other, two tricks for every pet. Pets are the same ones that help with skills, and their level is the same level. Ribbons are only won, and only buy collars and treats. Friends' teams are kept by the Hi Scores database.
 - **More than one hero.** Up to four on a device, each with a save of their own. A new one can take on One Life, Self-Made and Fierce World, which have Hi Scores of their own. A One Life cannot be lost while the game is closed, and putting back an older save does not bring it back.
+- **Hero paths.** Six, changed at any time but in a fight, and each remembers its own level. Fighting teaches them. A path gives three moves, used by themselves or by hand, a little of what it is good at with every level, and one of four parts to play: guard, striker, mender or helper. Measured at level 95 with the path finished, against ordinary creatures, a path adds between 8% and 41% to the damage done, and the ones that add least save the most food.
+- **Outfits.** Twelve come from hero paths and thirteen from things done elsewhere: a hundred and twenty harvests, a lost One Life, a night's work with the game closed. They change the picture and no number.
 - **A guide for somebody new.** Elder Ottoline walks a new hero through the first ten minutes: ten small steps, each lighting up the thing to press, ending with the first quest done, a sword on, and work to come back to. Pages and skills then appear on the menus a few at a time, by total level. Nothing is locked: every link still works, and one button opens everything. Heroes from before this keep every page.
 - **The Sky.** A star falls for every half hour of work, watched or not. Stars finish constellations, and each constellation is a lasting bonus. Some fall across the screen and can be caught.
 - **Letters.** One hidden in each of eight regions, found by surveying. They tell the story of the eight who came before.
@@ -70,7 +74,7 @@ Release 1. Counts come from `npm run validate`.
 
 ## How it is checked
 
-- `npm test`: 135 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
+- `npm test`: 151 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
 - `npm run test:buttons`: presses the buttons on every page and fails if one does nothing, breaks, or a page scrolls sideways. Long lists of the same thing are sampled.
 - `npm run test:devices`: 13 checks of one account on two devices.
 - `npm run test:offline`: the game opens again, hero and pictures included, with the connection gone.
@@ -81,6 +85,7 @@ Release 1. Counts come from `npm run validate`.
 - `npm run test:backups`: the online copies in a database on this machine: two devices at once, wrong codes, floods, and anybody who is nosy. `npm run test:vault`: the same in a real browser, with a phone that is wiped and a database that does not answer.
 - `npm run test:guide`: a new hero, on a phone and a tablet, presses only what Elder Ottoline lights up, and finishes her quest.
 - `npm run test:callers`: all twelve visits played through, bouts fought to the end, and heroes started, swapped, lost and deleted, on a phone and a tablet.
+- `npm run test:path`: choosing a path, its moves in a real fight, wearing an outfit, and a save from before either existed, on a phone and a tablet.
 - `npm run test:phone`: 33 checks of the iPhone version with a pretend App Store: saves, lamp oil, adverts closed early, purchases cancelled, approved by a parent and refunded, and moving a hero across from the browser.
 - `.github/workflows/iphone.yml`: on every change, a Mac at GitHub builds the real app, buys things and watches an advert in it, and takes pictures of eleven screens. What it saw is on the branches `seen-on-*`. GitHub's Macs are scarce, so it can take a few tries to get one.
 - `npm run test:desktop`: 12 checks of the Steam version in its own window: saves as files, everything included, and nothing on sale.

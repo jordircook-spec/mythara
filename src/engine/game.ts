@@ -28,6 +28,9 @@ import { clanMods } from './clan'
 import { DAWNS, DAWN_GIFT, dawnMods } from '../data/road'
 import { VOYAGE } from '../data/harbour'
 import { arenaMods, cupsWon, yardTick } from './arena'
+import { pathBest, pathMods, pathsDone } from './paths'
+import { outfitCheck, outfitsGot } from './outfits'
+import type { PathId } from '../data/paths'
 import { doorAway, doorMods, doorTick } from './door'
 import { mayBuy, rulesCheck } from './rules'
 
@@ -55,11 +58,15 @@ export type GameEvent =
   | { type: 'knock'; who: string }
   | { type: 'frame'; id: string }
   | { type: 'fell'; by: string }
+  | { type: 'move'; id: string }
+  | { type: 'purse'; n: number }
+  | { type: 'path'; id: PathId; level: number }
+  | { type: 'outfit'; ids: string[] }
 
 /** what happened while you were away */
 export interface Tally {
   ms: number; credited: number; items: Record<string, number>; used: Record<string, number>; xp: Partial<Record<SkillId, number>>; from: Partial<Record<SkillId, number>>
-  gold: number; kills: Record<string, number>; rare: string[]; achievements: string[]; pets: string[]; mastery: number; actions: number; fails: number; deaths: number; stop?: string; ready: string[]; secrets: string[]; stars?: number; doing?: string
+  gold: number; kills: Record<string, number>; rare: string[]; achievements: string[]; outfits?: string[]; path?: { id: PathId; from: number; to: number }; pets: string[]; mastery: number; actions: number; fails: number; deaths: number; stop?: string; ready: string[]; secrets: string[]; stars?: number; doing?: string
 }
 export type Ok = { ok: true } | { ok: false; why: string }
 const yes: Ok = { ok: true }
@@ -240,6 +247,7 @@ export class Game {
     clanMods(this, add)
     doorMods(this, add)
     arenaMods(this, add)
+    pathMods(this, add)
     tableMods(this, add, m['sigil.power'] ?? 0)
     return (this.bag = m)
   }
@@ -1305,6 +1313,9 @@ export class Game {
       case 'huntbest': return s.hunt.best
       case 'medalsNow': return medalsOf(this)
       case 'cupsNow': return cupsWon(this)
+      case 'pathbest': return pathBest(this)
+      case 'pathsdone': return pathsDone(this)
+      case 'outfits': return outfitsGot(this)
       case 'arenabest': return s.arena.best
       case 'notes': return notesTotal(this)
       case 'guildranks': return GUILDS.reduce((t, x) => t + rankNo(this, x.id), 0) - GUILDS.length
@@ -1316,6 +1327,7 @@ export class Game {
     this.letters()
     this.settleAll()
     rulesCheck(this)
+    outfitCheck(this)
     for (const a of ACHIEVEMENTS) {
       if (a.id in this.s.achieved || this.measure(a.stat) < a.goal) continue
       this.s.achieved[a.id] = this.s.clock
@@ -1431,6 +1443,7 @@ export class Game {
     this.advance(sim)
     this.s.clock += ms - sim
     if (this.s.boon && this.s.clock >= this.s.boon) { this.s.boon = 0; this.dirty() }
+    if (t.doing) this.stat('awayMs', sim)
     this.tally = null
     doorAway(this, ms)
     for (const id of was) { const x = this.plotState(id)!; if (x.ready || x.sick) t.ready.push(x.sick ? `${x.crop.name} fell ill` : `${x.crop.name} ready to harvest`) }

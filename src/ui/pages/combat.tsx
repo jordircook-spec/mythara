@@ -1,5 +1,7 @@
 /** Battle: choose an opponent, watch it, help when it matters. */
+import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
+import { PATH } from '../../data/paths'
 import { ITEMS } from '../../data/items'
 import { BOOKS, PRAYER, PRAYERS, SPELL, SPELLS } from '../../data/magic'
 import { BOSSES, FAMILIES, MONSTER, MONSTERS } from '../../data/monsters'
@@ -15,6 +17,7 @@ import { ItemSheet } from '../item'
 import { act, app, bump, close, go, open, since, useGame, shortcut } from '../store'
 import { FoodSheet } from './bank'
 import { Portrait } from './character'
+import { Boosts, MoveRow } from './path'
 import { Notes } from './bestiary'
 
 let where = ''
@@ -89,8 +92,8 @@ function Stances() {
   const g = app.g, st = g.style()
   return <div class="stances">{STANCES[st].map((x) => <button type="button" key={x.id} title={x.text} class={g.s.stance[st] === x.id ? 'on' : ''} onClick={() => { g.s.stance[st] = x.id; g.dirty(); bump() }}><b>{x.name}</b><small>{x.text}</small></button>)}</div>
 }
-const Status = ({ st }: { st: StatusMap }) => <div class="status">{Object.entries(st).map(([k, x]) => <span key={k} style={{ '--c': STATUS[k as StatusId].colour }} title={STATUS[k as StatusId].text(x!.power)}>{STATUS[k as StatusId].name} {Math.ceil(x!.left / 1000)}s</span>)}</div>
-const Floats = ({ on }: { on: 'foe' | 'me' }) => <>{app.floaters.filter((f) => f.on === on).map((f) => <span key={f.id} class={`float ${f.kind}`} style={{ left: `${f.x}%` }}>{f.kind === 'miss' ? 'Miss' : f.kind === 'block' ? 'Blocked' : f.kind === 'heal' ? `+${fmt(f.n)}` : fmt(f.n)}</span>)}</>
+const Status = ({ st, more }: { st: StatusMap; more?: ComponentChildren }) => <div class="status">{more}{Object.entries(st).map(([k, x]) => <span key={k} style={{ '--c': STATUS[k as StatusId].colour }} title={STATUS[k as StatusId].text(x!.power)}>{STATUS[k as StatusId].name} {Math.ceil(x!.left / 1000)}s</span>)}</div>
+const Floats = ({ on }: { on: 'foe' | 'me' }) => <>{app.floaters.filter((f) => f.on === on).map((f) => <span key={f.id} class={`float ${f.kind}`} style={{ left: `${f.x}%` }}>{f.kind === 'miss' ? 'Miss' : f.kind === 'block' ? 'Blocked' : f.kind === 'heal' ? `+${fmt(f.n)}` : f.text ?? fmt(f.n)}</span>)}</>
 
 /** a boss gets to be announced */
 function Entrance() {
@@ -129,7 +132,7 @@ function Arena() {
             : <div class="waiting">{f.resting ? <><b>Catching your breath</b><Bar cls="hp green" pct={(s.hp / (max * 0.9)) * 100} label="Resting" /></> : <><b>{d?.giant ? 'It is getting up again' : d ? 'Moving on' : 'Looking for another'}</b><Bar cls="mini gold" f={() => { const x = app.g.s.fight; return x ? 1 - (x.wait - since()) / Math.max(1, x.waitTotal) : 0 }} label="Next opponent" /></>}</div>}
         </div>
         <div class="side myside">
-          <div class="mob"><Portrait s="100%" plain />{pal && <span class="pal" title={`${pal.name} strikes every ${pal.ally!.every} seconds`}><Art k={pal.icon} s="100%" /></span>}<Floats on="me" /></div><Status st={f.status} />
+          <div class="mob"><Portrait s="100%" plain />{pal && <span class="pal" title={`${pal.name} strikes every ${pal.ally!.every} seconds`}><Art k={pal.icon} s="100%" /></span>}<Floats on="me" /></div><Status st={f.status} more={<Boosts />} />
           <div class="plate"><b>{s.name}</b><small>{o ? `You hit ${o.me}%, it hits ${o.foe}%` : ''}</small></div>
           <Bar cls={`hp green ${hp / max < 0.3 ? 'low' : ''}`} pct={(hp / max) * 100} label="Your health">{fmt(hp)} / {fmt(max)}</Bar>
           <Bar cls="mini swing" f={() => { const x = app.g.s.fight; return x?.foe ? 1 - (x.next - since()) / a.speed : 0 }} label="Your attack" />
@@ -146,6 +149,7 @@ function Arena() {
         <button type="button" class="ctl" onClick={() => open(() => <Spoils />)}><Art k="items/casket_1" s={36} /><small>Loot</small></button>
         <button type="button" class="ctl red" onClick={() => { g.halt(); bump() }}><Icon n="stop" s={26} /><small>Leave</small></button>
       </div>
+      <MoveRow />
       {f.loot.length > 0 && <div class="lootline">{f.loot.slice(0, 8).map((l) => <Cell key={l.id} id={l.id} n={l.n} s={34} />)}</div>}
     </section>
   )
@@ -153,9 +157,9 @@ function Arena() {
 function Spoils() { const g = useGame(), f = g.s.fight; return <Sheet title="From this battle" icon="items/casket_1_open">{f ? <><div class="facts"><span>Defeated <b>{fmt(f.kills)}</b></span><span>Damage dealt <b>{fmt(f.dealt)}</b></span><span>Damage taken <b>{fmt(f.taken)}</b></span><span>Experience <b>{fmt(f.xp)}</b></span></div><div class="cells">{f.loot.map((l) => <Cell key={l.id} id={l.id} n={l.n} />)}</div>{!f.loot.length && <p class="dim">Nothing yet.</p>}</> : <p>The battle is over. Everything is in your bank.</p>}</Sheet> }
 function Tactics() {
   const g = useGame(), s = g.s
-  const box = (k: 'special' | 'retreat' | 'repeat', t: string) => <label class="check"><input type="checkbox" id={`auto-${k}`} checked={s.auto[k]} onChange={(e) => { s.auto[k] = e.currentTarget.checked; bump() }} />{t}</label>
+  const box = (k: 'special' | 'moves' | 'retreat' | 'repeat', t: string) => <label class="check"><input type="checkbox" id={`auto-${k}`} checked={s.auto[k]} onChange={(e) => { s.auto[k] = e.currentTarget.checked; bump() }} />{t}</label>
   return <Sheet title="Tactics" icon="items/steel_shield"><h3>Stance</h3><Stances />
-    <h3>By yourself</h3>{box('special', 'Use the special attack as soon as it is ready')}{box('retreat', 'Fall back and rest when hurt and unable to eat')}{box('repeat', 'Start dungeons again while you have keys')}
+    <h3>By yourself</h3>{box('special', 'Use the special attack as soon as it is ready')}{s.path.id && box('moves', `Use the moves of a ${PATH[s.path.id].name} at sensible moments`)}{box('retreat', 'Fall back and rest when hurt and unable to eat')}{box('repeat', 'Start dungeons again while you have keys')}
     <h3>Prayers</h3><PrayerBook small />{g.style() === 'magic' && <><h3>Spell</h3><Spellbook small /></>}</Sheet>
 }
 export function PrayerBook({ small }: { small?: boolean }) {

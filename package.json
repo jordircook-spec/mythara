@@ -25,6 +25,7 @@
     "test:vault": "vite build && node tests/vault.mjs",
     "test:guide": "vite build && node tests/guide.mjs",
     "test:callers": "vite build && node tests/callers.mjs",
+    "test:path": "vite build && node tests/path.mjs",
     "test:homescreen": "npm run build && node tests/homescreen.mjs",
     "test:together": "vite build && node tests/together.mjs",
     "typecheck": "tsc --noEmit",

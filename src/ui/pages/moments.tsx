@@ -19,7 +19,8 @@ import { app, begin, bump, go, heard, livesHere, loadInto, playAs, saveNow, sett
 import type { Rules } from '../../data/rules'
 import { RulePick } from '../heroes'
 import { CodeBox } from '../vault'
-import { FREE, HEROES } from './character'
+import { FREE, HEROES, heroArt, OUTFIT } from '../../data/outfits'
+import { PATH } from '../../data/paths'
 import { light } from './kingdoms'
 
 export function Begin({ done }: { done: () => void }) {
@@ -47,7 +48,7 @@ export function Clash() {
   const c = app.clash!
   const card = (s: Save, title: string, pick: 'here' | 'there') => {
     const total = Object.values(s.xp).reduce((a, x) => a + levelAt(x), 0)
-    return <button type="button" onClick={() => void settle(pick)}><Art k={`people/hero_${s.look.skin + 1}`} s={96} /><b>{title}</b><span>{s.name}, total level {fmt(total)}</span><small>{fmt(s.gold)} gold, {Object.keys(s.questsDone).length} quests</small><small>Last played {new Date(s.last).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></button>
+    return <button type="button" onClick={() => void settle(pick)}><Art k={heroArt(s.look.skin)} s={96} /><b>{title}</b><span>{s.name}, total level {fmt(total)}</span><small>{fmt(s.gold)} gold, {Object.keys(s.questsDone).length} quests</small><small>Last played {new Date(s.last).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></button>
   }
   return <div class="block clash"><h1>Two saved games</h1><p>{c.copy === undefined ? 'This device and your account have' : 'This device and another one have'} both moved on. Pick the one to carry on with. The other is kept under Settings, in this device’s backups.</p><div>{card(c.here, 'On this device', 'here')}{card(c.there, c.copy === undefined ? 'On your account' : 'On the other device', 'there')}</div></div>
 }
@@ -70,6 +71,8 @@ export function AwayReport({ t }: { t: Tally }) {
         {Object.keys(t.used).length > 0 && <><h3>Used</h3><div class="cells">{Object.entries(t.used).map(([i, n]) => <Cell key={i} id={i} n={n} s={38} />)}</div></>}
         {Object.keys(t.kills).length > 0 && <><h3>Defeated</h3><div class="miles">{Object.entries(t.kills).map(([m, n]) => <div class="got" key={m}><b>{fmt(n)}</b><Art k={MONSTER[m].art} s={40} /><span>{MONSTER[m].name}</span></div>)}</div></>}
         {t.pets.map((p) => <p key={p} class="good"><Art k={PET[p].icon} s={48} /> <b>{PET[p].name}</b> has decided to follow you.</p>)}
+        {t.path && <p class="good"><Art k={PATH[t.path.id].icon} s={40} /> Your path went on without you: <b>{PATH[t.path.id].name}</b>, from level {t.path.from} to {t.path.to}.</p>}
+        {!!t.outfits?.length && <p class="good"><Art k="items/talent_star" s={30} /> You earned {t.outfits.length === 1 ? 'an outfit' : `${t.outfits.length} outfits`}: {t.outfits.map((x) => OUTFIT[x].name).join(', ')}. <button type="button" class="link" onClick={() => { app.away = null; go('character', 'outfits') }}>Have a look</button></p>}
         {t.achievements.length > 0 && <><h3>Achievements</h3><p>{t.achievements.map((a) => ACHIEVEMENT[a]?.name).join(', ')}</p></>}
         {!!t.stars && <p class="good"><Art k="items/star_fragment" s={30} /> {t.stars} star{t.stars > 1 ? 's' : ''} fell while you were gone. <button type="button" class="link" onClick={() => { app.away = null; go('sky') }}>Put {t.stars > 1 ? 'them' : 'it'} back</button></p>}
         {t.mastery > 0 && <p>{fmt(t.mastery)} mastery levels gained.</p>}

@@ -40,6 +40,8 @@ import { Clan } from './pages/clan'
 import { Races } from './pages/races'
 import { Arena, ringWaits } from './pages/arena'
 import { Door, doorBadge, Knocking } from './pages/door'
+import { HeroPath } from './pages/path'
+import { outfitsNew } from '../engine/outfits'
 import { Fell } from './heroes'
 import { pageOpen, skillOpen, visited } from '../engine/guide'
 import { book, Guide, guideBeat, ToCome } from './guide'
@@ -65,6 +67,7 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
   { id: 'table', name: 'Enchanter’s Table', icon: 'skills/enchanting', group: 'you', page: () => <Table /> },
   { id: 'pets', name: 'Pets', icon: 'items/feather', group: 'you', page: () => <Pets /> },
   { id: 'character', name: 'Character', icon: 'items/steel_helm', group: 'you', page: () => <Character key={app.arg} /> },
+  { id: 'path', name: 'Hero Path', icon: 'paths/striker', group: 'you', page: () => <HeroPath key={app.arg} /> },
   { id: 'door', name: 'Front Door', icon: 'keep/pedlar', group: 'you', page: () => <Door /> },
   { id: 'clan', name: 'Clan', icon: 'items/steel_shield', group: 'friends', page: () => <Clan key={app.arg} />, on: togetherOn },
   { id: 'races', name: 'Friend Races', icon: 'items/horn_whistle', group: 'friends', page: () => <Races />, on: togetherOn },
@@ -105,7 +108,7 @@ function badge(id: string): number {
   if (id === 'season') return [...g.s.daily.tasks, ...g.s.daily.weekly].filter((t) => !t.claimed && g.taskDone(t) >= t.goal).length + Array.from({ length: g.seasonTier() }, (_, i) => i + 1).filter((t) => !g.s.season.claimed.includes(t)).length
   if (id === 'quests') return Object.keys(g.s.quests).filter((q) => g.questReady(q)).length
   if (id === 'dungeons') return g.s.expeditions.filter((_, i) => g.expeditionReady(i)).length
-  if (id === 'character') return g.talentSpare()
+  if (id === 'character') return g.talentSpare() + outfitsNew(g)
   if (id === 'sky') return skyBadge()
   if (id === 'harbour') return harbourBadge()
   if (id === 'guilds') return jobReady(g)
