@@ -15,6 +15,9 @@ export async function tried() {
     await ask('products', () => Shop.products({ ids: Object.values(store.products) }))
     if (value === 'lamp') await ask('choices', () => Adverts.choices())
   })()
+  // is the page being drawn at all? frames asked for and given, and the size it thinks it has
+  let frames = 0; const tick = () => { frames++; requestAnimationFrame(tick) }; requestAnimationFrame(tick)
+  setInterval(() => { const m = document.querySelector('#main')?.getBoundingClientRect(); void Preferences.set({ key: 'beat', value: `${Math.round(performance.now() / 1000)}s ${frames} frames ${document.visibilityState} ${innerWidth}x${innerHeight} main ${Math.round(m?.width ?? 0)}x${Math.round(m?.height ?? 0)}` }) }, 3000)
   // the page is up: say so, and how long it took, so that nobody takes a picture of the front door
   const look = setInterval(() => {
     if (!document.querySelector('#main h1')) return

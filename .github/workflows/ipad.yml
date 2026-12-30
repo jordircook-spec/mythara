@@ -1,0 +1,28 @@
+name: iPad, over and over
+# An experiment, on this branch only: does the first page on a brand-new pretend iPad ever stay blank, and whose doing is it?
+on: { push: { branches: [app] } }
+permissions: { contents: write }
+concurrency: { group: ipad, cancel-in-progress: true }
+jobs:
+  ipad:
+    runs-on: macos-26-intel
+    timeout-minutes: 170
+    env: { TRY: '1' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx vite build --mode phone-try && npx cap sync ios && npx tsx tools/saves.ts saves
+      - run: |
+          set -o pipefail
+          xcodebuild -project apps/ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS="$(uname -m)" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- build 2>&1 | tee simulator.log | grep -E "error:|BUILD" || { tail -60 simulator.log; exit 1; }
+      - run: mkdir -p shots; bash apps/ipad.sh build/Build/Products/Debug-iphonesimulator/App.app saves/mid.txt shots 2>&1 | tee shots/ipad.txt
+      - if: always()
+        run: |
+          mkdir -p seen; cp shots/*.txt seen/ || true
+          for f in shots/*.png; do [ -f "$f" ] && sips -s format jpeg -Z 1100 "$f" --out "seen/$(basename "$f" .png).jpg" > /dev/null || true; done
+          echo "run ${{ github.run_id }} of ${{ github.sha }}" > seen/run.txt
+          cd seen; git init -q -b seen; git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "What the iPad did"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "seen:seen-on-ipad"
