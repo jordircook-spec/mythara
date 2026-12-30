@@ -5,9 +5,10 @@ permissions: { contents: write }
 concurrency: { group: ipad, cancel-in-progress: true }
 jobs:
   ipad:
+    strategy: { fail-fast: false, matrix: { mac: [1, 2, 3, 4] } }
     runs-on: macos-26-intel
     timeout-minutes: 170
-    env: { TRY: '1' }
+    env: { TRY: '1', MAC: '${{ matrix.mac }}' }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -25,4 +26,4 @@ jobs:
           echo "run ${{ github.run_id }} of ${{ github.sha }}" > seen/run.txt
           cd seen; git init -q -b seen; git add -A
           git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "What the iPad did"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "seen:seen-on-ipad"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "seen:seen-on-ipad-${{ matrix.mac }}"
