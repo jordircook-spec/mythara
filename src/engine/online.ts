@@ -1,6 +1,7 @@
 /** Talking to the Hi Scores. Nothing is sent until a player joins, and then only what is written in `sheet`. */
 import { HISCORES } from '../data/online'
 import { SKILL_IDS } from '../data/skills'
+import { counters, type SharedChest } from './clan'
 import type { Game } from './game'
 import type { SkillId } from './types'
 
@@ -73,3 +74,52 @@ export const readBoard = (g: Game, board: string, start = 1) => call<Board>('rea
 export const readFriends = (g: Game, board: string) => call<{ rows: Place[] }>('read_friends', { board, names: g.s.scores?.friends ?? [], key: g.s.scores?.key ?? null })
 export const readHero = (name: string) => call<Hero | null>('read_hero', { name })
 export const report = (g: Game, name: string) => call<Answer>('report_name', { key: g.s.scores?.key ?? '', name })
+
+// ---------------------------------------------------------------- clans, races and world events (server/clans.sql)
+export interface ClanTask { no: number; stat: string; goal: number; need: number; done: number; mine: number; finished: boolean }
+export interface Member { name: string; look: Looks; leader: boolean; you: boolean; loads: number; level: number; seen: number; today: number[]; blows: number }
+export interface Clan {
+  id: number; name: string; badge: number; colour: number; code: string; open: boolean; leader: boolean; days: number; made: string
+  /** somebody who left another clan today counts from tomorrow */
+  waits: boolean
+  /** how good the chests are today, and this week's points and place */
+  tier: number; points: number; rank: number | null; last: { points: number; rank: number } | null
+  /** tasks finished each day since Monday */
+  week: number[]; tasks: ClanTask[]
+  boss: { star: number; goal: number; need: number; done: number; mine: number; beaten: boolean }
+  hall: Record<string, [level: number, loads: number]>; sent: [mine: number, all: number]; members: Member[]
+}
+export interface WorldGoal { kind: number; goal: number; need: number; done: number; mine: number; helpers: number; top: { name: string; look: Looks; n: number; you: boolean }[]; boon: number | null }
+export interface Race { id: number; skill: SkillId; with: string; look: Looks; asked: boolean; made: number; ends: number | null; mine: number; theirs: number; over: boolean; declined: boolean }
+export interface Shared {
+  ok: true; now: number; day: string; week: string; limits: { members: number; mine: number; all: number; asking: number }
+  clan: Clan | null; chests: SharedChest[]; event: WorldGoal; races: Race[]; posted?: Answer; took?: number; rose?: boolean
+}
+export type Reply = Shared | { ok: false; why: string }
+export interface ClanRow { rank: number; name: string; badge: number; colour: number; score: number; open: boolean; you: boolean; members: number }
+export interface ClanCard { name: string; badge: number; colour: number; open: boolean; days: number; made: string; hall: Record<string, [number, number]>; points: number; members: { name: string; look: Looks; leader: boolean; level: number }[] }
+export interface OpenClan { name: string; badge: number; colour: number; members: number; points: number }
+
+/** whether the database has been given clans.sql yet: true, false, or a thrown error when nobody answers */
+export async function hasClans(): Promise<boolean> { try { await call('open_clans', {}); return true } catch (e) { if ((e as Error).message === '404') return false; throw e } }
+/** sends what this hero has done, scores and all, and brings back everything shared with other people */
+export async function together(g: Game): Promise<Reply> {
+  const me = g.s.scores
+  if (!me) return { ok: false, why: 'Choose a player name first' }
+  const r = await call<Reply>('together', { key: me.key, sent: { ...sheet(g), did: counters(g) } })
+  if (!r.ok && r.why === 'unknown' && g.s.scores?.key === me.key) delete g.s.scores
+  if (r.ok) sentAt = Date.now()
+  return r
+}
+const as = (g: Game) => ({ key: g.s.scores?.key ?? '' })
+export const makeClan = (g: Game, name: string, badge: number, colour: number) => call<Reply>('make_clan', { ...as(g), name, badge, colour })
+export const joinClan = (g: Game, by: { code: string } | { name: string }) => call<Reply>('join_clan', { ...as(g), ...by })
+export const leaveClan = (g: Game) => call<Reply>('leave_clan', as(g))
+export const changeClan = (g: Game, change: { badge?: number; colour?: number; open?: boolean; name?: string; code?: true; out?: string; leader?: string }) => call<Reply>('change_clan', { ...as(g), change })
+export const sendLoads = (g: Game, room: string, n: number) => call<Reply>('send_loads', { ...as(g), room, n })
+export const readClans = (g: Game, board: string, start = 1) => call<{ all: number; me: number | null; rows: ClanRow[] }>('read_clans', { board, start, key: g.s.scores?.key ?? null })
+export const openClans = () => call<OpenClan[]>('open_clans', {})
+export const readClan = (name: string) => call<ClanCard | null>('read_clan', { name })
+export const reportClan = (g: Game, name: string) => call<Answer>('report_clan', { ...as(g), name })
+export const askRace = (g: Game, name: string, skill: SkillId) => call<Reply>('ask_race', { ...as(g), name, skill })
+export const answerRace = (g: Game, id: number, yes: boolean) => call<Reply>('answer_race', { ...as(g), id, yes })

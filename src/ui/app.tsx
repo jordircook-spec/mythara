@@ -1,5 +1,5 @@
 import { Component, type ComponentChildren, type VNode } from 'preact'
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { ACTIVITY } from '../data/activities'
 import { MONSTER } from '../data/monsters'
 import { ARTISAN, COMBAT_IDS, GATHERING, SKILL } from '../data/skills'
@@ -36,14 +36,18 @@ import { Almanac } from './pages/almanac'
 import { Hunt } from './pages/hunt'
 import { Fair } from './pages/fair'
 import { Scores, scoresOn } from './pages/scores'
+import { Clan } from './pages/clan'
+import { Races } from './pages/races'
+import { WorldEvent } from './pages/event'
+import { chestsOf, invites, probe, togetherOn } from './together'
 import { jobReady } from '../engine/places'
 import { pageReady } from '../engine/road'
 import { openFinder, setPages } from './find'
 import { shell } from './shell'
 import { ITEMS } from '../data/items'
 
-type Group = 'you' | 'world' | 'record'
-const GROUPS: [Group, string][] = [['you', 'You'], ['world', 'Out in the world'], ['record', 'What you have done']]
+type Group = 'you' | 'friends' | 'world' | 'record'
+const GROUPS: [Group, string][] = [['you', 'You'], ['friends', 'With other people'], ['world', 'Out in the world'], ['record', 'What you have done']]
 export const NAV: { id: string; name: string; icon: string; group: Group; page: () => VNode; on?: () => boolean }[] = [
   { id: 'home', name: 'Home', icon: 'items/last_lantern', group: 'you', page: () => <Home /> },
   { id: 'skills', name: 'Skills', icon: 'items/steel_pickaxe', group: 'you', page: () => <Skills /> },
@@ -56,6 +60,10 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
   { id: 'table', name: 'Enchanter’s Table', icon: 'skills/enchanting', group: 'you', page: () => <Table /> },
   { id: 'pets', name: 'Pets', icon: 'items/feather', group: 'you', page: () => <Pets /> },
   { id: 'character', name: 'Character', icon: 'items/steel_helm', group: 'you', page: () => <Character key={app.arg} /> },
+  { id: 'clan', name: 'Clan', icon: 'items/steel_shield', group: 'friends', page: () => <Clan key={app.arg} />, on: togetherOn },
+  { id: 'races', name: 'Friend Races', icon: 'items/horn_whistle', group: 'friends', page: () => <Races />, on: togetherOn },
+  { id: 'event', name: 'World Event', icon: 'items/meridian_shard', group: 'friends', page: () => <WorldEvent />, on: togetherOn },
+  { id: 'scores', name: 'Hi Scores', icon: 'season/cup_1', group: 'friends', page: () => <Scores key={app.arg} />, on: scoresOn },
   { id: 'world', name: 'World', icon: 'items/treasure_map_2', group: 'world', page: () => <World /> },
   { id: 'kingdoms', name: 'Kingdoms', icon: 'items/meridian_shard', group: 'world', page: () => <Kingdoms key={app.arg} /> },
   { id: 'dungeons', name: 'Dungeons', icon: 'items/crypt_key', group: 'world', page: () => <Dungeons key={app.arg} /> },
@@ -66,7 +74,6 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
   { id: 'shops', name: 'Shops', icon: 'items/gold', group: 'world', page: () => <Shops key={app.arg} /> },
   { id: 'sky', name: 'The Sky', icon: 'items/star_fragment', group: 'world', page: () => <Sky key={app.arg} /> },
   { id: 'almanac', name: 'Almanac', icon: 'almanac/longest_day', group: 'world', page: () => <Almanac /> },
-  { id: 'scores', name: 'Hi Scores', icon: 'season/cup_1', group: 'record', page: () => <Scores key={app.arg} />, on: scoresOn },
   { id: 'achievements', name: 'Achievements', icon: 'items/talent_star', group: 'record', page: () => <Achievements /> },
   { id: 'collections', name: 'Collections', icon: 'items/tome_of_storms', group: 'record', page: () => <Collections key={app.arg} /> },
   { id: 'bestiary', name: 'Bestiary', icon: 'items/tome_of_wards', group: 'record', page: () => <Bestiary /> },
@@ -76,6 +83,7 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
 /** the pages this copy of the game has */
 const pages = () => NAV.filter((n) => !n.on || n.on())
 setPages(pages)
+const groups = () => GROUPS.filter(([k]) => pages().some((n) => n.group === k))
 const EXTRA: Record<string, () => VNode> = { skill: () => <SkillPage id={app.arg as SkillId} key={app.arg} />, region: () => <RegionPage id={app.arg} key={app.arg} /> }
 const BOTTOM = ['home', 'skills', 'combat', 'bank']
 
@@ -91,6 +99,8 @@ function badge(id: string): number {
   if (id === 'kingdoms') return kingdomsBadge()
   if (id === 'almanac') return pageReady(g)
   if (id === 'table') return tableBadge()
+  if (id === 'clan' || id === 'event') return togetherOn() ? chestsOf(id).length : 0
+  if (id === 'races') return togetherOn() ? chestsOf('race').length + invites() : 0
   return 0
 }
 const taskPage = () => { const t = app.g.s.task; if (!t) return go('skills'); if (t.kind === 'skill') go('skill', ACTIVITY[t.id].skill); else go('combat') }
@@ -106,7 +116,7 @@ function Now() {
     <div class="now">
       <button type="button" class="what" onClick={taskPage}>
         <Art k={f?.foe ? MONSTER[f.foe.id].art : taskIcon(t)} s={36} />
-        <span><b>{taskName(t)}</b><small>{a ? <>{fmt(t.done)}{t.goal ? ` of ${fmt(t.goal)}` : ''} done{Number.isFinite(left) ? `, ${dur(left * ms)} left` : ''}</> : f ? <>{f.floor ? `Floor ${f.floor}` : f.dungeon ? `Fight ${f.wave! + 1} of ${DUNGEON[f.dungeon].waves.length}` : `${fmt(f.kills)} defeated`} · {Math.max(0, Math.ceil(g.s.hp))}/{g.maxHp()} health</> : ''}{g.queueUsed() ? ` · ${g.queueUsed()} queued` : ''}</small></span>
+        <span><b>{taskName(t)}</b><small>{a ? <>{fmt(t.done)}{t.goal ? ` of ${fmt(t.goal)}` : ''} done{Number.isFinite(left) ? `, ${dur(left * ms)} left` : ''}</> : f ? <>{f.floor ? `Floor ${f.floor}` : f.dungeon && !DUNGEON[f.dungeon].giant ? `Fight ${f.wave! + 1} of ${DUNGEON[f.dungeon].waves.length}` : `${fmt(f.kills)} defeated`} · {Math.max(0, Math.ceil(g.s.hp))}/{g.maxHp()} health</> : ''}{g.queueUsed() ? ` · ${g.queueUsed()} queued` : ''}</small></span>
       </button>
       <Btn kind="icon" title="Queue" onClick={() => open(() => <QueueSheet />)}><Icon n="queue" />{g.queueUsed() > 0 && <b class="dot">{g.queueUsed()}</b>}</Btn>
       <Btn kind="icon red" title="Stop" onClick={() => { g.halt(); bump() }}><Icon n="stop" /></Btn>
@@ -131,7 +141,7 @@ function QueueSheet() {
 }
 function More() {
   useGame()
-  return <Sheet title="Starmend" icon="items/last_lantern">{GROUPS.map(([k, t]) => <div key={k}><h3>{t}</h3><div class="tiles">{pages().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={48} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div></div>)}</Sheet>
+  return <Sheet title="Starmend" icon="items/last_lantern">{groups().map(([k, t]) => <div key={k}><h3>{t}</h3><div class="tiles">{pages().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={48} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div></div>)}</Sheet>
 }
 const SkillRow = ({ k }: { k: SkillId }) => { const p = progress(app.g.s.xp[k]); const t = app.g.s.task; const on = t?.kind === 'skill' && ACTIVITY[t.id].skill === k; return <button type="button" class={`sk ${app.page === 'skill' && app.arg === k ? 'on' : ''} ${on ? 'busy' : ''}`} onClick={() => go('skill', k)}><Art k={`skills/${k}`} s={26} /><span>{SKILL[k].name}</span><b>{p.level}</b></button> }
 
@@ -143,7 +153,7 @@ function Side() {
       <button type="button" class="me" onClick={() => go('character')}><Portrait s={46} /><span><b>{g.s.name}</b><small>Total {fmt(g.total())} · Combat {g.combatLevel()}</small><Gold n={g.s.gold} s={16} /></span></button>
       <button type="button" class="finder" onClick={openFinder}><Icon n="search" s={18} /><span>Find anything</span><kbd>/</kbd></button>
       <div class="links">
-        {GROUPS.map(([k, t]) => <div key={k}>{k !== 'you' && <h3>{t}</h3>}{pages().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div>)}
+        {groups().map(([k, t]) => <div key={k}>{k !== 'you' && <h3>{t}</h3>}{pages().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div>)}
         <h3>Combat</h3>{([...COMBAT_IDS, 'slayer'] as SkillId[]).map((k) => <SkillRow k={k} key={k} />)}
         <h3>Gathering</h3>{GATHERING.map((k) => <SkillRow k={k} key={k} />)}
         <h3>Making</h3>{ARTISAN.map((k) => <SkillRow k={k} key={k} />)}
@@ -173,6 +183,7 @@ function Toasts() {
 export function App() {
   const g = useGame()
   const [, set] = useState(0)
+  useEffect(() => { void probe() }, [])
   if (app.otherTab) return <div class="block"><Art k="items/meridian_shard" s={96} /><h1>Playing somewhere else</h1><p>{app.otherTab === 'device' ? 'Another device has been playing this save. Two at once would overwrite each other, so this one has stepped aside.' : 'Starmend is open in another tab. Two at once would overwrite each other, so this one has stepped aside.'}</p><Btn kind="gold" onClick={() => location.reload()}>Play here instead</Btn></div>
   if (app.clash) return <Clash />
   if (app.fresh) return <><Begin done={() => set((x) => x + 1)} /><Toasts /></>

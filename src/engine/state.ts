@@ -177,6 +177,12 @@ export interface Save {
   /** experience put down in a skill to start it again, and how many times that has been done */
   past: Partial<Record<SkillId, number>>
   dawns: Partial<Record<SkillId, number>>
+  /** the clan this hero is in, as it was last heard: enough to wear its badge and feel its hall without asking anybody */
+  clan: { id: number; name: string; badge: number; colour: number; hall: Record<string, number>; crown?: 1 } | null
+  /** shared chests already opened, newest first */
+  opened: string[]
+  /** when the last world event's gift runs out, by the game's own clock */
+  boon: number
   scores?: { key: string; name: string; friends: string[]; rank?: number; all?: number }
 }
 
@@ -184,7 +190,7 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
   return {
     v: SAVE_VERSION, id: Math.random().toString(36).slice(2, 10) + now.toString(36), name, look: { skin: 1, hair: 1, hairColour: 2, tunic: 0, trim: 0, frame: 'plain', banner: 'hearthmere', title: '' },
     created: now, clock: 0, last: now, rng: seed, gold: 40,
-    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, k === 'hitpoints' ? xpFor(10) : 0])) as Save['xp'], past: {}, dawns: {}, mastery: {}, pool: {},
+    xp: Object.fromEntries(SKILL_IDS.map((k) => [k, k === 'hitpoints' ? xpFor(10) : 0])) as Save['xp'], past: {}, dawns: {}, clan: null, opened: [], boon: 0, mastery: {}, pool: {},
     bank: { shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 }, order: ['shrimp', 'bronze_arrow', 'wisp_rune', 'gale_rune'], locked: {}, tabs: [],
     equip: { cape: 'travellers_cloak' }, ammo: 0, food: [null, null], foodAt: 0, loadouts: [], hp: 100, faith: 20, stance: { melee: 'accurate', ranged: 'accurate', magic: 'standard' }, spell: '', prayers: [],
     auto: { special: true, retreat: true, repeat: true, potion: false, meal: false, contract: false }, buffs: [], hearth: { pct: 0, left: 0 }, task: null, queue: [], fight: null, plots: {}, expeditions: [], survey: {}, secrets: {}, flags: {}, regions: { hearthmere: 1 },

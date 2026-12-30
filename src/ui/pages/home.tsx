@@ -1,4 +1,7 @@
 import { place, scoresOn } from './scores'
+import { chestsOf, eventNow, T, togetherOn } from '../together'
+import { ClanBadge } from '../clanbits'
+import { NEWS } from '../../data/news'
 import { ACTIVITIES, ACTIVITY, PLOTS } from '../../data/activities'
 import { ITEMS } from '../../data/items'
 import { VOYAGE } from '../../data/harbour'
@@ -15,7 +18,7 @@ import type { SkillId } from '../../engine/types'
 import { masteryProgress, progress, TOP_LEVEL } from '../../engine/xp'
 import { dur, fmt } from '../format'
 import { Art, Bar, Btn, Cell, Head, Icon, Panel } from '../kit'
-import { app, go, open, since } from '../store'
+import { app, bump, go, open, saveNow, since } from '../store'
 import { ActivitySheet, SCENE } from './skill'
 import { QuestSheet, stepNeeds, stepText } from './quests'
 import { MonsterSheet } from './combat'
@@ -46,6 +49,8 @@ export function Home() {
       {q && <button type="button" class={`quest ${qp && g.questReady(q.id) ? 'ready' : ''}`} onClick={() => open(() => <QuestSheet q={q} />)}><Art k={NPC[q.giver].art} s={72} /><span><b>{q.name}</b><small>{qp && o ? stepNeeds(o) ? `${stepText(o)}. ${stepNeeds(o)}` : stepText(o) : q.blurb}</small>{qp && qp[1] > 1 && <Bar pct={(qp[0] / qp[1]) * 100} cls="mini gold" />}</span><i>{qp ? (g.questReady(q.id) ? <em>Ready</em> : 'Quest') : <em>New</em>}</i></button>}
       <div class="two">
         <div>
+          <WhatsNew />
+          {togetherOn() && s.scores && T.state && <Company />}
           {near.length > 0 && <Panel title="Nearly there"><div class="list">{near.map((n) => <button type="button" class="rowcard" key={n.text} onClick={n.go}><Art k={n.icon} s={42} /><span><b>{n.text}</b><small>{n.sub}</small><Bar pct={Math.min(100, n.pct)} cls="mini gold" /></span></button>)}</div></Panel>}
           <Panel title="Today" right={<Btn kind="sm" onClick={() => go('season')}>All tasks</Btn>}><div class="list">{s.daily.tasks.map((d) => { const n = Math.max(0, g.taskDone(d)); return <button type="button" class={`rowcard ${d.claimed ? 'spent' : n >= d.goal ? 'on' : ''}`} key={d.id} onClick={() => go('season')}><Art k={d.icon} s={36} /><span><b>{d.text}</b><Bar pct={(n / d.goal) * 100} cls="mini gold" /></span>{d.claimed ? <Icon n="check" /> : n >= d.goal ? <em class="ok">Claim</em> : <i>{fmt(n)}/{fmt(d.goal)}</i>}</button> })}</div></Panel>
         </div>
@@ -58,6 +63,7 @@ export function Home() {
             {!s.harbour.out && (s.harbour.ship.hull ?? 0) > 0 && <button type="button" class="rowcard" onClick={() => go('harbour')}><Art k={`ships/ship_${s.harbour.ship.hull}`} s={42} /><span><b>{s.harbour.name} is in harbour</b><small>Bored. Send her somewhere</small></span></button>}
             {R.crateDays(g) > 0 && <button type="button" class="rowcard on" onClick={() => go('kingdoms')}><Art k="items/casket_2" s={42} /><span><b>Crates on the doorstep</b><small>From the kingdoms you put back</small></span></button>}
             {P.jobReady(g) > 0 && <button type="button" class="rowcard on" onClick={() => go('guilds')}><Art k="items/guild_seal" s={42} /><span><b>{P.jobReady(g)} guild {P.jobReady(g) === 1 ? 'request' : 'requests'} to hand in</b><small>The Guild Hall</small></span></button>}
+            {togetherOn() && !(s.scores && T.state) && g.total() >= 60 && <button type="button" class="rowcard" onClick={() => go('clan')}><Art k="items/steel_shield" s={42} /><span><b>Clans</b><small>Three tasks a day with your friends, and a hall to build</small></span></button>}
             {scoresOn() && s.scores?.rank && <button type="button" class="rowcard" onClick={() => go('scores')}><Art k="season/cup_1" s={42} /><span><b>You are {place(s.scores.rank)} on the Hi Scores</b><small>Of {fmt(s.scores.all ?? s.scores.rank)} players</small></span></button>}
             {s.contract && <button type="button" class="rowcard" onClick={() => go('skill', 'slayer')}><Art k="skills/slayer" s={42} /><span><b>Contract: {MONSTERS.find((m) => m.id === s.contract!.monster)!.name}</b><small>{s.contract.left} of {s.contract.n} to go</small></span></button>}
             {(g.s.sky.found > 0 || g.s.sky.lit > 0) && <button type="button" class={`rowcard ${s.sky.found ? 'on' : ''}`} onClick={() => go('sky')}><Art k="items/star_fragment" s={42} /><span><b>{s.sky.found ? `${fmt(s.sky.found)} star${s.sky.found > 1 ? 's' : ''} to put back` : 'The sky is healing'}</b><small>{sk.now ? `${sk.now.name}: ${sk.into} of ${sk.now.stars.length}` : 'Every constellation is whole'}</small></span></button>}
@@ -71,5 +77,22 @@ export function Home() {
       </div>
     </>
   )
+}
+/** told once, to somebody who was here before it was */
+function WhatsNew() {
+  const g = app.g, n = NEWS.find((x) => !g.s.stats[`news:${x.id}`] && (!x.together || togetherOn()))
+  return n ? <Panel title={n.title} cls="shares" right={<Btn kind="sm" onClick={() => { g.stat(`news:${n.id}`); saveNow(); bump() }}>Got it</Btn>}><div class="list">{n.things.map((x) => <button type="button" class="rowcard" key={x.name} onClick={() => go(...x.go)}><Art k={x.icon} s={42} /><span><b>{x.name}</b><small>{x.text}</small></span></button>)}</div></Panel> : null
+}
+/** what is going on with other people */
+function Company() {
+  const g = app.g, st = T.state, c = st?.clan, own = g.s.clan, e = eventNow(), x = st?.event, ch = (['clan', 'race', 'event'] as const).map((k) => [k, chestsOf(k).length] as const).find(([, n]) => n), ask = st?.races.find((r) => r.asked && !r.ends && !r.declined), run = st?.races.find((r) => r.ends && !r.over)
+  return <Panel title="With other people"><div class="list">
+    {ch && <button type="button" class="rowcard on" onClick={() => go(ch[0] === 'race' ? 'races' : ch[0])}><Art k="items/casket_3" s={42} /><span><b>{ch[1] === 1 ? 'A shared chest is waiting' : `${ch[1]} shared chests are waiting`}</b><small>{ch[0] === 'clan' ? 'You did your share for the clan' : ch[0] === 'race' ? 'From a friend race' : 'You did your share for the world event'}</small></span></button>}
+    {ask && <button type="button" class="rowcard on" onClick={() => go('races')}><Art k={`skills/${ask.skill}`} s={42} /><span><b>{ask.with} wants to race you</b><small>{SKILL[ask.skill].name}, for a day</small></span></button>}
+    {run && <button type="button" class="rowcard" onClick={() => go('races')}><Art k={`skills/${run.skill}`} s={42} /><span><b>{run.mine >= run.theirs ? `Ahead of ${run.with}` : `Behind ${run.with}`}</b><small>{SKILL[run.skill].name} race: {fmt(run.mine)} against {fmt(run.theirs)} XP</small></span></button>}
+    {own ? <button type="button" class="rowcard" onClick={() => go('clan')}><ClanBadge badge={own.badge} colour={own.colour} s={40} crown={!!own.crown} /><span><b>{own.name}</b><small>{c ? c.waits ? 'What you do counts from tomorrow' : c.tasks.every((t) => t.finished) ? 'All three of today’s tasks are done' : `${c.tasks.filter((t) => t.finished).length} of 3 tasks done today` : 'Your clan'}</small></span></button>
+      : <button type="button" class="rowcard" onClick={() => go('clan')}><Art k="items/steel_shield" s={42} /><span><b>Clans</b><small>Three tasks a day with your friends, and a hall to build</small></span></button>}
+    {x && <button type="button" class="rowcard" onClick={() => go('event')}><Art k={e.icon} s={42} /><span><b>{e.name}</b><Bar pct={(x.done / x.goal) * 100} cls="mini gold" /><small>{x.done >= x.goal ? 'Done, by everybody together' : 'The whole world is working on it'}</small></span></button>}
+  </div></Panel>
 }
 void Cell, void ITEMS

@@ -20,6 +20,8 @@
     "test:desktop": "vite build --mode desktop && node tests/desktop.mjs",
     "test:hiscores": "node tests/hiscores.mjs",
     "test:scores": "vite build && node tests/scores.mjs",
+    "test:clans": "node tests/clans.mjs",
+    "test:together": "vite build && node tests/together.mjs",
     "typecheck": "tsc --noEmit",
     "validate": "tsx tools/validate.ts",
     "balance": "tsx tools/balance.ts"

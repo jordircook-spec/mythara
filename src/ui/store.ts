@@ -1,4 +1,5 @@
 /** The running game and everything the interface shares: the loop, saving, time away, messages and which page is open. */
+import { NEWS } from '../data/news'
 import type { VNode } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { setMood } from '../audio/music'
@@ -67,7 +68,7 @@ export function useGame(): Game {
 /** what the music should feel like on a page */
 function moodOf(page: string, arg: string) {
   if (page === 'combat') return 'battle'
-  if (page === 'dungeons' || page === 'hunt') return 'deep'
+  if (page === 'dungeons' || page === 'hunt' || (page === 'clan' && arg === 'boss')) return 'deep'
   if (page === 'world' || page === 'region' || page === 'quests' || page === 'harbour' || page === 'kingdoms') return 'road'
   if (page === 'skill') return (GATHERING as string[]).includes(arg) ? 'wilds' : (ARTISAN as string[]).includes(arg) ? 'forge' : 'battle'
   return 'hearth'
@@ -104,7 +105,7 @@ function fade(x: Toast) {
   clearTimeout(fading.get(x.id))
   fading.set(x.id, setTimeout(() => { fading.delete(x.id); app.toasts = app.toasts.filter((y) => y !== x); bump() }, x.big ? 5200 : 3200))
 }
-const note = (icon: string, text: string, tone?: string) => { app.feed = [{ id: uid++, icon, text, tone, at: Date.now() }, ...app.feed].slice(0, 24) }
+export const note = (icon: string, text: string, tone?: string) => { app.feed = [{ id: uid++, icon, text, tone, at: Date.now() }, ...app.feed].slice(0, 24) }
 /** something was chosen since the account copy was last written */
 let acted = false
 /** runs a game action, and says why when it is refused */
@@ -230,7 +231,9 @@ function tick() {
 }
 /** somebody on the Hi Scores is scored every ten minutes while they play */
 let scoredAt = 0
-function score(now: number) { if (!app.g.s.scores || now - scoredAt < 600_000 || host()) return; scoredAt = now; post(app.g).catch(() => { /* offline: next time */ }) }
+/** set by src/ui/together.ts: sends the score along with everything else that is shared, once there is a clan database */
+export const shared: { beat: ((now: number) => boolean) | null } = { beat: null }
+function score(now: number) { if (shared.beat?.(now)) return; if (!app.g.s.scores || now - scoredAt < 600_000 || host()) return; scoredAt = now; post(app.g).catch(() => { /* offline: next time */ }) }
 export function saveNow() {
   if (!app.g || app.otherTab || app.fresh) return
   savedAt = Date.now()
@@ -369,6 +372,7 @@ export function begin(name: string, look: number) {
   app.g.s.look.skin = look
   app.g.s.last = Date.now()
   app.fresh = false
+  for (const n of NEWS) app.g.stat(`news:${n.id}`)
   app.g.startQuest('main_1')
   saveNow()
   bump()

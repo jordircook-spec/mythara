@@ -2,6 +2,7 @@
 import { ACTIVITIES, ACTIVITY, CROPS, PLOTS } from './activities'
 import { CAPES } from './capes'
 import { LEGEND } from './legends'
+import { BADGES, EVENTS, GIANTS, HALL } from './clans'
 import { ITEMS } from './items'
 import { PARTS, VOYAGES } from './harbour'
 import { ALMANAC, HUNT_LIFE, KINGDOMS, PAGES } from './road'
@@ -78,6 +79,9 @@ for (const k of SKILL_IDS) for (const p of ['xp', 'speed', 'double', 'save', 'su
 /** every broken reference in the databases, in words; an empty list means the data is sound */
 export function validate(): string[] {
   const bad: string[] = []
+  for (const r of HALL) { if (!r.gold && !Object.keys(ITEMS).some((i) => r.takes(i))) bad.push(`${r.id}: nothing to build it with`); for (const m in r.mods) if (!MOD_KEYS.has(m)) bad.push(`${r.id}: no bonus called ${m}`) }
+  for (const m of GIANTS) { if (!REGION[m.region]) bad.push(`${m.id}: no region ${m.region}`); for (const d of m.drops) if (!ITEMS[d.item]) bad.push(`${m.id}: drops nothing called ${d.item}`) }
+  for (const e of EVENTS) if (!REGION[e.region]) bad.push(`${e.name}: no region ${e.region}`)
   const item = (id: string, at: string) => { if (!ITEMS[id]) bad.push(`${at}: no item "${id}"`) }
   const mods = (m: Mods | undefined, at: string) => { for (const k in m) { if (!MOD_KEYS.has(k)) bad.push(`${at}: unknown bonus "${k}"`); if (!Number.isFinite(m[k])) bad.push(`${at}: ${k} is not a number`) } }
   // silver at every game in the fair
@@ -180,6 +184,8 @@ export function artKeys(): string[] {
   for (const s of SKILL_IDS) k.add(`skills/${s}`)
   for (const v of VOYAGES) { k.add(`voyages/${v.id}`); k.add(`curios/${v.id}`) }
   for (const m of ['mossback', 'toll', 'squall', 'gloam']) k.add(`monsters/${m}`)
+  for (const r of HALL) k.add(r.icon)
+  for (const b of BADGES) k.add(b)
   k.add('halls/clan')
   for (const x of GAMES) k.add(`fair/${x.id}`)
   for (const x of KINGDOMS) k.add(`kingdoms/${x.id}`)

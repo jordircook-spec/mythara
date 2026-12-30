@@ -1,0 +1,33 @@
+/* clans, friend races and world events */
+.cbadge{position:relative;display:inline-grid;place-items:center;flex:none;isolation:isolate}
+.cbadge .rim,.cbadge .field2{position:absolute;inset:0;z-index:-1;clip-path:polygon(0 9%,22% 7%,50% 0,78% 7%,100% 9%,100% 52%,96% 67%,86% 81%,70% 92%,50% 100%,30% 92%,14% 81%,4% 67%,0 52%);background:linear-gradient(150deg,#fbe9b4,#a9743a 45%,#5a3a16 70%,#e0b65c)}
+.cbadge .field2{inset:5.5%;background:radial-gradient(circle at 34% 20%,#ffffff40,#0000 46%),linear-gradient(160deg,var(--a),var(--b))}
+.cbadge .art{margin-top:-6%;filter:drop-shadow(0 2px 3px #000a)}.cbadge .crown{position:absolute;top:-22%;margin:0}
+.withbadge{position:relative;display:inline-block}.withbadge>button{position:absolute;right:-10px;bottom:-12px;padding:2px;min-height:44px;display:grid;place-items:center}
+.clanhead{position:relative;isolation:isolate;display:flex;align-items:flex-end;gap:18px;min-height:250px;margin:0 -16px 14px!important;max-width:none!important;padding:20px 16px;background:#1b1512 center 40%/cover;border-bottom:1px solid var(--line2)}
+.clanhead::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0f0d0b20 20%,#0f0d0bf2)}
+.clanhead .named{flex:1;min-width:0;text-shadow:0 2px 8px #000}.clanhead h1{margin:0;overflow-wrap:anywhere}.clanhead p{margin:.2em 0 .6em}
+.tellme{list-style:none;margin:0;padding:0;display:grid;gap:12px}.tellme li{display:flex;gap:14px;align-items:center}.tellme .art{flex:none}.tellme span{display:grid;line-height:1.3}.tellme small{color:var(--dim)}
+.howto{margin:.4em 0 .8em;padding-left:1.6em;list-style:decimal}.howto li{display:list-item;list-style:decimal outside;margin:.35em 0;padding-left:.3em;color:var(--ink)}.howto li::marker{color:var(--gold2);font-weight:700}
+.makerow{display:flex;gap:18px;align-items:center;margin-bottom:8px}.makerow .field,.makerow form{flex:1;min-width:0}.makerow small{color:var(--dim)}
+.cpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}.cpick button{height:46px;border-radius:9px;border:2px solid #0000;background:linear-gradient(160deg,var(--a),var(--b))}.cpick .on{border-color:var(--gold2);box-shadow:0 0 0 1px #000 inset}
+.thecode{display:block;width:100%;margin:12px 0;padding:16px 8px;border-radius:12px;border:1px dashed var(--gold);background:#17130f;color:var(--gold2);font:700 clamp(1.7rem,9vw,2.6rem)/1.1 var(--serif);letter-spacing:.18em;text-align:center;font-variant-numeric:lining-nums;user-select:all}
+.timer{display:inline-flex;align-items:center;gap:5px;color:var(--gold2);font-variant-numeric:lining-nums tabular-nums}
+.tasks{display:grid;gap:8px}.task3{padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:linear-gradient(#28221c,#1d1814)}.task3 .plain{width:100%;text-align:left}.task3 .plain>span{flex:1;gap:6px}.task3>p{display:flex;align-items:center;gap:6px;margin:.5em 0 0;font-size:.95rem}.task3.done{border-color:var(--bronze);background:linear-gradient(#3b2d1c,#221a13)}
+.weekrow{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekrow li{display:grid;justify-items:center;gap:7px;padding:9px 0;border-radius:9px;background:#17130f;border:1px solid var(--line);color:var(--dim)}.weekrow .now{border-color:var(--gold);color:var(--ink)}.weekrow .all{background:linear-gradient(#4a3412,#241b12);color:var(--gold2)}.weekrow .pips{gap:3px}.weekrow .pips i{width:9px;height:9px}
+.pips.big i{width:18px;height:18px}
+.giantq{min-height:300px}.giantq .named .pips{margin-top:8px}.worldq>.art{filter:drop-shadow(0 0 40px #ffd06055) drop-shadow(0 16px 12px #000c)}
+.tip{color:var(--dim);display:flex;gap:8px;align-items:center;margin:.35em 0}.tip .ic{color:#a4d67c;flex:none}
+.hallrooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}.hallrooms .panel{margin:0}.hroom h2{display:flex;align-items:center;gap:10px;font-size:1.12rem}.hroom .mods{margin:.3em 0}.hroom .between{margin-top:9px;flex-wrap:nowrap;align-items:center}.hroom .between small .mods{display:inline;padding:0;list-style:none}.hroom .between small .mods li{display:inline;padding:0}.hroom .between small .mods li::before{content:none}.hroom .between .btn{flex:none}.hroom.built{border-color:var(--bronze)}
+.sendlist{max-height:230px;overflow-y:auto}
+.member .pips{flex:none}.tagc{margin-left:8px;padding:1px 8px;border-radius:9px;background:#4a3412;color:var(--gold2);font-size:.78rem;font-style:normal;font-family:var(--sans)}
+.shares{border-color:var(--gold);background:radial-gradient(circle at 12% 0,#4a3412,#1f1a15 60%)}.shares small.row{display:inline-flex;gap:4px;align-items:center}
+.racelane{padding:12px;border-radius:11px;border:1px solid var(--line2);background:linear-gradient(#28221c,#1a1612);display:grid;gap:8px}.racelane+.racelane{margin-top:10px}.racelane header{display:flex;align-items:center;gap:10px}.racelane header small{margin-left:auto;text-align:right}.runner{display:flex;align-items:center;gap:10px}.runner .bar{flex:1}
+.ask .row{flex-wrap:nowrap}.racepick button{min-height:62px}.racepick .even{border-color:var(--bronze);background:#33260f}.racepick .on{border-color:var(--gold2);background:#6a4a14}
+.worldbar{position:relative;margin:6px 18px 46px 0}.worldbar>i{position:absolute;top:100%;transform:translate(-50%,3px);filter:grayscale(1) brightness(.55)}.worldbar>i.on{filter:none}
+.tale{list-style:none;margin:0;padding:0;display:grid;gap:10px}.tale li{display:flex;gap:12px;color:var(--faint)}.tale b{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line2)}.tale .got{color:var(--ink)}.tale .got b{background:var(--gold);color:#2a1a05}
+@media(max-width:560px){.clanhead{min-height:220px;gap:14px}.clanhead .cbadge{transform:scale(.86);transform-origin:left bottom;margin-right:-10px}.ask{flex-wrap:wrap}.ask>.row{width:100%;justify-content:flex-end}.worldq>.art{width:150px!important;height:150px!important}}
+@media(min-width:900px){.clanhead{margin-left:-26px!important;margin-right:-26px!important;padding-left:26px;padding-right:26px;min-height:290px}}
+.rowcard>.cbadge,.board button>.cbadge{display:inline-grid!important}
+.rowcard>.cbadge,.board button>.cbadge,.rowcard .frame,.board button>.frame{flex:none!important}
+@media(min-width:900px){.worldq>.art{width:230px!important;height:230px!important;top:24px!important}}

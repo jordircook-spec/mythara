@@ -6,6 +6,7 @@ import { BOSSES, FAMILIES, MONSTER, MONSTERS } from '../../data/monsters'
 import { REGION, REGIONS } from '../../data/world'
 import { DUNGEON } from '../../data/world'
 import { brace, castable, affordable, ghost, mine, odds as chances, special, specialOf, STANCES, STATUS, togglePrayer } from '../../engine/combat'
+import { giantNow } from '../../engine/clan'
 import type { Monster, Spell, StatusId } from '../../engine/types'
 import type { StatusMap } from '../../engine/state'
 import { fmt, odds, pct, secs } from '../format'
@@ -111,12 +112,12 @@ function Arena() {
   const o = foe ? chances(g, foe) : null
   const wind = foe?.wind && m!.abilities!.find((x) => x.id === foe.wind!.ability)
   const sp = specialOf(a.weapon)
-  const bg = f.floor ? 'dungeons/endless' : d ? `dungeons/${d.id}` : `regions/${MONSTER[t.id]?.region ?? 'hearthmere'}`
+  const bg = f.floor ? 'dungeons/endless' : d ? d.giant ? `regions/${giantNow(g).region}` : `dungeons/${d.id}` : `regions/${MONSTER[t.id]?.region ?? 'hearthmere'}`
   const shaking = performance.now() - app.shake < 260
   const maxFaith = g.maxFaith(), pal = g.spirit()
   return (
     <section class={`arena ${shaking ? 'shake' : ''} ${m?.boss ? 'isboss' : ''}`} style={{ backgroundImage: artUrl(bg) }}>
-      <div class="line"><b>{d ? d.name : REGION[MONSTER[t.id].region].name}</b><span>{f.floor ? `Floor ${f.floor}` : d ? `${f.wave! + 1} of ${d.waves.length}` : `${fmt(f.kills)} defeated`}{t.goal ? ` of ${t.goal}` : ''}</span></div>
+      <div class="line"><b>{d ? d.name : REGION[MONSTER[t.id].region].name}</b><span>{f.floor ? `Floor ${f.floor}` : d && !d.giant ? `${f.wave! + 1} of ${d.waves.length}` : `${fmt(f.kills)} defeated`}{t.goal ? ` of ${t.goal}` : ''}</span></div>
       <div class="field">
         <div class="side foeside">
           {m && foe ? <><div class="plate"><b>{m.name}</b><small>Level {foe.level}</small></div>
@@ -125,7 +126,7 @@ function Arena() {
             <Bar cls="mini swing" f={() => { const x = app.g.s.fight?.foe; if (!x) return 0; if (x.wind) return 1 - (x.wind.left - since()) / x.wind.total; return 1 - (x.next - since()) / chances(app.g, x).b.speed }} label="Enemy attack" />
             <div class="mob"><Art k={m.art} s="100%" cls={`big ${foe.hp <= 0 ? 'dead' : ''}`} /><Floats on="foe" /></div><Status st={foe.status} />
             {foe.ward && <span class="wardnote">Immune to {foe.ward} for now</span>}</>
-            : <div class="waiting">{f.resting ? <><b>Catching your breath</b><Bar cls="hp green" pct={(s.hp / (max * 0.9)) * 100} label="Resting" /></> : <><b>{d ? 'Moving on' : 'Looking for another'}</b><Bar cls="mini gold" f={() => { const x = app.g.s.fight; return x ? 1 - (x.wait - since()) / Math.max(1, x.waitTotal) : 0 }} label="Next opponent" /></>}</div>}
+            : <div class="waiting">{f.resting ? <><b>Catching your breath</b><Bar cls="hp green" pct={(s.hp / (max * 0.9)) * 100} label="Resting" /></> : <><b>{d?.giant ? 'It is getting up again' : d ? 'Moving on' : 'Looking for another'}</b><Bar cls="mini gold" f={() => { const x = app.g.s.fight; return x ? 1 - (x.wait - since()) / Math.max(1, x.waitTotal) : 0 }} label="Next opponent" /></>}</div>}
         </div>
         <div class="side myside">
           <div class="mob"><Portrait s="100%" plain />{pal && <span class="pal" title={`${pal.name} strikes every ${pal.ally!.every} seconds`}><Art k={pal.icon} s="100%" /></span>}<Floats on="me" /></div><Status st={f.status} />

@@ -9,6 +9,8 @@ import { fmt, full } from '../format'
 import { Art, Btn, Empty, Head, Icon, Panel, Sheet, skillName, Tabs } from '../kit'
 import { app, bump, close, go, open, saveNow, toast, useGame } from '../store'
 import { Portrait } from './character'
+import { forget, togetherOn } from '../together'
+import { AskRace } from './races'
 
 /** there are Hi Scores when there is somewhere to keep them, and the page is allowed to go there */
 export const scoresOn = () => !!O.server() && !(window as unknown as { claude?: unknown }).claude
@@ -113,11 +115,11 @@ function NameForm({ first, onDone }: { first: string; onDone: () => void }) {
   }
   return <form onSubmit={(e) => { e.preventDefault(); void send() }}><label class="field">{joined ? 'Your name on the boards' : 'The name to put up'}<input id="score-name" value={name} maxLength={16} autoComplete="off" onInput={(e) => { setName(e.currentTarget.value); setWhy('') }} /></label>{why && <p class="wrong" role="alert">{why}.</p>}<Btn kind="gold" off={busy || name.trim().length < 3} onClick={() => void send()}>{busy ? 'One moment' : joined ? 'Change my name' : 'Join the Hi Scores'}</Btn></form>
 }
-const Join = ({ onDone }: { onDone: () => void }) => <Panel title="Put your name up" cls="joinup"><div class="joinrow"><Portrait s={84} /><div><p>Join, and you get a place on every board: overall, this week, all {SKILL_IDS.length} skills, and more.</p><NameForm first={app.g.s.name} onDone={onDone} /><small class="dim">Other players see this name, your hero’s look and your scores, and nothing else. Please do not use your real name. You can leave whenever you like, and your scores go with you.</small></div></div></Panel>
+export const Join = ({ onDone, why }: { onDone: () => void; why?: string }) => <Panel title={why ? 'First, a name' : 'Put your name up'} cls="joinup"><div class="joinrow"><Portrait s={84} /><div><p>{why ?? `Join, and you get a place on every board: overall, this week, all ${SKILL_IDS.length} skills, and more.`}</p><NameForm first={app.g.s.name} onDone={onDone} /><small class="dim">Other players see this name, your hero’s look and your scores, and nothing else. Please do not use your real name. You can leave whenever you like, and your scores go with you.</small></div></div></Panel>
 function Mine({ onChange }: { onChange: () => void }) {
   const g = useGame(), me = g.s.scores, [sure, setSure] = useState(false), [busy, setBusy] = useState(false)
   if (!me) return <Sheet title="Hi Scores" icon="season/cup_1"><p>You are not on the Hi Scores.</p></Sheet>
-  const off = async () => { setBusy(true); try { await O.leave(g); saveNow(); onChange(); close(); toast({ tone: 'plain', text: 'You are off the Hi Scores' }) } catch { toast({ tone: 'bad', text: 'The scorekeeper is not answering. Please try again in a while' }) } setBusy(false) }
+  const off = async () => { setBusy(true); try { await O.leave(g); forget(); saveNow(); onChange(); close(); toast({ tone: 'plain', text: 'You are off the Hi Scores' }) } catch { toast({ tone: 'bad', text: 'The scorekeeper is not answering. Please try again in a while' }) } setBusy(false) }
   return <Sheet title={<>{me.name}<small>{me.rank ? `${place(me.rank)} of ${full(me.all ?? me.rank)} overall` : 'On the Hi Scores'}</small></>} icon="season/cup_1">
     <NameForm first={me.name} onDone={() => { onChange(); close() }} />
     <h3>Friends</h3>{me.friends.length ? <div class="list">{me.friends.map((n) => <div class="rowcard" key={n}><button type="button" class="plain" onClick={() => open(() => <Rival name={n} />)}><span><b>{n}</b></span></button><Btn kind="icon" title={`Stop following ${n}`} onClick={() => { me.friends = me.friends.filter((x) => x !== n); saveNow(); onChange(); bump() }}><Icon n="close" /></Btn></div>)}</div> : <p class="dim">Look somebody up and follow them, and they show here.</p>}
@@ -126,7 +128,7 @@ function Mine({ onChange }: { onChange: () => void }) {
 }
 
 /** another hero: every level, every deed, and yours beside them */
-function Rival({ name }: { name: string }) {
+export function Rival({ name }: { name: string }) {
   const g = useGame(), me = g.s.scores
   const [h, setH] = useState<O.Hero | null | undefined>(undefined), [lost, setLost] = useState(false), [told, setTold] = useState(0)
   useEffect(() => { let on = true; setH(undefined); O.readHero(name).then((x) => { if (on) setH(x) }, () => { if (on) setLost(true) }); return () => { on = false } }, [name])
@@ -138,6 +140,7 @@ function Rival({ name }: { name: string }) {
   const ahead = SKILL_IDS.filter((k) => (sc[k]?.[0] ?? 0) > O.mine(g, k)[0]).length
   return <Sheet wide title={<>{h.name}<small>{h.look.title || 'Adventurer'}</small></>} foot={you ? undefined : <>
       {me && <Btn kind={follows ? '' : 'gold'} off={!follows && me.friends.length >= 49} onClick={() => { me.friends = follows ? me.friends.filter((x) => x.toLowerCase() !== h.name.toLowerCase()) : [...me.friends, h.name]; play('tap'); saveNow(); bump() }}>{follows ? 'Stop following' : 'Follow as a friend'}</Btn>}
+      {me && togetherOn() && <Btn onClick={() => open(() => <AskRace name={h.name} hero={h} />)}>Race them</Btn>}
       {me && <Btn kind="sm" off={told === 2} onClick={() => { if (!told) setTold(1); else { setTold(2); O.report(g, h.name).then((r) => toast({ tone: r.ok ? 'plain' : 'bad', text: r.ok ? 'Thank you. It will be looked at' : r.why }), () => { setTold(0); toast({ tone: 'bad', text: 'The scorekeeper is not answering' }) }) } }}>{told === 2 ? 'Name reported' : told ? 'Report it: the name is rude' : 'Report this name'}</Btn>}
     </>}>
     <div class="rivalhead"><Portrait s={92} of={h} /><span><b>{sc.overall ? `${place(sc.overall[1])} overall` : 'Nothing scored yet'}</b><small>Total level {full(sc.overall?.[0] ?? 0)}, {fmt(sc.overall?.[2] ?? 0)} XP{sc.week ? <><br />{fmt(sc.week[0])} XP this week</> : null}</small>{!you && <small>{ahead === 0 ? 'You are ahead in every skill.' : ahead === SKILL_IDS.length ? 'Ahead of you in every skill. For now.' : `Ahead of you in ${ahead} of ${SKILL_IDS.length} skills.`}</small>}</span></div>

@@ -1,0 +1,90 @@
+/** Clans, friend races and world events: the names, pictures and prices. What is asked for each day and what has been done is decided by server/clans.sql. */
+import { ACTIVITIES } from './activities'
+import { ITEMS } from './items'
+import { build, MONSTER } from './monsters'
+import { DUNGEON } from './world'
+import type { Dungeon, Monster, Mods, SkillId } from '../engine/types'
+
+export const MEMBERS = 20
+/** a clan's badge is one of these on one of the colours; the server keeps the numbers, so only ever add to the end */
+export const BADGES = ['last_lantern', 'steel_sword', 'horn_whistle', 'crown_of_scrap', 'shed_antler', 'star_fragment', 'night_plume', 'pumpkin', 'raw_shrimp', 'ember_core', 'spyglass', 'tome_of_storms', 'steel_pickaxe', 'otter_pebble', 'glass_orb', 'moon_honey', 'soft_tuft', 'meridian_shard', 'ancient_cog', 'steel_battleaxe', 'birds_nest', 'sapphire', 'storm_quill', 'moonherd'].map((i) => `items/${i}`)
+export const COLOURS: { name: string; a: string; b: string }[] = [
+  { name: 'Red', a: '#c23b34', b: '#5a1414' }, { name: 'Orange', a: '#d6762a', b: '#5e2a0a' }, { name: 'Gold', a: '#d9ab3e', b: '#6a4a10' }, { name: 'Green', a: '#4f9a48', b: '#1a4420' },
+  { name: 'Teal', a: '#2f9a94', b: '#0e4144' }, { name: 'Sky', a: '#4c93cf', b: '#153c62' }, { name: 'Blue', a: '#3d59b8', b: '#141f56' }, { name: 'Violet', a: '#7c4fc0', b: '#2d175a' },
+  { name: 'Rose', a: '#c2518e', b: '#571a40' }, { name: 'Brown', a: '#8c6644', b: '#3a2615' }, { name: 'Slate', a: '#6d7885', b: '#262d36' }, { name: 'White', a: '#d8d2c4', b: '#7a7366' },
+]
+export const SKILL_WORDS: Partial<Record<SkillId, string>> = {
+  woodcutting: 'fell # trees', mining: 'swing a pickaxe # times', fishing: 'cast a line # times', foraging: 'go foraging # times', hunter: 'track game # times', beekeeping: 'tend the hives # times', ranching: 'see to the herd # times', diving: 'dive # times', stargazing: 'watch the sky # times', sailing: 'make # short sailings', taming: 'befriend # wild beasts',
+  firemaking: 'light # fires', cooking: 'cook # meals', smithing: 'work the forge # times', fletching: 'fletch # times', crafting: 'craft # things', herblore: 'mix # potions', runecrafting: 'bind runes # times', construction: 'build # times', tailoring: 'sew # things', brewing: 'brew # times', glassblowing: 'blow glass # times', enchanting: 'enchant # times', tinkering: 'tinker # times', inscription: 'write # pages', summoning: 'call # spirits',
+  thieving: 'pick # pockets', minstrelsy: 'play # songs', cartography: 'draw # maps',
+}
+const DEED_WORDS: Record<string, [text: string, icon: string, go: [string, string?]]> = {
+  kills: ['beat # creatures', 'items/steel_scimitar', ['combat']], bosses: ['beat # bosses', 'items/crown_of_scrap', ['combat', 'bosses']], dungeons: ['clear # dungeons', 'items/crypt_key', ['dungeons']],
+  harvests: ['bring in # harvests', 'items/pumpkin', ['skill', 'farming']], contracts: ['finish # slayer contracts', 'items/slayers_ring', ['skill', 'slayer']], blows: ['win # falls against the giant', 'items/slayers_ring', ['clan', 'boss']],
+}
+/** a server's name for something counted, in words with a # where the number goes, its picture, and where to go to do it */
+export function taskOf(stat: string): { text: string; icon: string; go: [string, string?] } {
+  const k = stat.startsWith('did:') ? stat.slice(4) as SkillId : undefined, d = DEED_WORDS[stat]
+  if (k && SKILL_WORDS[k]) return { text: SKILL_WORDS[k]!, icon: `skills/${k}`, go: ['skill', k] }
+  return d ? { text: d[0], icon: d[1], go: d[2] } : { text: 'do # things', icon: 'items/scroll', go: ['skills'] }
+}
+/** everything that is counted for other people, and where this game keeps it */
+export const COUNTED: Record<string, string> = { ...Object.fromEntries(Object.keys(SKILL_WORDS).map((k) => [`did:${k}`, `did:${k}`])), kills: 'kills', bosses: 'bosskills', dungeons: 'dungeons', harvests: 'harvests', contracts: 'contracts', blows: 'blows' }
+
+// ---------------------------------------------------------------- the clan hall
+export interface HallRoom { id: string; name: string; text: string; icon: string; mods: Mods; wants: string; takes: (id: string) => boolean; gold?: number }
+export const HALL_COST = [60, 150, 300, 550, 900]
+const GOT = (k: SkillId, not?: RegExp) => { const s = new Set(ACTIVITIES.filter((a) => a.skill === k).map((a) => a.outputs?.[0]?.[0]).filter((i): i is string => !!i && !not?.test(i))); return (id: string) => s.has(id) }
+const logs = GOT('woodcutting'), ores = GOT('mining', /essence/), fish = GOT('fishing'), planks = GOT('construction')
+export const HALL: HallRoom[] = [
+  { id: 'hearth', name: 'The Great Hearth', text: 'It has to be big enough to roast a disagreement in.', icon: 'items/ember_core', mods: { 'xp.all': 0.4 }, wants: 'Logs of any kind', takes: logs },
+  { id: 'store', name: 'The Storehouse', text: 'Nobody knows what is at the back. It has been growling.', icon: 'items/casket_2', mods: { 'double.all': 0.4 }, wants: 'Ore and coal', takes: ores },
+  { id: 'yard', name: 'The Training Yard', text: 'Straw men, in a row. One of them has started winning.', icon: 'items/steel_shield', mods: { 'xp.combat': 1 }, wants: 'Metal bars', takes: (i) => /_bar$/.test(i) && !/arbalest|crossbow/.test(i) },
+  { id: 'kitchen', name: 'The Long Kitchen', text: 'Everybody has their own way of doing onions. There is a rota.', icon: 'items/hunters_pie', mods: { 'food.heal': 1.5 }, wants: 'Raw fish, meat, milk and eggs', takes: (i) => fish(i) || ['raw_meat', 'milk', 'hen_egg', 'truffle'].includes(i) },
+  { id: 'loft', name: 'The Owl Loft', text: 'So that the work goes on while you are asleep. The owls insist on it.', icon: 'items/night_plume', mods: { 'offline.hours': 0.4 }, wants: 'Cloth and wool', takes: (i) => ['linen', 'wool', 'wool_cloth', 'sailcloth', 'silk', 'moonwool', 'moonweave', 'starwool', 'starcloth', 'voidcloth'].includes(i) },
+  { id: 'works', name: 'The Workshop', text: 'There is a place for every tool, and there is the floor.', icon: 'items/ancient_cog', mods: { 'speed.artisan': 0.6 }, wants: 'Planks, nails, gears and springs', takes: (i) => planks(i) || ['nails', 'gears', 'springs', 'clockwork'].includes(i) },
+  { id: 'library', name: 'The Library', text: 'Two hundred books, all of them overdue.', icon: 'items/tome_of_wards', mods: { 'mastery.all': 1.5 }, wants: 'Runes, parchment and ink', takes: (i) => /_rune$/.test(i) || ['parchment', 'ink', 'vellum', 'star_ink'].includes(i) },
+  { id: 'stands', name: 'The Banner Stands', text: 'Somewhere to put the flags, and somebody to hold them.', icon: 'items/gold', mods: { 'gold.all': 1 }, wants: 'Gold', takes: () => false, gold: 2000 },
+]
+export const HALL_ROOM = Object.fromEntries(HALL.map((r) => [r.id, r]))
+export const HALL_TOP = HALL.length * HALL_COST.length
+/** how many of something make one load: fewer of what is harder to come by */
+export const perLoad = (id: string) => { const v = ITEMS[id].value; return v < 20 ? 20 : v < 80 ? 14 : v < 300 ? 9 : 5 }
+
+// ---------------------------------------------------------------- the week's giant
+const every = (n: number, id: string, name: string, text: string, a: object) => ({ id, name, text, every: n, ...a })
+const loot = (item: string, odds: number, min = 1, max = min) => ({ item, min, max, odds, rare: odds >= 80 })
+/** One a week, the same for every clan. Each is as strong as whoever is fighting it, so a beginner's win counts as much as anybody's. */
+export const GIANTS: Monster[] = [
+  build('mossback', 'Mossback', 'giant', 60, 'verdant', 'He fell asleep, and somebody built a village on him. Now he would like to turn over.', { speed: 3400, hit: 1.15, def: [1.3, 1.3, 0.8], weak: 'magic', element: 'stone', ab: [every(4, 'stomp', 'One Foot', 'Lifts it, slowly, and hits for 200%', { hit: 2, windup: 2000 }), every(6, 'moss', 'Regrow', 'Heals 5% of his health', { hit: 0, heal: 0.05 })] }, [loot('casket_1', 6), loot('casket_2', 22)], { title: 'the Walking Village', respawn: 20, lore: 'The people on his back have been asked to leave. They say that he should have thought of that before he was a hill.', tips: ['Brace when the foot comes up.', 'Magic goes through moss better than swords do.'] }),
+  build('toll', 'Toll', 'giant', 60, 'gallowmoor', 'Nobody rings him. He rings himself, and he is always an hour out.', { speed: 3000, def: [1.4, 1.1, 1], weak: 'ranged', ab: [every(4, 'peal', 'Peal', 'Swings back, then hits for 190%', { hit: 1.9, windup: 1800 }), every(5, 'hum', 'Low Note', 'You deal 14% less damage for a while', { hit: 0.8, status: ['weaken', 14, 7] })] }, [loot('casket_1', 6), loot('casket_2', 22)], { title: 'the Bell Without a Tower', respawn: 20, lore: 'There was a tower. It got tired of the noise and moved to the coast.', tips: ['Arrows. He cannot ring what is not near him.', 'When he leans back, brace.'] }),
+  build('squall', 'Squall', 'serpent', 60, 'coast', 'A week’s bad weather, and its teeth.', { speed: 2300, hit: 0.92, element: 'tide', def: [1, 0.9, 1.3], weak: 'melee', ab: [every(4, 'bolt', 'Fork', 'Two bolts of lightning', { hit: 0.85, hits: 2 }), every(6, 'wave', 'Seventh Wave', 'Draws back, then hits for 210%', { hit: 2.1, windup: 1900 })] }, [loot('casket_1', 6), loot('casket_2', 22)], { title: 'the Storm with a Name', respawn: 20, lore: 'Fisherfolk will not say it out loud. They call her “that one”, and look up.', tips: ['Get close. She does not like close.', 'Count the waves. It is always the seventh.'] }),
+  build('gloam', 'Gloam', 'giant', 60, 'whisperwood', 'She only wants to sit on something bright. She is bigger than she remembers.', { speed: 2600, style: 'magic', def: [1.1, 1.1, 1.2], ab: [every(4, 'dust', 'Wing Dust', 'You miss more often for a while', { hit: 0.9, status: ['blind', 18, 7] }), every(5, 'eyes', 'All Four Eyes', 'Opens her wings, then hits for 200%', { hit: 2, windup: 1900 })] }, [loot('casket_1', 6), loot('casket_2', 22)], { title: 'the Moth at the World’s Window', respawn: 20, lore: 'When the stars went out she lost her way home. She has been trying every lamp since.', tips: ['Brace when the wings open.', 'She means no harm. Tell that to the lamp.'] }),
+]
+for (const m of GIANTS) MONSTER[m.id] = m
+/** the clan boss has its own page and is not in the list of dungeons */
+export const GIANT_FIGHT: Dungeon = { id: 'giant', name: 'The Clan Giant', region: 'highlands', level: 60, desc: 'One giant a week, for a whole clan to wear down.', waves: [], chest: [], xp: 0, giant: true }
+DUNGEON[GIANT_FIGHT.id] = GIANT_FIGHT
+/** the server deals giants and events by the week, counting from this Monday */
+export const WEEK_ONE = Date.UTC(2026, 11, 28)
+export const weekNo = (ms: number) => Math.floor((ms - WEEK_ONE) / 604_800_000)
+
+// ---------------------------------------------------------------- world events
+export interface WorldEvent { name: string; region: string; icon: string; line: string; does: string; skills: SkillId[]; go: [string, string?]; parts: [string, string, string, string] }
+/** in the server's order; a quarter of the way there, and half, and so on, a little more is told */
+export const EVENTS: WorldEvent[] = [
+  { name: 'Light Every Beacon', region: 'frostveil', icon: 'skills/firemaking', line: 'There are ninety beacons between here and the ice, and nobody has lit one since the stars went out.', does: 'Every tree felled and every fire lit, by anybody, counts.', skills: ['woodcutting', 'firemaking'], go: ['skill', 'firemaking'], parts: ['The first beacon caught. Somebody a long way off waved a torch about, and then fell over.', 'You can see eleven from the mill now. Hob has counted them twice, out loud.', 'A line of lights goes all the way to Frostveil. Ships are using it. So are geese.', 'Ninety. From high up it looks like somebody drew a road on the dark and meant it.'] },
+  { name: 'The Long Night at the Gate', region: 'barrows', icon: 'items/steel_sword', line: 'Everything that sleeps in the barrows has woken up at once, and it is walking this way.', does: 'Every creature beaten, by anybody, counts.', skills: [], go: ['combat'], parts: ['The first wave broke on the ditch. The ditch was Bram’s idea. He has mentioned it.', 'They are coming slower now. One of them stopped to look at the flowers.', 'Captain Hale has sat down. Captain Hale has never been seen sitting down.', 'It is morning. They have gone back to bed, and somebody has tucked them in.'] },
+  { name: 'The Empty Larders', region: 'coast', icon: 'skills/fishing', line: 'The snow came early on the coast and the barrels are down to the bottom. Three towns are sharing one ham.', does: 'Every fish caught, meal cooked and beast tracked, by anybody, counts.', skills: ['fishing', 'cooking', 'hunter'], go: ['skill', 'fishing'], parts: ['The first carts are in. The ham has been retired with honours.', 'There is soup. There is a queue for the soup, and singing in the queue.', 'Tilda Saltmarrow has a second helping, and is pretending that it is her first.', 'The larders will not shut. This is now the problem, and everybody is very happy about it.'] },
+  { name: 'A Window for the Sky', region: 'skyreach', icon: 'skills/glassblowing', line: 'The observatory lost its great window four hundred years ago. It rains on the astronomers.', does: 'Everything blown, watched or enchanted, by anybody, counts.', skills: ['glassblowing', 'stargazing', 'enchanting'], go: ['skill', 'glassblowing'], parts: ['One pane is in. Wenna has already bumped into it.', 'Half the sky is dry. The astronomers take turns.', 'It hums when the wind blows. It is humming something that nobody taught it.', 'The last pane went in at midnight, and every star that you have ever mended was in it.'] },
+  { name: 'The Bridge That Was Two Halves', region: 'highlands', icon: 'skills/construction', line: 'There is a very good bridge over the gorge, apart from the middle.', does: 'Everything mined, smithed or built, by anybody, counts.', skills: ['mining', 'smithing', 'construction'], go: ['skill', 'mining'], parts: ['You can stand on the end of it, if you do not look down. Dorrit looked down.', 'The two halves can hear each other. They are arguing about whose fault it was.', 'Somebody threw a rope across, and somebody caught it. There was a cheer from both sides.', 'A goat walked over first. It did not say thank you. It is a historic goat.'] },
+  { name: 'What the Tide Took', region: 'sunkenreach', icon: 'skills/diving', line: 'A bell is ringing under the sea, in the pattern that means help.', does: 'Everything sailed, dived for or tinkered with, by anybody, counts.', skills: ['sailing', 'diving', 'tinkering'], go: ['skill', 'sailing'], parts: ['The divers found the rope. Something on the other end gave it a tug.', 'There is air down there, and lamps, and a very old choir who thought that it was still Tuesday.', 'They are coming up nine at a time. They would like to know who won.', 'The last one up was the bell ringer. She rang it once more, from the boat, for the look of the thing.'] },
+  { name: 'The Great Picnic', region: 'verdant', icon: 'skills/foraging', line: 'Every kingdom is invited. Nobody has thought about how many sandwiches that is.', does: 'Everything foraged, every hive and every herd tended, by anybody, counts.', skills: ['foraging', 'beekeeping', 'ranching'], go: ['skill', 'foraging'], parts: ['The blankets are down. An ant has sent word to the others.', 'Four kings have turned up. They have been given the wobbly table.', 'There are honey cakes as far as the river. The bees are watching, to see who is grateful.', 'It went dark and no one went home. Somebody has found a fiddle.'] },
+  { name: 'The Blank on the Map', region: 'sunscar', icon: 'skills/cartography', line: 'There is a white patch on every map ever drawn, in the same place, and it is getting bigger.', does: 'Every map drawn, thing sewn and page written, by anybody, counts.', skills: ['cartography', 'tailoring', 'inscription'], go: ['skill', 'cartography'], parts: ['Isolde drew a tree at the edge of it. In the morning there was a tree.', 'So everybody is drawing now. There is a hill, and a stream, and a cow with five legs.', 'The cow has been corrected. It is not pleased.', 'It is a whole valley, and there is a gate, and on the gate it says: thank you, it was very quiet in here.'] },
+  { name: 'Leave the Gate Open', region: 'whisperwood', icon: 'skills/taming', line: 'Something has frightened every wild thing out of the wood, and they are standing about in the lanes with nowhere to go.', does: 'Every beast befriended and every spirit called, by anybody, counts.', skills: ['taming', 'summoning'], go: ['skill', 'taming'], parts: ['The owls have taken the church. The vicar says that the attendance is much better.', 'There is a stag in the bakery. He is very polite. He has queued.', 'Bracken has walked into the wood on their own, and the wood has not said anything back yet.', 'They went home in a line, two by two, and the last one shut the gate behind it.'] },
+  { name: 'Sing the Mountain Awake', region: 'copperfang', icon: 'skills/minstrelsy', line: 'The mountain used to hum. The old miners set their clocks by it. It stopped the night that the stars did.', does: 'Every song played, barrel brewed and pocket picked, by anybody, counts. The mountain likes a bit of life.', skills: ['minstrelsy', 'brewing', 'thieving'], go: ['skill', 'minstrelsy'], parts: ['Finch played it three chords. A pebble rolled down and stopped at Finch’s foot.', 'There are forty fiddles on the north side. Somebody’s watch has come back, with an apology.', 'You can feel it in the soles of your boots now. It is a bit flat. No one likes to say so.', 'It hummed. One long low note, all night. Every clock in Copperfang is right.'] },
+]
+/** what everybody learns faster by, for a while after an event is finished */
+export const BOON = 5
+/** what is in a shared chest: how good, how many, and the gold beside it */
+export const CHESTS: Record<number, [casket: string, n: number]> = { 1: ['casket_1', 2], 2: ['casket_2', 1], 3: ['casket_3', 1], 4: ['casket_4', 1], 5: ['casket_4', 2] }

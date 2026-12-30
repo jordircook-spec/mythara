@@ -29,6 +29,12 @@ The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](pr
   <img src="docs/readme/7-sky.jpg" width="24%" alt="A constellation being put back, star by star">
 </p>
 <p>
+  <img src="docs/readme/13-clan.jpg" width="24%" alt="A clan's three tasks for the day, done together">
+  <img src="docs/readme/14-giant.jpg" width="24%" alt="Mossback, the Walking Village, a giant for the whole clan">
+  <img src="docs/readme/15-event.jpg" width="24%" alt="A world event: one goal for everybody who plays">
+  <img src="docs/readme/16-race.jpg" width="24%" alt="Two friends racing at one skill for a day">
+</p>
+<p>
   <img src="docs/readme/8-plan.jpg" width="24%" alt="A plan: every step to a Celestial Longsword, worked out">
   <img src="docs/readme/4-bank.jpg" width="24%" alt="A full bank">
   <img src="docs/readme/5-quest.jpg" width="24%" alt="A quest from Elder Ottoline">
@@ -38,21 +44,23 @@ The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](pr
 ## The game
 
 - **Pick something and let it run.** Every activity repeats by itself, up to 12 hours with the game closed and longer as you unlock more. Being away earns exactly what watching would.
-- **37 skills to 99, then on to 200.** Mining, smithing, beekeeping, sailing, stargazing, minstrelsy. They feed each other: ore becomes bars, bars become blades, blades open the next valley. Reach 99 and the skill's cape is yours. Every level past it is a permanent bonus.
-- **37 weapons at level 200.** One for each skill, with its own look, power and special attack. An axe that grew. A ship's anchor. A quill.
+- **39 skills to 99, then on to 200.** Mining, smithing, beekeeping, sailing, taming, summoning. They feed each other: ore becomes bars, bars become blades, blades open the next valley. Reach 99 and the skill's cape is yours. Every level past it is a permanent bonus. Or start the skill again, and be better at it for good.
+- **39 weapons at level 200.** One for each skill, with its own look, power and special attack. An axe that grew. A ship's anchor. A quill.
 
-  <img src="docs/readme/legends.jpg" width="100%" alt="The 37 weapons, one for each skill at level 200">
+  <img src="docs/readme/legends.jpg" width="100%" alt="The 39 weapons, one for each skill at level 200">
 
-- **161 quests.** Every one written by hand, and everybody has something to say. Some of it is even useful.
+- **169 quests.** Every one written by hand, and everybody has something to say. Some of it is even useful.
 - **Raise nine kingdoms.** They were forgotten, not destroyed. Put each one back a piece at a time, 81 great works in all, and each finished kingdom gives you something for good.
 - **Real fights.** 91 creatures and 21 bosses with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself.
 - **The Great Hunt.** A new beast every week, and every rank you beat makes the next one stronger. It has no top.
 - **The Fairground.** Eight games to play with your own hands, from Hook a Duck to Hens on the Roof, and a stall to spend the tickets at.
 - **A ship of your own.** Ten voyages, four parts to improve, and a log nobody else may read.
 - **Four guilds, twelve festivals, one long table.** Jobs that change, a calendar that turns, and guests who come for supper.
-- **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look and your scores are sent, and leaving deletes them.
-- **Mastery beyond the skill.** All 686 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
-- **Rare drops, logged.** 835 things to find: 760 in the item log, 38 capes and the 37 weapons above. There is also a boss log, relic sets, a bestiary and 46 pets. The odds are always shown.
+- **Clans.** Start one, give your friends the code, and share three tasks every 24 hours. Everybody's work adds up, and everybody who helped gets a chest. A giant comes every week for the whole clan to wear down, and a hall takes months to build. Miss a day and you miss that chest, nothing more.
+- **Friend races and world events.** One skill, one day, and whoever learns the most. And one goal a week for everybody who plays.
+- **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look, your scores and what you do for your clan are sent, and leaving deletes them.
+- **Mastery beyond the skill.** All 720 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
+- **Rare drops, logged.** 867 things to find: 788 in the item log, 40 capes and the 39 weapons above. There is also a boss log, relic sets, a bestiary and 48 pets. The odds are always shown.
 - **A world to open.** 18 regions, 54 hidden places, 12 dungeons and an endless stair.
 - **Mend the sky.** Stars fall while your hero works. Put them back, one at a time, and finish twelve constellations. Each one is a lasting bonus.
 - **Want it? Plan it.** Choose anything you can make and the game works out every step, from the ore in the ground, then does them all.
@@ -80,6 +88,8 @@ npm run test:offline   # opens the game, takes the connection away, and opens it
 npm run test:moments   # checks the big cards can be seen on phones, tablets and computers
 npm run test:hiscores  # the Hi Scores rules, against a real database (needs PostgreSQL)
 npm run test:scores    # the Hi Scores pages, in a real browser
+npm run test:clans     # the clan, race and world event rules, against the same kind of database
+npm run test:together  # two phones in one clan, in a real browser
 npm run test:phone     # the iPhone version, with a pretend App Store
 npm run test:desktop   # the Steam version, in its own window
 npm run validate       # checks every table for broken references and missing pictures

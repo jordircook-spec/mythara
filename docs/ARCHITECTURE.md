@@ -61,7 +61,11 @@ An `id` is permanent and never shown: saves and picture files are filed under it
 
 ## Hi Scores
 
-`server/hiscores.sql` is the whole server: three tables nobody can touch, and seven functions the game may call. They check names, give each hero a secret key of their own, and refuse more experience than there was time for. `src/engine/online.ts` decides when to send and what to do when nobody answers; the game never waits for it. [Setting it up and what is kept](HISCORES.md).
+`server/hiscores.sql` is the scoreboard: three tables nobody can touch, and seven functions the game may call. They check names, give each hero a secret key of their own, and refuse more experience than there was time for. `src/engine/online.ts` decides when to send and what to do when nobody answers; the game never waits for it. [Setting it up and what is kept](HISCORES.md).
+
+## Clans, races and world events
+
+`server/clans.sql` adds these beside the Hi Scores. The game sends its lifetime counters with its scores (`counters` in `src/engine/clan.ts`); the database works out what has been done since last time, caps it by the time that has passed, and shares it out to the hero's clan tasks, giant, races and the event of the week. It answers with everything the pages show, chests included, and the save remembers which chests were opened. `src/ui/together.ts` holds the last answer and asks again every few minutes. `src/data/clans.ts` has the words, rooms, giants and events, and `tests/clans.mjs` fails if the two lists ever differ.
 
 ## Towards multiplayer
 

@@ -23,6 +23,8 @@ import { plan } from './plan'
 import { kingdomsWhole, laurels, laurelsTotal, pagesDone, roadMods, turnPage, worksTotal } from './road'
 import { fillJobs, home, medalsOf, notesTotal, placeMods, rankNo, tableMods } from './places'
 import { GUILDS } from '../data/guilds'
+import '../data/clans'
+import { clanMods } from './clan'
 import { DAWNS, DAWN_GIFT, dawnMods } from '../data/road'
 import { VOYAGE } from '../data/harbour'
 
@@ -229,6 +231,7 @@ export class Game {
     for (let i = skyAt(s.sky.lit).done; i-- > 0;) add(SKY[i].mods)
     placeMods(this, add)
     roadMods(this, add)
+    clanMods(this, add)
     tableMods(this, add, m['sigil.power'] ?? 0)
     return (this.bag = m)
   }
@@ -651,6 +654,7 @@ export class Game {
     if (task.kind === 'dungeon') {
       const d = DUNGEON[task.id]
       if (!this.meets(d.req)) return no(this.lacks(d.req).join(', '))
+      if (d.giant && !this.s.clan) return no('Join a clan first')
       if (d.key && !this.has(d.key)) return no(`You need a ${ITEMS[d.key].name}`)
     } else {
       const m = MONSTER[task.id]
@@ -1329,6 +1333,7 @@ export class Game {
   private stepSize(left: number): number {
     const s = this.s
     let n = Math.min(left, 60_000)
+    if (s.boon > s.clock) n = Math.min(n, Math.max(1, s.boon - s.clock))
     for (const b of s.buffs) n = Math.min(n, Math.max(1, b.left))
     if (s.hearth.left > 0) n = Math.min(n, Math.max(1, s.hearth.left))
     const t = s.task
@@ -1349,6 +1354,7 @@ export class Game {
   private tick(ms: number) {
     const s = this.s
     s.clock += ms
+    if (s.boon && s.clock >= s.boon) { s.boon = 0; this.dirty() }
     this.stat('playMs', ms)
     for (const id of s.petOut) if (id in s.pets && s.task) s.pets[id] += (ms / 1000) * (1 + this.mod('pet.xp') / 100)
     if (s.hearth.left > 0) s.hearth.left = Math.max(0, s.hearth.left - ms)
@@ -1410,6 +1416,7 @@ export class Game {
     this.tally = t
     this.advance(sim)
     this.s.clock += ms - sim
+    if (this.s.boon && this.s.clock >= this.s.boon) { this.s.boon = 0; this.dirty() }
     this.tally = null
     for (const id of was) { const x = this.plotState(id)!; if (x.ready || x.sick) t.ready.push(x.sick ? `${x.crop.name} fell ill` : `${x.crop.name} ready to harvest`) }
     this.s.expeditions.forEach((x, i) => { if (!exp[i] && this.expeditionReady(i)) t.ready.push(`${EXPEDITION[x.id].name} has returned`) })

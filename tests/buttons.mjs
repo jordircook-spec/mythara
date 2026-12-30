@@ -8,14 +8,30 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { preview } from 'vite'
+import { tsImport } from 'tsx/esm/api'
+import { postgres, rest } from './pg.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
 
 const SKILLS = 'woodcutting mining fishing foraging hunter archaeology farming thieving cartography firemaking cooking smithing fletching crafting herblore runecrafting construction attack strength defence hitpoints ranged magic beekeeping ranching diving stargazing sailing tailoring brewing glassblowing enchanting tinkering inscription minstrelsy taming summoning prayer slayer'.split(' ')
-const PAGES = ['home', 'kingdoms', 'kingdoms-winnow', 'kingdoms-the_forty', 'kingdoms-aurelion', 'harbour', 'guilds', 'guilds-explorers', 'bestiary', 'table', 'almanac', 'hunt', 'fair', ...['bell', 'ducks', 'cups', 'cards', 'tune', 'goblins', 'eggs', 'glass'].map((x) => `fair-${x}`), 'shops-guildstore', 'shops-prizes', 'sky', 'sky-letters', 'skills', 'combat', 'combat-bosses', 'combat-spells', 'combat-prayers', 'quests', 'inventory', 'equipment', 'bank', 'shops', 'shops-upgrades', 'shops-hale', 'world', 'region-hearthmere', 'region-gallowmoor', 'region-rift', 'dungeons', 'dungeons-expeditions', 'season', 'achievements', 'collections', 'collections-items', 'collections-bosses', 'collections-relics', 'collections-legends', 'pets', 'character', 'character-talents', 'character-house', 'options', ...SKILLS.map((s) => `skill-${s}`)]
+const PAGES = ['home', 'kingdoms', 'kingdoms-winnow', 'kingdoms-the_forty', 'kingdoms-aurelion', 'harbour', 'guilds', 'guilds-explorers', 'bestiary', 'table', 'almanac', 'hunt', 'fair', ...['bell', 'ducks', 'cups', 'cards', 'tune', 'goblins', 'eggs', 'glass'].map((x) => `fair-${x}`), 'shops-guildstore', 'shops-prizes', 'sky', 'sky-letters', 'skills', 'combat', 'combat-bosses', 'combat-spells', 'combat-prayers', 'quests', 'inventory', 'equipment', 'bank', 'shops', 'shops-upgrades', 'shops-hale', 'world', 'region-hearthmere', 'region-gallowmoor', 'region-rift', 'dungeons', 'dungeons-expeditions', 'season', 'achievements', 'collections', 'collections-items', 'collections-bosses', 'collections-relics', 'collections-legends', 'pets', 'character', 'character-talents', 'character-house', 'options', 'scores', 'clan', 'clan-boss', 'clan-hall', 'clan-members', 'clan-table', 'races', 'event', ...SKILLS.map((s) => `skill-${s}`)]
 const only = process.argv[2] ? new RegExp(process.argv[2]) : /./
 const dir = mkdtempSync(join(tmpdir(), 'starmend-'))
 execFileSync('npx', ['tsx', 'tools/saves.ts', dir])
 const save = readFileSync(join(dir, `${process.env.SAVE ?? 'mid'}.txt`), 'utf8')
+// the pages with other people in them get a scorekeeper on this machine, and a hero with a clan, a friend, a race to answer and a chest to open; every other page has none
+const SHARED = /^(scores|clan|races|event)/
+const { pack, unpack } = await tsImport('../src/engine/save.ts', import.meta.url)
+const db = PAGES.some((p) => SHARED.test(p) && only.test(p)) ? await postgres({ clock: true }) : null, api = db && (await rest(db))
+let heroes = 0
+async function company() {
+  const n = ++heroes, me = `me-${n}-`.padEnd(32, 'k'), pal = `pal-${n}-`.padEnd(32, 'k'), s = unpack(save), did = { 'did:mining': 0, kills: 0, 'did:woodcutting': 0, 'did:firemaking': 0 }
+  await db.rpc('join_hiscores', { key: me, name: `Wren ${n}` }); await db.rpc('join_hiscores', { key: pal, name: `Pip ${n}` })
+  const c = await db.rpc('make_clan', { key: me, name: `Lanterns ${n}`, badge: n % 24, colour: n % 12 }); await db.rpc('join_clan', { key: pal, code: c.clan.code })
+  for (const key of [me, pal]) await db.rpc('together', { key, sent: { xp: s.xp, more: {}, did } })
+  await db.rpc('ask_race', { key: pal, name: `Wren ${n}`, skill: 'mining' })
+  s.scores = { key: me, name: `Wren ${n}`, friends: [`Pip ${n}`] }; s.bank.pine_logs = 900; if (!s.order.includes('pine_logs')) s.order.push('pine_logs')
+  return pack(s)
+}
 const server = await preview({ preview: { port: 4199, strictPort: false }, logLevel: 'silent' })
 const url = server.resolvedUrls.local[0]
 const browser = await chromium.launch()
@@ -29,13 +45,14 @@ const sign = () => {
 }
 async function crawl(page, size) {
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: size, isMobile: size.width < 800, hasTouch: size.width < 800, reducedMotion: 'reduce' })
-  await context.addInitScript((t) => { if (location.protocol.startsWith('http')) localStorage.setItem('starmend.save', t) }, save)
+  const shared = SHARED.test(page)
+  await context.addInitScript(([t, o]) => { if (!location.protocol.startsWith('http')) return; localStorage.setItem('starmend.save', t); globalThis.starmendScores = o }, [shared ? await company() : save, shared ? { url: api.url, key: 'sb_publishable_test' } : { url: '', key: '' }])
   const p = await context.newPage()
   const errs = []
   p.on('pageerror', (e) => errs.push(e.message))
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()) })
   const back = async (all) => { await p.keyboard.press('Escape'); await p.evaluate((h) => { location.hash = h }, page); await p.waitForTimeout(40); if (await p.locator('.veil').count() || (await p.locator('#main button').count()) !== all) await fresh() }
-  const fresh = async () => { await p.goto('about:blank'); await p.goto(`${url}#${page}`); await p.waitForSelector('#main'); await p.waitForTimeout(60) }
+  const fresh = async () => { await p.goto('about:blank'); await p.goto(`${url}#${page}`); await p.waitForSelector('#main'); await p.waitForTimeout(shared ? 500 : 60) }
   const press = async (where, i) => {
     const b = p.locator(where).nth(i)
     if (!(await b.isVisible().catch(() => false)) || (await b.isDisabled())) return
@@ -74,9 +91,10 @@ async function crawl(page, size) {
   await context.close()
 }
 const jobs = PAGES.filter((p) => only.test(p)).flatMap((p) => [[p, { width: 390, height: 844 }], ...(['home', 'skill-mining', 'combat', 'bank'].includes(p) ? [[p, { width: 1360, height: 860 }]] : [])])
-await Promise.all(Array.from({ length: 4 }, async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await crawl(...j) }))
+await Promise.all(Array.from({ length: 8 }, async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await crawl(...j) }))
 await browser.close()
 await server.close()
+await api?.stop(); await db?.stop()
 console.log(`${pressed} buttons pressed on ${PAGES.filter((p) => only.test(p)).length} pages`)
 if (bad.length) { console.log([...new Set(bad)].join('\n')); process.exit(1) }
 console.log('every one of them did something, and nothing broke')

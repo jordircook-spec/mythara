@@ -293,6 +293,8 @@ export interface Dungeon {
   endless?: boolean
   /** the weekly great beast, at ranks without end */
   hunt?: boolean
+  /** the clan's weekly giant, as strong as whoever is fighting it, over and over */
+  giant?: boolean
 }
 export interface Expedition {
   id: string

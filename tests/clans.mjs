@@ -27,6 +27,11 @@ try {
   const stats = [...ALL, ...JSON.parse(await one('select json_agg(s) from public.ev_kinds() k, unnest(k.stats) s'))]
   check('everything a clan or the world can be asked for is a skill in the game', stats.every((s) => !s.startsWith('did:') || skills.SKILL_IDS.includes(s.slice(4))), stats.filter((s) => s.startsWith('did:') && !skills.SKILL_IDS.includes(s.slice(4))))
   check('and has a least time it can take', +(await one("select count(*) from (select stat from public.cl_pool() union all select unnest(stats) from public.ev_kinds() union all select 'blows') x where public.cl_seconds(x.stat) is null")) === 0)
+  const game = await import('tsx/esm/api').then((x) => x.tsImport('../src/data/clans.ts', import.meta.url))
+  check('the game has words for all of it', stats.every((s) => s in game.COUNTED && game.taskOf(s).icon !== 'items/scroll'), stats.filter((s) => !(s in game.COUNTED) || game.taskOf(s).icon === 'items/scroll'))
+  const kinds = JSON.parse(await one('select json_agg(k.stats) from public.ev_kinds() k'))
+  check('the world events are the same ones, in the same order', kinds.length === game.EVENTS.length && kinds.every((k, i) => (game.EVENTS[i].skills.length ? game.EVENTS[i].skills.map((x) => `did:${x}`) : ['kills']).sort().join() === [...k].sort().join()), kinds)
+  check('so are the rooms of the hall, and what they cost', JSON.parse(await one('select to_json(public.cl_rooms())')).join() === game.HALL.map((r) => r.id).join() && (await one("select string_agg(public.cl_cost(l)::text, ',' order by l) from generate_series(0, 4) l")) === game.HALL_COST.join())
   check('nothing else is counted', (await one("select public.cl_seconds('gold') is null and public.cl_seconds('did:attack') is null")) === 't')
 
   await monday()

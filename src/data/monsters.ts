@@ -11,17 +11,19 @@ interface O {
   hp?: number; hit?: number; acc?: number; def?: [number, number, number]; speed?: number; style?: Style; weak?: Style; element?: Monster['element']
   ab?: Ability[]; gold?: number; slayer?: number; req?: Requirement; art?: string
 }
-function mob(id: string, name: string, family: string, level: number, region: string, desc: string, o: O, drops: Drop[], boss?: BossInfo) {
+/** one creature from its level and a few multipliers */
+export function build(id: string, name: string, family: string, level: number, region: string, desc: string, o: O, drops: Drop[], boss?: BossInfo): Monster {
   const [dm, dr, dg] = o.def ?? [1, 1, 1]
   const p = power(level) * 0.5
   const g = mobGold(level) * (o.gold ?? 1)
-  MONSTERS.push({
+  return {
     id, name, family, level, region, desc, art: o.art ?? `monsters/${id}`,
     hp: Math.round(mobHp(level) * (o.hp ?? 1)), hit: Math.round(mobHit(level) * (o.hit ?? 1)), acc: Math.round((power(level) * 1.2 + 6) * (o.acc ?? 1)), speed: o.speed ?? 2600, style: o.style ?? 'melee',
     def: [Math.round(p * dm), Math.round(p * dr), Math.round(p * dg)], weak: o.weak, element: o.element, abilities: o.ab, slayer: o.slayer, req: o.req,
     gold: g < 1 ? [0, 0] : [Math.round(g * 0.6), Math.round(g * 1.4)], drops, boss,
-  })
+  }
 }
+const mob = (...x: Parameters<typeof build>) => { MONSTERS.push(build(...x)) }
 const d = (item: string, odds = 1, min = 1, max = min): Drop => ({ item, min, max, odds, rare: odds >= 80 })
 const U = (item: string, odds: number): Drop => ({ item, min: 1, max: 1, odds, rare: true })
 const gear = (metal: string, odds = 60): Drop[] => ['sword', 'helm', 'platelegs', 'battleaxe', 'shield'].map((k) => ({ item: `${metal}_${k}`, min: 1, max: 1, odds: odds * 4, rare: odds * 4 >= 80 }))

@@ -7,11 +7,14 @@ import { PETS } from '../data/meta'
 import { beastPct } from './places'
 import type { Ability, Equip, Monster, SkillId, Spell, StatusId, Style, WeaponKind, WeaponSpecial } from './types'
 import { OMENS } from '../data/road'
+import { GIANTS } from '../data/clans'
 import { huntFoe, huntTop, huntWon } from './road'
+import { giantFoe } from './clan'
 import type { Game } from './game'
 import { SLOTS } from './game'
 import type { Foe, Fight, Stance, StatusMap } from './state'
 
+const GIANT_IDS = Object.fromEntries(GIANTS.map((m) => [m.id, 1]))
 export const STANCES: Record<Style, { id: Stance; name: string; text: string }[]> = {
   melee: [{ id: 'accurate', name: 'Accurate', text: 'Trains Attack. More accurate' }, { id: 'aggressive', name: 'Aggressive', text: 'Trains Strength. Hits harder' }, { id: 'defensive', name: 'Defensive', text: 'Trains Defence. Harder to hit' }, { id: 'balanced', name: 'Balanced', text: 'Trains all three equally' }],
   ranged: [{ id: 'accurate', name: 'Accurate', text: 'Trains Ranged. More accurate' }, { id: 'rapid', name: 'Rapid', text: 'Trains Ranged. 12% faster' }, { id: 'longrange', name: 'Longrange', text: 'Trains Ranged and Defence. Harder to hit' }],
@@ -131,6 +134,7 @@ export function foeFor(g: Game): { id: string; scale: number; level: number; hp:
     const base = big ? BOSSES[Math.min(BOSSES.length - 1, Math.round(f.floor / 10) - 1)] : MONSTER[d.waves[Math.min(d.waves.length - 1, Math.floor((f.floor - 1) / 4) + (f.floor % 2))]]
     return { id: base.id, scale: mobHit(L) / mobHit(base.level), level: L, hp: Math.round(mobHp(L) * (big ? 3.4 : 1.15)) }
   }
+  if (f.dungeon && DUNGEON[f.dungeon].giant) return giantFoe(g)
   const id = f.dungeon ? DUNGEON[f.dungeon].waves[f.wave!] : t.id
   const m = MONSTER[id]
   return { id, scale: 1, level: m.level, hp: m.hp }
@@ -424,7 +428,7 @@ function slain(g: Game) {
   const before = f.loot.length
   void before
   const got: { item: string; n: number }[] = []
-  if (m.gold[1]) g.earn(g.rng.int(...m.gold) * (f.floor ? foe.scale : 1), 'gold.monster')
+  if (m.gold[1]) g.earn(g.rng.int(...m.gold) * (f.floor || foe.id in GIANT_IDS ? foe.scale : 1), 'gold.monster')
   g.rollDrops(m.drops, 0, got)
   for (const x of got) { const l = f.loot.find((y) => y.id === x.item); if (l) l.n += x.n; else f.loot.unshift({ id: x.item, n: x.n }) }
   if (f.loot.length > 30) f.loot.length = 30
@@ -458,6 +462,7 @@ function slain(g: Game) {
   }
   if (f.dungeon) {
     const d = DUNGEON[f.dungeon]
+    if (d.giant) { g.stat('blows'); if (!s.clan) { g.next('You are not in a clan any more'); return } pause(f, 2600); return }
     if (++f.wave! < d.waves.length) { pause(f, 1500); return }
     clearDungeon(g)
     return

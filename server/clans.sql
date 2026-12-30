@@ -137,12 +137,23 @@ create table if not exists public.ra_races (
 create index if not exists ra_asker on public.ra_races (asker, made);
 create index if not exists ra_asked on public.ra_races (asked, made);
 
-do $$ declare t text; begin
-  foreach t in array array['cl_clans','cl_members','cl_out','cl_heroes','cl_tasks','cl_help','cl_bosses','cl_blows','cl_points','cl_hall','cl_loads','cl_reports','ev_events','ev_help','ra_races'] loop
-    execute format('alter table public.%I enable row level security', t);
-    execute format('revoke all on public.%I from anon, authenticated', t);
-  end loop;
-end $$;
+-- nobody reads or writes these but the functions below
+alter table public.cl_clans enable row level security;
+alter table public.cl_members enable row level security;
+alter table public.cl_out enable row level security;
+alter table public.cl_heroes enable row level security;
+alter table public.cl_tasks enable row level security;
+alter table public.cl_help enable row level security;
+alter table public.cl_bosses enable row level security;
+alter table public.cl_blows enable row level security;
+alter table public.cl_points enable row level security;
+alter table public.cl_hall enable row level security;
+alter table public.cl_loads enable row level security;
+alter table public.cl_reports enable row level security;
+alter table public.ev_events enable row level security;
+alter table public.ev_help enable row level security;
+alter table public.ra_races enable row level security;
+revoke all on public.cl_clans, public.cl_members, public.cl_out, public.cl_heroes, public.cl_tasks, public.cl_help, public.cl_bosses, public.cl_blows, public.cl_points, public.cl_hall, public.cl_loads, public.cl_reports, public.ev_events, public.ev_help, public.ra_races from anon, authenticated;
 
 -- ---------------------------------------------------------------- the clock and the lists
 create or replace function public.cl_now() returns timestamptz language sql stable set search_path = '' as $$ select now() $$;
@@ -443,8 +454,7 @@ begin
   end if;
   return null;
 end $$;
-drop trigger if exists cl_after on public.cl_members;
-create trigger cl_after after delete on public.cl_members for each row execute function public.cl_after();
+create or replace trigger cl_after after delete on public.cl_members for each row execute function public.cl_after();
 
 -- the leader's drawer: {"badge": 3, "colour": 2, "open": true, "name": "...", "code": true, "out": "name", "leader": "name"}
 create or replace function public.change_clan(key text, change jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$

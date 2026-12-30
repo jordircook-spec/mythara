@@ -1,13 +1,23 @@
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import preact from '@preact/preset-vite'
 import { defineConfig, type Plugin } from 'vite'
+import { HISCORES } from './src/data/online.ts'
 
+/** the page that puts the online part into the database: both files from server/ joined together, with a button to copy them */
+const setup = (): Plugin => { let dist = 'dist'; return {
+  name: 'setup', apply: 'build', configResolved(c) { dist = c.build.outDir },
+  closeBundle() {
+    const sql = ['hiscores', 'clans'].map((f) => readFileSync(`server/${f}.sql`, 'utf8')).join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    mkdirSync(`${dist}/setup`, { recursive: true })
+    writeFileSync(`${dist}/setup/index.html`, readFileSync('server/setup.html', 'utf8').replace('__SQL__', () => sql).replace('__URL__', HISCORES.url).replace('__KEY__', HISCORES.key).replace('__PROJECT__', new URL(HISCORES.url).hostname.split('.')[0]))
+  },
+} }
 /** after a build, writes sw.js with the list of files to keep for playing without a signal */
 const offline = (): Plugin => { let dist = 'dist'; return {
   name: 'offline', apply: 'build', configResolved(c) { dist = c.build.outDir },
   closeBundle() {
-    const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.slice(dist.length + 1)).filter((f) => f !== 'sw.js' && f !== 'share.jpg' && !f.startsWith('.')).sort()
+    const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.slice(dist.length + 1)).filter((f) => f !== 'sw.js' && f !== 'share.jpg' && !f.startsWith('.') && !f.startsWith('setup/')).sort()
     const sum = createHash('sha256'); for (const f of files) sum.update(f).update(readFileSync(`${dist}/${f}`))
     const core = files.filter((f) => /^(index\.html|assets\/.*\.(js|css)|assets\/.*latin-\d.*woff2|manifest)/.test(f)).map((f) => (f === 'index.html' ? './' : `./${f}`))
     const rest = files.map((f) => `./${f}`).filter((f) => f !== './index.html' && !core.includes(f))
@@ -19,6 +29,6 @@ export default defineConfig(({ mode }) => ({
   base: './',
   // phone: the iPhone app. phone-try: the same, with a pretend App Store, for testing in a browser. desktop: the Steam version. Anything else has none of that code.
   define: { __DESK__: mode === 'desktop', __PHONE__: mode.startsWith('phone'), __TRY__: mode === 'phone-try' },
-  plugins: [preact(), mode.startsWith('phone') || mode === 'desktop' ? null : offline()],
+  plugins: [preact(), mode.startsWith('phone') || mode === 'desktop' ? null : [setup(), offline()]],
   build: { outDir: mode === 'desktop' ? 'dist-desktop' : mode === 'phone' ? 'dist-phone' : mode === 'phone-try' ? 'dist-try' : 'dist', target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200, modulePreload: false },
 }))

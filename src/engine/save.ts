@@ -12,6 +12,7 @@ import { RANK_COST, SOCKET } from '../data/table'
 import { ITEMS } from '../data/items'
 import '../data/capes'
 import '../data/legends'
+import { BADGES, COLOURS, HALL_COST, HALL_ROOM } from '../data/clans'
 import { ACHIEVEMENT, PET, ROOM, TALENT } from '../data/meta'
 import { LETTER } from '../data/letters'
 import { MONSTER } from '../data/monsters'
@@ -123,6 +124,13 @@ export function repair(raw: unknown): Save {
   const sc = obj(r.scores)
   if (typeof sc.key === 'string' && typeof sc.name === 'string') s.scores = { key: sc.key.slice(0, 80), name: sc.name.slice(0, 16), friends: (Array.isArray(sc.friends) ? sc.friends : []).filter((x): x is string => typeof x === 'string').map((x) => x.slice(0, 16)).slice(0, 49), rank: num(sc.rank, 1, 1e9, 0) || undefined, all: num(sc.all, 1, 1e9, 0) || undefined }
   else delete s.scores
+  const cl = obj(r.clan)
+  s.clan = typeof cl.name === 'string' && typeof cl.id === 'number' ? {
+    id: cl.id, name: cl.name.slice(0, 16), badge: Math.floor(num(cl.badge, 0, BADGES.length - 1, 0)), colour: Math.floor(num(cl.colour, 0, COLOURS.length - 1, 0)),
+    hall: Object.fromEntries(Object.entries(counts(cl.hall, (id) => id in HALL_ROOM, HALL_COST.length)).map(([k, n]) => [k, Math.floor(n)])), ...(cl.crown === 1 && { crown: 1 as const }),
+  } : null
+  s.opened = (Array.isArray(r.opened) ? r.opened : []).filter((x): x is string => typeof x === 'string' && x.length < 60).slice(0, 400)
+  s.boon = num(r.boon, 0, 1e14, 0)
   s.petOut = (Array.isArray(r.petOut) ? (r.petOut as string[]) : []).filter((id) => id in s.pets)
   s.prayers = (Array.isArray(r.prayers) ? (r.prayers as string[]) : []).filter((id) => id in PRAYER).slice(0, 3)
   if (!SPELL[s.spell]?.hit) s.spell = base.spell

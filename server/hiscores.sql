@@ -254,8 +254,7 @@ begin
   update public.hs_scores set shown = not new.hidden where hero = new.id;
   return new;
 end $$;
-drop trigger if exists hs_show on public.hs_heroes;
-create trigger hs_show after update of hidden on public.hs_heroes for each row when (old.hidden is distinct from new.hidden) execute function public.hs_show();
+create or replace trigger hs_show after update of hidden on public.hs_heroes for each row when (old.hidden is distinct from new.hidden) execute function public.hs_show();
 
 -- ---------------------------------------------------------------- who may call what
 revoke execute on all functions in schema public from public;

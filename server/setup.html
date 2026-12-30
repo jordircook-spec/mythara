@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Set up · Starmend</title>
+<meta name="theme-color" content="#0f0d0b" />
+<link rel="icon" href="../icon-64.png" />
+<style>
+body{margin:0;background:#12100d;color:#e9ddc8;font:19px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:36px 20px 80px}
+h1{font:600 2rem/1.15 Georgia,serif;color:#f1d28a;margin:0 0 6px}
+.dim{color:#a99b85}img{width:64px;height:64px;border-radius:14px;margin-bottom:14px}
+ol{list-style:none;margin:26px 0;padding:0;display:grid;gap:14px}
+li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 14px;padding:18px;border:1px solid #3b3026;border-radius:14px;background:#1c1815}
+li>b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#e0b65c;color:#2a1a05;font-size:1.2rem}
+li p{margin:.3em 0}li small{color:#a99b85;font-size:.92rem}
+.go{display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:15px 18px;border:0;border-radius:11px;background:linear-gradient(#f0cf7c,#c08f38);color:#2a1a05;font:700 1.12rem system-ui,-apple-system,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.go:active{filter:brightness(.9)}.go.done{background:linear-gradient(#a8d886,#5f9a42)}
+#said{min-height:1.5em;margin:.7em 0 0;font-weight:600}.ok{color:#a8d886}.no{color:#f0a08c}
+textarea{box-sizing:border-box;width:100%;height:110px;margin-top:8px;background:#0d0b0a;color:#a99b85;border:1px solid #5a4630;border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Menlo,monospace}
+details{margin-top:10px}summary{color:#9fd8ff;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<img src="../icon-180.png" alt="" />
+<h1>Turn on clans</h1>
+<p>This page is for the owner of the game. Four steps, about two minutes. Nobody’s scores are lost.</p>
+<ol>
+  <li><b>1</b><div><p>Press this. It copies some text for you.</p><button class="go" id="copy" type="button">Copy the text</button>
+    <details><summary>It did not copy</summary><small>Press in the box below, hold, choose Select All, then Copy.</small><textarea id="sql" readonly spellcheck="false" aria-label="The text to copy">__SQL__</textarea></details></div></li>
+  <li><b>2</b><div><p>Press this. Supabase opens with a big empty box. Sign in if it asks you to.</p><a class="go" href="https://supabase.com/dashboard/project/__PROJECT__/sql/new" target="_blank" rel="noopener">Open Supabase</a></div></li>
+  <li><b>3</b><div><p>Press inside the big empty box, hold for a second, and choose <strong>Paste</strong>. Then press the green <strong>Run</strong> button.</p><small>If it asks whether you are sure, say yes and run it. When it has worked it says <strong>Success</strong>.</small></div></li>
+  <li><b>4</b><div><p>Come back to this page and press this.</p><button class="go" id="check" type="button">Did it work?</button><p id="said" role="status"></p></div></li>
+</ol>
+<p class="dim">You can do this again whenever you like. It never deletes anything.</p>
+</main>
+<script>
+const url = '__URL__', key = '__KEY__', $ = (id) => document.getElementById(id)
+$('copy').onclick = async () => {
+  const b = $('copy'), t = $('sql')
+  let ok = true
+  try { await navigator.clipboard.writeText(t.value) } catch { t.closest('details').open = true; t.focus(); t.setSelectionRange(0, t.value.length); ok = document.execCommand('copy') }
+  b.textContent = ok ? 'Copied. Now step 2' : 'Copy it by hand from the box below'; b.classList.toggle('done', ok)
+}
+$('check').onclick = async () => {
+  const s = $('said'), say = (c, x) => { s.className = c; s.textContent = x }
+  say('', 'Looking…')
+  try {
+    const r = await fetch(url + '/rest/v1/rpc/open_clans', { method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body: '{}' })
+    if (r.ok) { say('ok', 'Yes! Clans are on. Close your game and open it again.'); $('check').classList.add('done') }
+    else say('no', r.status === 404 ? 'Not yet. Do steps 1, 2 and 3 again, then wait a few seconds and press this once more.' : 'Something else is wrong. Send a picture of this page to Claude. (' + r.status + ')')
+  } catch { say('no', 'Nobody answered. Check that you are online, and press it again.') }
+}
+</script>
+</body>
+</html>

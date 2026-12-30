@@ -4,12 +4,12 @@ Release 1. Counts come from `npm run validate`.
 
 | | In the game | The full plan |
 | --- | --- | --- |
-| Skills | 37, each to level 200 | 42 |
-| Activities | 686 | |
-| Items | 835 | |
+| Skills | 39, each to level 200 | 42 |
+| Activities | 720 | |
+| Items | 867 | |
 | Monsters | 91 | 150 |
-| Bosses | 21 | 20 |
-| Quests | 161 | 100 |
+| Bosses | 21, and 4 clan giants | 20 |
+| Quests | 169 | 100 |
 | Spells | 38 | 60 |
 | Prayers | 15 | |
 | Regions | 18 | 15 |
@@ -21,11 +21,13 @@ Release 1. Counts come from `npm run validate`.
 | Guilds | 4 | |
 | Festivals | 12, one a month | |
 | Shops | 26 | |
-| Achievements | 260 | several hundred |
-| Pets | 46 | |
+| Achievements | 267 | several hundred |
+| Pets | 48 | |
 | House rooms | 10 | |
 | Constellations | 12, with 110 stars | |
 | Letters | 8 | |
+| World events | 10, one a week | |
+| Clan hall rooms | 8, five levels each | |
 
 ## Working
 
@@ -35,7 +37,9 @@ Release 1. Counts come from `npm run validate`.
 - **Fighting.** Three styles with stances, special attacks, status effects, bracing against wind-ups, automatic food, potions, spells, prayers, Slayer contracts, loot, boss times.
 - **Making.** Smithing, cooking, crafting, fletching, herblore, runecrafting, firemaking, construction, tailoring, brewing, glassblowing, enchanting, tinkering, inscription.
 - **The twelve newest skills.** Beekeeping, Ranching, Diving, Stargazing, Sailing, Tailoring, Brewing, Glassblowing, Enchanting, Tinkering, Inscription and Minstrelsy, each with its own things to find and make, mastery, cape, pet and level 200 weapon.
-- **World.** Regions with surveys and hidden places, 161 quests with dialogue, choices and puzzles, shops with history, dungeons, expeditions, farming in real time, treasure maps.
+- **Taming and Summoning.** Beasts to befriend, who bring things home, and spirits who fight at your side. Both have their own cape, pet and level 200 weapon.
+- **Starting again.** A skill at 99 can be begun again, up to five times, for a bonus that stays. Nothing it opened is taken away except harder work in that skill until it is relearned.
+- **World.** Regions with surveys and hidden places, 169 quests with dialogue, choices and puzzles, shops with history, dungeons, expeditions, farming in real time, treasure maps.
 - **Long term.** Collection log, rare drop log, boss log, relics, bestiary, achievements and titles, pets that grow, house, talents, daily and weekly tasks, seasons that reset nothing else.
 - **Kingdoms.** Nine to raise, nine great works each. Each work asks for things from all over the game, and each kingdom finished gives a lasting bonus, a title and a view.
 - **The Great Hunt.** One beast a week, with quirks of its own, and a rank that climbs for as long as you keep beating it. Trophies add up for good.
@@ -44,6 +48,8 @@ Release 1. Counts come from `npm run validate`.
 - **Guilds, the Long Table, the Almanac.** Jobs that change, guests who come for supper, gear sockets with sigils, and a festival every month.
 - **Laurels.** Every 20 million experience past level 200, in any skill, without end.
 - **Hi Scores.** Every player who picks a name has a place overall, this week, in each skill and on nine boards for deeds. The rules are kept by the database, not by the game: see [docs/HISCORES.md](docs/HISCORES.md).
+- **Clans.** Up to twenty friends, a name, a badge and a code. Three tasks every 24 hours, a giant every week, a hall with eight rooms, and a table of clans. The clan's work is counted by the database. There is no chat.
+- **Friend races and world events.** One skill for one day against a friend, and one goal a week for everybody.
 - **The Sky.** A star falls for every half hour of work, watched or not. Stars finish constellations, and each constellation is a lasting bonus. Some fall across the screen and can be caught.
 - **Letters.** One hidden in each of eight regions, found by surveying. They tell the story of the eight who came before.
 - **Plans.** Any item that can be made has *Plan it*: the steps from raw materials, what must be bought, how long it takes, and one button that does them all.
@@ -55,12 +61,13 @@ Release 1. Counts come from `npm run validate`.
 
 ## How it is checked
 
-- `npm test`: 80 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
+- `npm test`: 93 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
 - `npm run test:buttons`: presses the buttons on every page and fails if one does nothing, breaks, or a page scrolls sideways. Long lists of the same thing are sampled.
 - `npm run test:devices`: 13 checks of one account on two devices.
 - `npm run test:offline`: the game opens again, hero and pictures included, with the connection gone.
 - `npm run test:moments`: the big cards (a kingdom raised, a chest opened, a constellation mended) can be seen on five sizes of screen.
 - `npm run test:hiscores`: the Hi Scores database on this machine, cheats included. `npm run test:scores`: the Hi Scores pages in a real browser.
+- `npm run test:clans`: the rules for clans, races and world events in a database on this machine, cheats included. `npm run test:together`: two phones in one clan, in a real browser. `node tests/upgrade.mjs <older hiscores.sql>`: names and scores live through an update of the database.
 - `npm run test:phone`: 33 checks of the iPhone version with a pretend App Store: saves, lamp oil, adverts closed early, purchases cancelled, approved by a parent and refunded, and moving a hero across from the browser.
 - `.github/workflows/iphone.yml`: on every change, a Mac at GitHub builds the real app, buys things and watches an advert in it, and takes pictures of eleven screens. What it saw is on the branches `seen-on-*`. GitHub's Macs are scarce, so it can take a few tries to get one.
 - `npm run test:desktop`: 12 checks of the Steam version in its own window: saves as files, everything included, and nothing on sale.
@@ -71,10 +78,9 @@ Release 1. Counts come from `npm run validate`.
 - **The iPhone app is built, and plays on a simulated iPhone and iPad. It has not been on a real one, and it is not in the App Store.** On a Mac at GitHub it buys all three things from a practice App Store, gets a refund, waits for a parent's approval, restores, and watches one of Google's practice adverts to the end. Reminders, vibration and the share sheet need a real phone to try. What is left needs the owner's Apple account: see [docs/IPHONE.md](docs/IPHONE.md).
 - **The Steam version is built, and plays itself through on Windows on every change.** It is not on Steam. That needs an account with Steam, its store page and a 30 day wait: see [docs/STEAM.md](docs/STEAM.md).
 - **Android.** Not started. It will come from the same project as the iPhone app.
-- Five more skills from the first plan (Necromancy, Divination, Summoning, Tactics, Beastmastery). They are not shown in the game.
+- Three more skills from the first plan (Necromancy, Divination, Tactics). They are not shown in the game.
 - More monsters and spells, up to the numbers in the table.
-- Trading between players, a market and player-run guilds. These need a server that owns the save, and none of that exists. Hi Scores need much less, and are built.
-- Prestige.
+- Trading between players and a market. These need a server that owns the save, and none of that exists. Clans and Hi Scores need much less, and are built.
 - Pictures are rendered from models made in code. They are original and consistent, but they are not hand painted.
 
 ## Next

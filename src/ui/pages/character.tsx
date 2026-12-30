@@ -1,3 +1,4 @@
+import { ClanBadge } from '../clanbits'
 import { useState } from 'preact/hooks'
 import { ITEMS } from '../../data/items'
 import { ACHIEVEMENT, FRAMES, ROOM, ROOMS, TALENTS, TRACK, COSMETICS } from '../../data/meta'
@@ -28,7 +29,7 @@ export function Character() {
   const row = (a: string, b: string | number) => <tr><th>{a}</th><td>{b}</td></tr>
   return (
     <>
-      <Head region={bannerOf(s.look.banner)} title={<>{s.name}{s.look.title && <em class="titled"> {s.look.title}</em>}</>} sub={`Combat level ${g.combatLevel()}. Total level ${fmt(g.total())}.`} right={<Portrait s={92} />} />
+      <Head region={bannerOf(s.look.banner)} title={<>{s.name}{s.look.title && <em class="titled"> {s.look.title}</em>}</>} sub={`Combat level ${g.combatLevel()}. Total level ${fmt(g.total())}.${s.clan ? ` Of ${s.clan.name}.` : ''}`} right={<span class="withbadge"><Portrait s={92} />{s.clan && <button type="button" title={s.clan.name} aria-label={s.clan.name} onClick={() => go('clan')}><ClanBadge badge={s.clan.badge} colour={s.clan.colour} s={40} crown={!!s.clan.crown} /></button>}</span>} />
       <Tabs items={[['me', 'Profile'], ['talents', 'Talents', spare > 0 ? spare : false], ['house', 'House']]} value={tab} set={setTab} />
       {tab === 'me' && <><div class="row"><Btn kind="gold" onClick={() => open(() => <Look />)}>Change how you look</Btn><Btn onClick={() => go('equipment')}>Equipment</Btn><Btn onClick={() => open(() => <Boast />)}>Make a card to share</Btn></div>
         <div class="two"><Panel title="Record"><table class="stats wide"><tbody>

@@ -17,6 +17,8 @@ import { levelFor, masteryFor, masteryLevelFor, TOP_LEVEL, xpFor } from '../src/
 import { LEGEND, LEGENDS } from '../src/data/legends'
 import { GAMES } from '../src/data/fair'
 import { KINGDOMS } from '../src/data/road'
+import { BADGES, HALL, HALL_ROOM } from '../src/data/clans'
+import { counters, giantFoe, giantNow, giantOf, loadsOf, openShared, payLoads, waiting } from '../src/engine/clan'
 import { arm, fresh, maxed } from './heroes'
 
 
@@ -571,5 +573,40 @@ describe('starting a skill again', () => {
     const old = JSON.parse(JSON.stringify(maxed().s)); delete old.dawns; delete old.past; delete old.xp.taming; delete old.xp.summoning
     const o = new Game(repair(old)); expect(o.s.dawns).toEqual({}); expect(o.level('taming')).toBe(1); expect(o.total()).toBe((SKILL_IDS.length - 2) * 99 + 2)
     expect(repair({ ...old, dawns: { mining: 900, nonsense: 3 }, past: { mining: -4 } }).dawns).toEqual({ mining: 5 })
+  })
+})
+
+describe('clans and company', () => {
+  const clan = (hall: Record<string, number> = {}) => ({ id: 7, name: 'The Lanterns', badge: 3, colour: 2, hall })
+  it('knows what the hall is built from, and every room can be started by a beginner', () => {
+    for (const r of HALL.filter((x) => !x.gold)) { const l = Object.keys(ITEMS).filter((i) => r.takes(i)); expect(l.length, r.id).toBeGreaterThan(3); expect(Math.min(...l.map((i) => ITEMS[i].value)), r.id).toBeLessThan(40) }
+    const g = fresh(); g.give('pine_logs', 65); g.give('oak_logs', 90); g.s.gold = 4100
+    expect(loadsOf(g, HALL_ROOM.hearth).map((x) => [x.id, x.loads])).toEqual([['oak_logs', 4], ['pine_logs', 3]]); g.s.locked.oak_logs = 1
+    expect(loadsOf(g, HALL_ROOM.hearth).map((x) => x.id)).toEqual(['pine_logs']); expect(loadsOf(g, HALL_ROOM.stands)[0].loads).toBe(2)
+    payLoads(g, 'pine_logs', 20, 3); payLoads(g, 'gold', 2000, 2); expect(g.count('pine_logs')).toBe(5); expect(g.s.gold).toBe(100)
+  })
+  it('gives a hall’s bonuses only to its clan, and a world event’s gift only until it runs out', () => {
+    const g = fresh(), xp = g.mod('xp.all'); g.s.clan = clan({ hearth: 3 }); g.dirty(); expect(g.mod('xp.all')).toBeCloseTo(xp + 1.2)
+    g.s.clan = null; g.dirty(); expect(g.mod('xp.all')).toBeCloseTo(xp)
+    g.s.boon = g.s.clock + HOUR; g.dirty(); expect(g.mod('xp.all')).toBeCloseTo(xp + 5); g.advance(HOUR - 60_000); expect(g.mod('xp.all')).toBeCloseTo(xp + 5); g.advance(61_000); expect(g.mod('xp.all')).toBeCloseTo(xp); expect(g.s.boon).toBe(0)
+  })
+  it('opens a shared chest once, and never again', () => {
+    const g = fresh(), c = { id: 't:7:2027-01-02:1', tier: 1, stat: 'kills' }; expect(waiting(g, [c])).toHaveLength(1)
+    const gold = g.s.gold; expect(openShared(g, c).ok).toBe(true); expect(g.s.gold).toBeGreaterThan(gold); expect(waiting(g, [c])).toHaveLength(0); expect(openShared(g, c).ok).toBe(false)
+    const back = new Game(repair(JSON.parse(JSON.stringify(g.s)))); expect(openShared(back, c).ok).toBe(false)
+  })
+  it('sends every counter, noughts and all', () => { const g = fresh(); g.stat('kills', 3); const c = counters(g); expect(c.kills).toBe(3); expect(c['did:mining']).toBe(0); expect(c.blows).toBe(0); expect(Object.keys(c).length).toBeGreaterThan(30) })
+  it('fights the giant over and over, for clan members only, and it is always a fair fight', () => {
+    const g = arm(maxed()); expect(g.start({ kind: 'dungeon', id: 'giant' }).ok).toBe(false); g.s.clan = clan()
+    expect(g.start({ kind: 'dungeon', id: 'giant' }).ok).toBe(true); g.advance(2 * HOUR)
+    expect(g.s.stats.blows).toBeGreaterThan(5); expect(g.s.stats.dungeons ?? 0).toBe(0); expect(MONSTERS.some((m) => m.id === giantNow(g).id)).toBe(false)
+    g.today = () => new Date('2027-01-05T12:00:00Z'); expect(giantNow(g).id).toBe('toll'); g.today = () => new Date('2026-12-28T00:00:01Z'); expect(giantNow(g).id).toBe('mossback')
+    const small = fresh(); expect(giantFoe(small).level).toBeLessThan(12); expect(giantFoe(small).hp).toBeLessThan(giantFoe(g).hp / 10)
+    g.s.clan = null; g.start({ kind: 'dungeon', id: 'giant' }); expect(g.validate({ kind: 'dungeon', id: 'giant' }).ok).toBe(false)
+    expect(giantOf(0).id).not.toBe(giantOf(1).id); expect(giantOf(4).id).toBe(giantOf(0).id); expect(giantOf(-1)).toBeDefined()
+  })
+  it('survives a damaged or an older save', () => {
+    const s = JSON.parse(JSON.stringify(fresh().s)); delete s.clan; delete s.opened; delete s.boon; const o = repair(s); expect([o.clan, o.opened, o.boon]).toEqual([null, [], 0])
+    const bad = repair({ ...s, clan: { id: 3, name: 'x'.repeat(60), badge: 900, colour: -3, hall: { hearth: 99, cellar: 4 } }, opened: ['a', 4, null], boon: 'soon' }); expect(bad.clan).toEqual({ id: 3, name: 'x'.repeat(16), badge: BADGES.length - 1, colour: 0, hall: { hearth: 5 } }); expect(bad.opened).toEqual(['a']); expect(bad.boon).toBe(0)
   })
 })
