@@ -1,6 +1,7 @@
--- Starmend: the Hi Scores.
+-- Starmend: the Hi Scores. The first of two files; clans.sql is the second and goes in after it.
 --
 -- Paste the whole of this file into the SQL Editor of a Supabase project and press Run.
+-- (Or take both at once, already joined together, from the game's own set-up page: /starmend/setup/)
 -- It is safe to run again: nothing that has been scored is lost.
 --
 -- Nobody can read or write the tables directly. Everything goes through the functions at the bottom, which check what they are given.
@@ -90,11 +91,11 @@ create or replace function public.hs_rank(the_board text, the_hero bigint) retur
 $$;
 
 create or replace function public.hs_skills() returns text[] language sql immutable set search_path = '' as $$
-  select array['woodcutting','mining','fishing','foraging','hunter','archaeology','farming','beekeeping','ranching','diving','stargazing','sailing','thieving','cartography','firemaking','cooking','smithing','fletching','crafting','herblore','runecrafting','construction','tailoring','brewing','glassblowing','enchanting','tinkering','inscription','minstrelsy','attack','strength','defence','hitpoints','ranged','magic','prayer','slayer']
+  select array['woodcutting','mining','fishing','foraging','hunter','archaeology','farming','beekeeping','ranching','diving','stargazing','sailing','thieving','cartography','firemaking','cooking','smithing','fletching','crafting','herblore','runecrafting','construction','tailoring','brewing','glassblowing','enchanting','tinkering','inscription','minstrelsy','taming','summoning','attack','strength','defence','hitpoints','ranged','magic','prayer','slayer']
 $$;
 -- the other boards, and the most that anybody could honestly have
 create or replace function public.hs_cap(board text) returns bigint language sql immutable set search_path = '' as $$
-  select case board when 'quests' then 2000 when 'works' then 500 when 'hunt' then 400 when 'points' then 100000 when 'log' then 5000 when 'bosses' then 2000000 when 'kills' then 100000000 when 'laurels' then 20000 when 'medals' then 100 end::bigint
+  select case board when 'quests' then 2000 when 'works' then 500 when 'hunt' then 400 when 'points' then 100000 when 'log' then 5000 when 'bosses' then 2000000 when 'kills' then 100000000 when 'laurels' then 20000 when 'medals' then 100 when 'dawns' then 200 end::bigint
 $$;
 
 -- 'week' and 'lastweek' are kept under the date of their Monday, so a new one starts empty by itself
