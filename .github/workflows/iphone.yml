@@ -20,14 +20,13 @@ concurrency:
 jobs:
   try:
     if: github.event_name == 'push' || inputs.send == 'only try it'
-    # GitHub is sometimes short of one kind of Mac, so more than one is asked
+    # The one kind of Mac that GitHub has had free. The others (macos-latest, macos-15) were never given in late 2026,
+    # and a Mac that never comes marks the whole run as failed. To ask another as well, add it here.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { mac: macos-latest, xcode: /Applications/Xcode.app }
           - { mac: macos-26-intel, xcode: /Applications/Xcode.app }
-          - { mac: macos-15, xcode: /Applications/Xcode_26.3.app }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 170
     permissions: { contents: write }
@@ -83,7 +82,7 @@ jobs:
       - run: node apps/check.mjs "${{ inputs.send }}" && node apps/page.mjs
   send:
     if: startsWith(inputs.send, 'send it')
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 60
     env:
       KEY: ${{ secrets.APPLE_KEY }}
