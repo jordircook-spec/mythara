@@ -2,11 +2,12 @@
  *  On iPhone and iPad the Home Screen copy keeps saves of its own, apart from Safari's, so the hero has to be carried across. Android shares them. */
 import { useState } from 'preact/hooks'
 import type { ComponentChildren } from 'preact'
-import { exportSave, importSave } from '../engine/save'
+import { exportSave } from '../engine/save'
 import { play } from '../audio/sound'
 import { Btn, Panel, Sheet } from './kit'
 import { shell } from './shell'
-import { app, bump, loadInto, open, saveNow, toast } from './store'
+import { app, bump, livesHere, loadInto, open, saveNow, toast } from './store'
+import { readAny } from './vault'
 
 const w = window as unknown as { claude?: unknown; navigator: Navigator & { standalone?: boolean } }
 const ua = navigator.userAgent
@@ -41,7 +42,7 @@ const Dots = ({ up }: { up?: boolean }) => <svg class="glyph" viewBox="0 0 24 24
 const Step = ({ n, children }: { n: number; children: ComponentChildren }) => <li><b>{n}</b><div>{children}</div></li>
 
 /** a button that copies, and says so. When the browser will not, the text is there to copy by hand. */
-function Copy({ what, label, done, small }: { what: () => string; label: string; done: string; small?: boolean }) {
+export function Copy({ what, label, done, small }: { what: () => string; label: string; done: string; small?: boolean }) {
   const [state, set] = useState<'' | 'done' | 'hand'>(''), [text, setText] = useState('')
   return <><Btn kind={state === 'done' ? 'gold done' : small ? '' : 'gold'} onClick={async () => { const t = what(); setText(t); const ok = await copy(t); play(ok ? 'quest' : 'bad'); set(ok ? 'done' : 'hand') }}>{state === 'done' ? done : label}</Btn>
     {state === 'hand' && <textarea readOnly rows={3} value={text} aria-label="Copy this by hand" onFocus={(e) => e.currentTarget.select()} />}</>
@@ -91,9 +92,9 @@ export function BeginTip({ done }: { done: () => void }) {
   const [by, setBy] = useState(false), [text, setText] = useState(''), [err, setErr] = useState('')
   if (canAdd()) return <button type="button" class="homecard" onClick={show}>{apple ? <Share /> : <Dots up />}<span><b>{inside ? `Open it in ${apple ? 'Safari' : 'Chrome'} first` : 'Put it on your Home Screen first'}</b><small>{inside ? 'So that your hero is not forgotten' : 'It opens like an app, and your hero is safe'}</small></span></button>
   if (!apple || !onHomeScreen()) return null
-  const bring = (t: string) => { const r = importSave(t.trim()); if (r.save) { r.save.flags = { ...r.save.flags, home_tip: 1 }; loadInto(r.save); done(); toast({ tone: 'gold', text: `Welcome back, ${r.save.name}`, sub: 'Everything came with you' }); return true } return r.error ?? 'That is not a Starmend save' }
-  const paste = async () => { try { const t = await navigator.clipboard.readText(), r = bring(t); if (r !== true) { setErr(t.trim() ? 'What you copied is not a hero. In Safari, copy your hero again and come back.' : 'Nothing has been copied yet. Copy your hero in Safari first.'); setBy(true) } } catch { setBy(true) } }
+  const bring = async (t: string) => { const r = await readAny(t); if ('error' in r) return r.error; const twin = livesHere(r.save); if (twin) return `${twin.name} is here already`; r.save.flags = { ...r.save.flags, home_tip: 1 }; loadInto(r.save); done(); toast({ tone: 'gold', text: `Welcome back, ${r.save.name}`, sub: 'Everything came with you' }); return true }
+  const paste = async () => { try { const t = await navigator.clipboard.readText(), r = await bring(t); if (r !== true) { setErr(t.trim() ? 'What you copied is not a hero. In Safari, copy your hero again and come back.' : 'Nothing has been copied yet. Copy your hero in Safari first.'); setBy(true) } } catch { setBy(true) } }
   return <div class="homecard open"><b>Did you begin in Safari?</b><small>Copy your hero there, then paste them here.</small>
     <Btn onClick={paste}>Paste my hero</Btn>{err && <p class="no">{err}</p>}
-    {by && <><label class="field">Or hold here, and choose Paste<textarea id="home-code" rows={2} value={text} spellcheck={false} onInput={(e) => { setText(e.currentTarget.value); setErr('') }} /></label><Btn off={!text.trim()} onClick={() => { const r = bring(text); if (r !== true) setErr(r) }}>Carry on</Btn></>}</div>
+    {by && <><label class="field">Or hold here, and choose Paste<textarea id="home-code" rows={2} value={text} spellcheck={false} onInput={(e) => { setText(e.currentTarget.value); setErr('') }} /></label><Btn off={!text.trim()} onClick={async () => { const r = await bring(text); if (r !== true) setErr(r) }}>Carry on</Btn></>}</div>
 }

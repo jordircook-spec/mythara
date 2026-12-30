@@ -150,7 +150,8 @@ export function doorTick(g: Game, ms: number) {
   if (g.tally) return
   if (d.parcel && g.s.clock >= d.parcel) parcel(g)
   if (d.here) { if ((d.here.left -= ms) <= 0) gone(g) ; return }
-  if (!g.s.settings.visitors) return
+  // nor while Elder Ottoline is showing somebody new round
+  if (!g.s.settings.visitors || g.s.guide.at >= 0) return
   if ((d.t -= ms) <= 0) { d.t = MIN; knock(g) }
 }
 /** home after a long time: nobody waits on the step all night, but word gets round that you are back */

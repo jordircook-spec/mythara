@@ -19,16 +19,17 @@ const RULE_KINDS = Object.fromEntries(RULE_BOARDS.map((b) => [b.id, b]))
 /** the address and key in use, or nothing when there are none. The tests bring their own. */
 export const server = () => { const o = (globalThis as { starmendScores?: typeof HISCORES }).starmendScores ?? HISCORES; return o.url && o.key ? o : null }
 
-async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+/** `last` is for something sent as the page is put away, which the browser then finishes by itself */
+export async function call<T>(fn: string, args: Record<string, unknown>, last = false): Promise<T> {
   const o = server()
   if (!o) throw new Error('no server')
-  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000)
+  const body = JSON.stringify(args), stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000)
   try {
     const r = await fetch(`${o.url}/rest/v1/rpc/${fn}`, {
       method: 'POST', signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer',
       // the older kind of key is also a token, and has to be shown as one
       headers: { apikey: o.key, 'content-type': 'application/json', ...(o.key.startsWith('eyJ') && { authorization: `Bearer ${o.key}` }) },
-      body: JSON.stringify(args),
+      body, ...(last && body.length < 60_000 && { keepalive: true }),
     })
     if (!r.ok) throw new Error(`${r.status}`)
     return await r.json() as T

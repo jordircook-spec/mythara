@@ -67,3 +67,15 @@
 .herocard .rmarks{margin-left:4px}
 .fellbox{display:grid;justify-items:center;text-align:center;gap:8px;max-width:520px;margin:16px;padding:28px 22px;border-radius:16px;border:1px solid #6c4038;background:radial-gradient(circle at 50% 0,#3a1f1a,#14110e 65%);animation:fade .6s}.fellbox h2{font-size:1.7rem}.fellbox p{margin:0;max-width:44ch}.outlamp{filter:grayscale(1) brightness(.7)}
 html.still .beast,html.still .knocking,html.still .caller{animation:none!important;transition:none}
+
+/* somebody new, and the one who shows them round */
+.guide{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;background:linear-gradient(90deg,#3b2c17,#221a13);border-bottom:1px solid var(--gold);z-index:3;flex:none}
+.guide>.art{align-self:center}.guide>div{flex:1;min-width:0;display:grid;gap:4px;justify-items:start}.guide p{margin:0;color:#f6e9cd;font-size:1.04rem;line-height:1.35;text-wrap:pretty;animation:pop .3s}.guide .row{gap:12px;align-items:center;flex-wrap:wrap}.guide small{color:var(--gold2)}.guide .link{min-height:36px;font-size:.92rem;opacity:.75}
+[data-lit]{position:relative;z-index:2;outline:3px solid var(--gold2)!important;outline-offset:3px;border-radius:12px;animation:lit 1.3s ease-in-out infinite}
+@keyframes lit{0%,100%{box-shadow:0 0 0 3px #ffcf6b33,0 0 16px #ffcf6b55}50%{box-shadow:0 0 0 9px #ffcf6b22,0 0 38px #ffcf6bcc}}
+html.still [data-lit]{animation:none;box-shadow:0 0 26px #ffcf6b99}
+.tocome{margin:18px 0 4px;padding:12px 14px;border:1px dashed var(--line2);border-radius:12px;color:#c9b894}.tocome p{margin:0 0 4px}.tocome b{color:var(--gold2)}
+.dot.new{width:auto;padding:0 7px;background:var(--gold);color:#241a0c}.skillcard{position:relative}.newskill{position:absolute;top:8px;right:8px;padding:1px 8px;border-radius:9px;background:var(--gold);color:#241a0c;font:700 .78rem/1.5 var(--sans,inherit);font-style:normal}
+.thecode{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin:16px 0 12px;padding:18px 10px;border:1px solid var(--gold);border-radius:14px;background:radial-gradient(circle at 50% 0,#4a3412,#1c1712 75%);user-select:all;-webkit-user-select:all}.thecode b{font:700 clamp(1.35rem,6.4vw,2rem)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#ffe9b8}.thecode b:first-child{flex-basis:100%;text-align:center;color:var(--gold2)}
+.panel.ifany:has(>.list:empty){display:none}
+@media(max-width:700px),(hover:none){.keysonly{display:none}}

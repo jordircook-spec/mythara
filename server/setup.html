@@ -51,7 +51,7 @@ $('check').onclick = async () => {
   try {
     const ask = (what, body) => fetch(url + '/rest/v1/rpc/' + what, { method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body })
     // the newest thing in the text first, then the clans
-    let r = await ask('read_teams', '{"names":[]}'); if (r.ok) r = await ask('open_clans', '{}')
+    let r = await ask('read_backup', '{"find":"-"}'); if (r.ok) r = await ask('read_teams', '{"names":[]}'); if (r.ok) r = await ask('open_clans', '{}')
     if (r.ok) { say('ok', 'Yes! Everything is on. Close your game and open it again.'); $('check').classList.add('done') }
     else say('no', r.status === 404 ? 'Not yet. Do steps 1, 2 and 3 again, then wait a few seconds and press this once more.' : 'Something else is wrong. Send a picture of this page to Claude. (' + r.status + ')')
   } catch { say('no', 'Nobody answered. Check that you are online, and press it again.') }

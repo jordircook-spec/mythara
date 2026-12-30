@@ -27,6 +27,7 @@ import { newDoor, type Bargain, type Caller, type Door } from './door'
 import { hash } from './rng'
 import { newSave, OIL_MAX, SAVE_VERSION, type Save } from './state'
 import { TOP_LEVEL, xpFor } from './xp'
+import { readCode } from './code'
 
 export interface SaveStore {
   read(slot: string): string | null
@@ -156,6 +157,12 @@ export function repair(raw: unknown): Save {
     day: typeof ar.day === 'string' ? ar.day.slice(0, 12) : '', paid: Math.floor(num(ar.paid, 0, 100, 0)), run: Math.floor(num(ar.run, 0, 1e5, 0)), best: Math.floor(num(ar.best, 0, 400, 0)), won: Math.floor(num(ar.won, 0, 1e9, 0)), lost: Math.floor(num(ar.lost, 0, 1e9, 0)),
     over: (Array.isArray(ar.over) ? ar.over : []).filter((x): x is string => typeof x === 'string').map((x) => x.slice(0, 16)).slice(0, 100),
   }
+  const va = obj(r.vault), code = typeof va.code === 'string' ? readCode(va.code) : null
+  if (code) s.vault = { code, ver: Math.floor(num(va.ver, 0, 1e9, 0)), at: num(va.at, 0, 1e14, 0), by: String(va.by ?? '').slice(0, 20) }
+  else delete s.vault
+  // heroes from before there was a guide know the way, and have every page
+  const gd = obj(r.guide)
+  s.guide = r.guide === undefined ? { at: -1, all: 1, open: {}, fresh: [] } : { at: Math.floor(num(gd.at, -1, 99, -1)), ...(gd.all === 1 && { all: 1 as const }), open: Object.fromEntries(Object.keys(obj(gd.open)).filter((k) => k.length < 24).map((k) => [k, 1])) as Record<string, 1>, fresh: (Array.isArray(gd.fresh) ? gd.fresh : []).filter((x): x is string => typeof x === 'string').slice(0, 60) }
   s.rules = Object.fromEntries(Object.keys(RULE).filter((k) => obj(r.rules)[k] === 1).map((k) => [k, 1])) as Save['rules']
   const fe = obj(r.fell)
   if (typeof fe.by === 'string') s.fell = { by: fe.by.slice(0, 40), at: num(fe.at, 0, 1e14, 0), total: Math.floor(num(fe.total, 0, 1e5, 0)), xp: Math.floor(num(fe.xp, 0, 1e13, 0)), ...(fe.all === 1 && { all: 1 as const }) }

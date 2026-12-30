@@ -67,6 +67,8 @@ The video files: [PC](promo/starmend-trailer-pc.mp4) and [iPhone and Android](pr
 - **Somebody at the door.** Now and then there is a knock. A pedlar with a bargain, a thief to chase, a lost child, a ghost who has forgotten their name. Twelve of them, each with something to leave behind for a friend. Answer or don't.
 - **Hard ways to play.** Start another hero, up to four, and take on One Life, Self-Made, a Fierce World, or all three. Each has its own Hi Scores. The hero you have now is never touched.
 - **Friend races and world events.** One skill, one day, and whoever learns the most. And one goal a week for everybody who plays.
+- **Your hero, safe.** A short private code brings your hero back on any phone, tablet or computer. No email, no password. The copy is locked with your code, so nobody else can read it.
+- **Easy to start.** Elder Ottoline shows you round for the first ten minutes, and the rest of the game opens a little at a time.
 - **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look, your scores and what you do for your clan are sent, and leaving deletes them.
 - **Mastery beyond the skill.** All 720 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
 - **Rare drops, logged.** 867 things to find: 788 in the item log, 40 capes and the 39 weapons above. There is also a boss log, relic sets, a bestiary and 50 pets. The odds are always shown.
@@ -98,6 +100,9 @@ npm run test:moments   # checks the big cards can be seen on phones, tablets and
 npm run test:hiscores  # the Hi Scores rules, against a real database (needs PostgreSQL)
 npm run test:scores    # the Hi Scores pages, in a real browser
 npm run test:clans     # the clan, race and world event rules, against the same kind of database
+npm run test:backups   # the rules for a hero kept online, against the same kind of database
+npm run test:vault     # one hero on two devices with a private code, in a real browser
+npm run test:guide     # somebody new, who does only what the guide says
 npm run test:together  # two phones in one clan, in a real browser
 npm run test:callers   # visitors, the Pet Ring and more than one hero, in a real browser
 npm run test:phone     # the iPhone version, with a pretend App Store

@@ -8,7 +8,7 @@ src/shell/     what only the phone app has: device saves, reminders, vibration, 
 src/audio/     sounds, synthesised when they are needed
 art/           the forge that renders every picture (Blender + numpy)
 apps/          the iPhone project, its small Swift plug-in, and the App Store page's words
-server/        the Hi Scores database, one SQL file
+server/        the online database, in three SQL files
 tools/         validation, balance simulation, sample characters, the trailers
 tests/         rules (vitest), and buttons, screen sizes and Hi Scores (Playwright)
 ```
@@ -66,6 +66,14 @@ An `id` is permanent and never shown: saves and picture files are filed under it
 ## Clans, races and world events
 
 `server/clans.sql` adds these beside the Hi Scores. The game sends its lifetime counters with its scores (`counters` in `src/engine/clan.ts`); the database works out what has been done since last time, caps it by the time that has passed, and shares it out to the hero's clan tasks, giant, races and the event of the week. It answers with everything the pages show, chests included, and the save remembers which chests were opened. `src/ui/together.ts` holds the last answer and asks again every few minutes. `src/data/clans.ts` has the words, rooms, giants and events, and `tests/clans.mjs` fails if the two lists ever differ.
+
+## A hero kept online
+
+`server/backups.sql` is one table and three functions: keep, read, drop. `src/engine/vault.ts` turns the code into two things with PBKDF2: where to look, and an AES-GCM key. The save is squeezed, locked and sent; the database stores it under a hash of the address. Every copy has a number, and one is only replaced by somebody who names the number they last saw, so a device that is behind cannot write over one that is ahead. `src/ui/keeper.ts` decides when to send, and what to do when another device has played on.
+
+## Somebody new
+
+`src/data/guide.ts` holds what Elder Ottoline says, how each step is finished, what to light up, and the total level each page and skill appears at. `src/engine/guide.ts` moves it along. `guide` in the save is made only by `begin` in `src/ui/store.ts`; a save without one has every page.
 
 ## Towards multiplayer
 

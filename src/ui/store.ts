@@ -61,7 +61,7 @@ export const app = {
   /** true when another tab has taken over, 'device' when another device has */
   otherTab: false as boolean | 'device',
   /** two saves that have both been played: the player picks */
-  clash: null as { here: Save; there: Save } | null,
+  clash: null as { here: Save; there: Save; /** the copy's number, when it came from a private code */ copy?: number } | null,
 }
 let uid = 1
 const subs = new Set<() => void>()
@@ -150,7 +150,7 @@ function hear(e: GameEvent) {
     }
     case 'toast': if (s.settings.toasts || e.tone !== 'plain') toast({ tone: e.tone, text: e.text, icon: e.icon, key: e.text }); break
     case 'achievement': { const a = ACHIEVEMENT[e.id]; play('mastery'); toast({ tone: 'gold', icon: a.icon, text: a.name, sub: `Achievement · ${a.text}` }); note(a.icon, `Achievement: ${a.name}`, 'gold'); break }
-    case 'quest': { const q = QUEST[e.id]; if (e.what === 'done') { play('quest'); note(`people/${q.giver}`, `Quest finished: ${q.name}`, 'gold') } else toast({ tone: 'plain', icon: `people/${q.giver}`, text: q.name, sub: 'Next step ready' }); break }
+    case 'quest': { const q = QUEST[e.id]; if (e.what === 'done') { play('quest'); note(`people/${q.giver}`, `Quest finished: ${q.name}`, 'gold') } else if (e.id !== 'main_1' || app.g.s.guide.at < 0) toast({ tone: 'plain', icon: `people/${q.giver}`, text: q.name, sub: 'Next step ready' }); break }
     case 'pet': { const p = PET[e.id]; play('rare'); toast({ tone: 'gold', big: true, icon: p.icon, text: p.name, sub: 'A new companion has decided to follow you', rarity: p.rarity }); note(p.icon, `${p.name} joined you`, p.rarity); break }
     case 'secret': { const x = REGION[e.region].secrets.find((y) => y.id === e.id)!; play('quest'); toast({ tone: 'gold', big: true, icon: `regions/${e.region}`, text: `Discovered: ${x.name}`, sub: x.reward?.text ?? x.text }); note(`regions/${e.region}`, `Discovered ${x.name}`, 'gold'); break }
     case 'region': if (e.id !== 'hearthmere') { toast({ tone: 'gold', big: true, icon: `regions/${e.id}`, text: REGION[e.id].name, sub: 'A new region is open to you' }); note(`regions/${e.id}`, `${REGION[e.id].name} is open`, 'gold') } break
@@ -183,7 +183,7 @@ function hear(e: GameEvent) {
     case 'letter': { const l = LETTER[e.id]; play('quest'); toast({ tone: 'gold', big: true, icon: 'items/scroll', text: 'You found a letter', sub: `From somebody called ${l.name}. It is in your handwriting.` }); note('items/scroll', `Found a letter from ${l.name}`, 'gold'); break }
     case 'knock': { const v = VISITOR[e.who as VisitorId]; play('knock'); shell.buzz('good'); note(`people/v_${e.who}`, `${v.name} knocked at the door`); break }
     case 'frame': if (!app.heroes.frames.includes(e.id)) { app.heroes.frames.push(e.id); keepCard() } break
-    case 'fell': app.fell = { by: e.by, all: !!s.fell?.all }; if (!app.heroes.fallen.includes(s.created)) app.heroes.fallen.push(s.created); play('death'); saveNow(); break
+    case 'fell': app.fell = { by: e.by, all: !!s.fell?.all }; if (!app.heroes.fallen.includes(s.created)) app.heroes.fallen.push(s.created); play('death'); saveNow(); shared.copy?.(true); break
     case 'foe': if (MONSTER[e.id].boss && s.fight) { app.entrance = { id: e.id, at: performance.now() }; if (app.page === 'combat') play('boss') } break
     case 'stop': toast({ tone: 'plain', text: e.reason, key: e.reason }); note('items/scroll', e.reason); break
   }
@@ -244,7 +244,8 @@ function tick() {
 /** somebody on the Hi Scores is scored every ten minutes while they play */
 let scoredAt = 0
 /** set by src/ui/together.ts: sends the score along with everything else that is shared, once there is a clan database */
-export const shared: { beat: ((now: number) => boolean) | null; turned: (() => void) | null } = { beat: null, turned: null }
+/** `copy` and `look` are set by src/ui/keeper.ts: one puts the online copy away, the other sees whether another device has played on */
+export const shared: { beat: ((now: number) => boolean) | null; turned: (() => void) | null; copy: ((last?: boolean) => void) | null; look: ((stood: number) => void) | null } = { beat: null, turned: null, copy: null, look: null }
 function score(now: number) { if (shared.beat?.(now)) return; if (!app.g.s.scores || now - scoredAt < 600_000 || host()) return; scoredAt = now; post(app.g).catch(() => { /* offline: next time */ }) }
 export function saveNow() {
   if (!app.g || app.otherTab || app.fresh) return
@@ -255,6 +256,7 @@ export function saveNow() {
   keepCard()
   score(savedAt)
   void cloudSave()
+  shared.copy?.()
 }
 /** how far the current action has got, smooth between ticks */
 export const since = () => (app.waiting ? 0 : Math.min(400, performance.now() - app.tickAt))
@@ -339,7 +341,7 @@ async function follow(hereSave: Save | null) {
   else void cloudSave(true)
   bump()
 }
-async function take(s: Save) { if (!app.fresh) app.saver.keep(app.g.s); use(s); app.fresh = false; app.away = null; await catchUp(false) }
+export async function take(s: Save) { if (!app.fresh) app.saver.keep(app.g.s); use(s); app.fresh = false; app.away = null; await catchUp(false) }
 /** coming back to a page left open: if another device has played on since, continue from there */
 async function meanwhile() {
   if (!doc || app.heroes.now) return
@@ -358,6 +360,14 @@ export async function settle(which: 'here' | 'there') {
   const c = app.clash
   if (!c) return
   app.clash = null
+  if (c.copy !== undefined) {
+    const v = { ...app.g.s.vault!, ver: c.copy }
+    if (which === 'there') { c.there.vault = { ...v, at: c.there.last }; await take(c.there) } else { app.saver.keep(c.there); app.g.s.vault = v }
+    saveNow()
+    shared.copy?.(true)
+    bump()
+    return
+  }
   agree(lastBy, 0)
   if (which === 'there') await take(c.there)
   else { app.saver.keep(c.there); saveNow() }
@@ -388,7 +398,10 @@ export async function boot() {
   app.tickAt = performance.now()
   bump()
   if (!app.heroes.now) void follow(was)
+  if (was) shared.look?.(was.last)
 }
+/** a name for this device, so that its own copies are known when they come back */
+export function device(): string { let d = base.read('device'); if (!d) base.write('device', d = Math.random().toString(36).slice(2, 12)); return d }
 
 // ---------------------------------------------------------------- more than one hero
 let base: SaveStore
@@ -417,8 +430,10 @@ export async function playAs(slot: Slot) {
   turn(slot, save)
   writeRoster(base, app.heroes)
   go('home')
+  const stood = save.last
   await catchUp(false)
   if (!slot && !doc) void follow(null)
+  shared.look?.(stood)
 }
 /** somebody new, in an empty place. Nothing is written until they set out */
 export function another(): boolean {
@@ -440,6 +455,8 @@ export function begin(name: string, look: number, rules: Rules = {}) {
   app.fresh = false
   for (const n of NEWS) app.g.stat(`news:${n.id}`)
   app.g.startQuest('main_1')
+  // somebody with another hero here has been shown round already
+  if (!app.heroes.list.length) app.g.s.guide = { at: 0, open: {}, fresh: [] }
   saveNow()
   bump()
 }
@@ -481,7 +498,7 @@ export function start() {
     const f = shortcut.keys[e.key.toLowerCase()]
     if (f) { e.preventDefault(); f() }
   })
-  document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden) { saveNow(); void cloudSave(true) } else tick() })
+  document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden) { saveNow(); void cloudSave(true); shared.copy?.(true) } else { const stood = app.g?.s.last; tick(); if (stood && Date.now() - stood > 60_000) shared.look?.(stood) } })
   addEventListener('pagehide', () => saveNow())
   // two tabs would fight over one save: the newest one plays, the other waits
   try {

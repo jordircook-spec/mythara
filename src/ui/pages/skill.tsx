@@ -75,7 +75,7 @@ function Card({ a, i }: { a: Activity; i?: number }) {
   const out = a.outputs?.[0]
   return (
     <div class={`act ${on ? 'on' : ''} ${m >= 99 ? 'gilded' : ''} ${!can.ok ? 'barred' : ''} ${can.ok && n < 1 ? 'short' : ''}`} style={{ '--i': i }}>
-      <button type="button" class="hit" aria-pressed={on} aria-label={`${on ? 'Stop' : 'Start'} ${a.name}`} onClick={() => (can.ok ? startOrStop(a.id) : open(() => <ActivitySheet a={a} />))}>
+      <button type="button" class="hit" data-p={a.id} aria-pressed={on} aria-label={`${on ? 'Stop' : 'Start'} ${a.name}`} onClick={() => (can.ok ? startOrStop(a.id) : open(() => <ActivitySheet a={a} />))}>
         <span class="verb">{on ? SKILL[a.skill].verb : secs(r.ms)}</span>
         <Art k={a.icon} s={76} />
         <b class="name">{a.name}</b>

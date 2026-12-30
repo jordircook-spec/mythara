@@ -8,7 +8,6 @@ import { SKILL } from '../../data/skills'
 import type { GameEvent, Tally } from '../../engine/game'
 import type { SkillId } from '../../engine/types'
 import type { Save } from '../../engine/state'
-import { importSave } from '../../engine/save'
 import { levelFor, TOP_LEVEL } from '../../engine/xp'
 
 const levelAt = (xp: number) => levelFor(xp, TOP_LEVEL)
@@ -19,12 +18,13 @@ import { shell } from '../shell'
 import { app, begin, bump, go, heard, livesHere, loadInto, playAs, saveNow, settle, toast } from '../store'
 import type { Rules } from '../../data/rules'
 import { RulePick } from '../heroes'
+import { CodeBox } from '../vault'
 import { FREE, HEROES } from './character'
 import { light } from './kingdoms'
 
 export function Begin({ done }: { done: () => void }) {
-  const [name, setName] = useState(''), [look, setLook] = useState(0), [rules, setRules] = useState<Rules>({}), [hard, setHard] = useState(app.heroes.list.length > 0), back = app.heroes.list[0], [code, setCode] = useState<string | null>(null), [err, setErr] = useState('')
-  const bring = () => { const r = importSave(code!.trim()); if (r.save) { const twin = livesHere(r.save); if (twin) { setErr(`${twin.name} is one of your heroes here already`); return } loadInto(r.save); done(); toast({ tone: 'gold', text: `Welcome back, ${r.save.name}`, sub: 'Everything came with you' }) } else setErr(r.error ?? 'That is not a Starmend save') }
+  const [name, setName] = useState(''), [look, setLook] = useState(0), [rules, setRules] = useState<Rules>({}), [hard, setHard] = useState(app.heroes.list.length > 0), back = app.heroes.list[0], [code, setCode] = useState<string | null>(null)
+  const bring = (x: Save) => { const twin = livesHere(x); if (twin) return `${twin.name} is one of your heroes here already`; loadInto(x); done(); toast({ tone: 'gold', text: `Welcome back, ${x.name}`, sub: 'Everything came with you' }) }
   return (
     <div class="begin" style={{ backgroundImage: artUrl('world/title') === 'none' ? artUrl('regions/hearthmere') : artUrl('world/title') }}>
       <form onSubmit={(e) => { e.preventDefault(); begin(name, look, rules); done() }}>
@@ -36,7 +36,7 @@ export function Begin({ done }: { done: () => void }) {
         <button class="btn gold huge" type="submit">Begin</button>
         {back ? <button type="button" class="btn" onClick={() => { void playAs(back.slot); done() }}>Back to {back.name}</button> : <BeginTip done={done} />}
         {app.cloud === 'checking' && <small role="status">Looking for a game saved to your account…</small>}
-        {code === null ? <button type="button" class="link" onClick={() => setCode('')}>I have a save code</button> : <div class="bring"><label class="field">Your save code<textarea id="begin-code" rows={3} value={code} placeholder="Paste a code that starts with STARMEND1" spellcheck={false} onInput={(e) => { setCode(e.currentTarget.value); setErr('') }} /></label>{err && <p class="no">{err}</p>}<Btn off={!code.trim()} onClick={bring}>Carry on from it</Btn></div>}
+        {code === null ? <button type="button" class="link" onClick={() => setCode('')}>I have a code</button> : <CodeBox id="begin-code" go="Carry on from it" onSave={bring} />}
         <small>It keeps going when you close it. Up to 12 hours at first, longer later.</small>
       </form>
     </div>
@@ -49,7 +49,7 @@ export function Clash() {
     const total = Object.values(s.xp).reduce((a, x) => a + levelAt(x), 0)
     return <button type="button" onClick={() => void settle(pick)}><Art k={`people/hero_${s.look.skin + 1}`} s={96} /><b>{title}</b><span>{s.name}, total level {fmt(total)}</span><small>{fmt(s.gold)} gold, {Object.keys(s.questsDone).length} quests</small><small>Last played {new Date(s.last).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></button>
   }
-  return <div class="block clash"><h1>Two saved games</h1><p>This device and your account have both moved on. Pick the one to carry on with. The other is kept under Settings, in this device's backups.</p><div>{card(c.here, 'On this device', 'here')}{card(c.there, 'On your account', 'there')}</div></div>
+  return <div class="block clash"><h1>Two saved games</h1><p>{c.copy === undefined ? 'This device and your account have' : 'This device and another one have'} both moved on. Pick the one to carry on with. The other is kept under Settings, in this device’s backups.</p><div>{card(c.here, 'On this device', 'here')}{card(c.there, c.copy === undefined ? 'On your account' : 'On the other device', 'there')}</div></div>
 }
 export function AwayReport({ t }: { t: Tally }) {
   const s = app.g.s

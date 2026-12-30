@@ -51,7 +51,7 @@ try {
     const x = await phone('mid.txt'); await x.p.goto(`${url}setup/index.html`); await x.p.click('#copy'); await x.p.waitForSelector('text=Copied'); await shot(x.p, 'setup')
     const want = FILES.map((f) => readFileSync(new URL(`../server/${f}`, import.meta.url), 'utf8')).join('\n'), got = await x.p.evaluate(() => navigator.clipboard.readText())
     check('the set-up page copies both files, letter for letter', got === want, [got.length, want.length]); check('and opens the right project', /project\/pcogllsgqunzhyeafifl\/sql\/new$/.test(await x.p.getAttribute('a.go', 'href')))
-    let status = 404; await x.p.route(/rpc\/(read_teams|open_clans)/, (r) => r.fulfill({ status, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: '[]' }))
+    let status = 404; await x.p.route(/rpc\/(read_backup|read_teams|open_clans)/, (r) => r.fulfill({ status, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: '[]' }))
     await x.p.click('#check'); await x.p.waitForSelector('text=Not yet'); status = 200; await x.p.click('#check'); await x.p.waitForSelector('text=Everything is on'); check('and can tell whether it worked', true); await x.c.close()
   }
   const a = await phone('mid.txt'), b = await phone('late.txt')

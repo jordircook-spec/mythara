@@ -14,12 +14,14 @@ try {
   await db.rpc('join_hiscores', { key, name: 'Wren' })
   let r = await db.rpc('post_scores', { key, sent }); check('the new game can talk to the database as it is now', r.ok, r)
   const a = await db.rpc('read_hero', { name: 'Wren' })
-  let e = ''; await teams().catch((x) => { e = x.message }); check('which has no pet teams yet', /does not exist/.test(e), e); const had = /open_clans/.test(old); if (had) await db.rpc('make_clan', { key, name: 'Early Birds' })
+  for (const [fn, args] of [['read_teams', { names: ['Wren'] }], ['read_backup', { find: 'a'.repeat(64) }]]) if (!old.includes(`function public.${fn}(`)) { let e = ''; await db.rpc(fn, args).catch((x) => { e = x.message }); check(`which has no ${fn} yet`, /does not exist/.test(e), e) }
+  const had = /open_clans/.test(old); if (had) await db.rpc('make_clan', { key, name: 'Early Birds' })
   const hard = await db.rpc('read_board', { board: 'one' }).catch((x) => x.message); console.log('     asked for a hard mode board, it says', JSON.stringify(hard))
   await db.load()
   const b = await db.rpc('read_hero', { name: 'Wren' }); check('the new files keep every name and score', JSON.stringify(b.scores.mining?.[0]) === JSON.stringify(a.scores.mining?.[0]) && b.scores.bosses[0] === 4, [a, b])
   r = await db.rpc('together', { key, sent: { ...sent, did: { 'did:mining': 10, kills: 0 } } }); check('and the same player can go straight into a clan', r.ok && (had ? r.clan?.name === 'Early Birds' : (await db.rpc('make_clan', { key, name: 'First' })).ok), r)
   await db.run("update public.hs_heroes set posted = now() - interval '1 hour'")
   r = await db.rpc('post_scores', { key, sent }); check('the pet team arrives with the next score', r.ok && (await teams()) === 1, await db.rpc('read_teams', { names: ['Wren'] }))
+  r = await db.rpc('keep_backup', { find: 'a'.repeat(64), seen: 0, sent: '2abcd' }); check('and a hero can be kept online', r.ok, r)
 } catch (e) { check(`finished: ${e.message}`, false) } finally { await db.stop() }
 process.exit(failed ? 1 : 0)

@@ -1,4 +1,4 @@
-# Hi Scores, clans, races and world events
+# Hi Scores, clans, races, world events and private codes
 
 Every player who picks a name gets a place on every board: overall, this week, each of the 39 skills, ten boards for deeds such as bosses beaten and quests finished, and a board for each of the hard ways to play. Friends can follow each other.
 
@@ -8,17 +8,19 @@ With the second file in place there is also:
 - **Friend races.** One skill, 24 hours, and whoever learns the most.
 - **World events.** One goal a week for everybody, with a chest at every quarter.
 
+With the third there are **private codes**: a copy of a hero kept online, which one word and twelve letters bring back on any device. The game locks the copy with the code before sending it, and sends only a fingerprint of the code, so nobody can read a copy in the database or tell whose it is. A code that is lost cannot be looked up.
+
 The scores live in a small online database. In this repository they are switched on: the address and public key are in `src/data/online.ts`. Take those out and there is no Hi Scores page, and nothing is ever sent to anybody.
 
 ## Setting it up (about ten minutes, works on a phone)
 
 1. Go to **supabase.com**, press **Start your project** and sign up. The free plan is enough.
 2. Press **New project**. Call it `starmend`. Let it make a strong database password and keep that password somewhere safe. Pick the region nearest your players. Press **Create** and wait a minute or two.
-3. Open **SQL Editor** in the menu on the left. Open [`server/hiscores.sql`](../server/hiscores.sql) in this repository, copy all of it, paste it in, and press **Run**. It should say *Success*. Then do the same with [`server/clans.sql`](../server/clans.sql). Both can be run again at any time, to update them, and nothing is lost.
+3. Open **SQL Editor** in the menu on the left. Open [`server/hiscores.sql`](../server/hiscores.sql) in this repository, copy all of it, paste it in, and press **Run**. It should say *Success*. Then do the same with [`server/clans.sql`](../server/clans.sql) and [`server/backups.sql`](../server/backups.sql). All three can be run again at any time, to update them, and nothing is lost.
 4. Press **Connect** at the top of the page. It shows the **Project URL** (it looks like `https://abcdefgh.supabase.co`) and the **publishable key** (it starts `sb_publishable_`). The key is also under **Settings**, **API Keys**; if there is not one yet, make one there.
 5. Put both in [`src/data/online.ts`](../src/data/online.ts) and build the game.
 
-The build also makes a page at `setup/` that has both files behind one **Copy** button, a link to the right place in Supabase, and a button that says whether it worked. The game asks the database what it can do: without the second file there is no clan, race or event page, and they appear by themselves once it is there.
+The build also makes a page at `setup/` that has all the files behind one **Copy** button, a link to the right place in Supabase, and a button that says whether it worked. The game asks the database what it can do: without the second file there is no clan, race or event page, without the third nothing is said about private codes, and they appear by themselves once they are there.
 
 The publishable key and the address are made to be public. **Never share the secret key (`sb_secret_`) or the database password with anybody**, and never put them in this repository.
 

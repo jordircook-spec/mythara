@@ -49,7 +49,7 @@ function Foe({ m }: { m: Monster }) {
   const g = app.g, ok = canFight(m), k = g.s.kills[m.id] ?? 0, cur = g.s.task?.id === m.id
   const cb = g.combatLevel(), d = m.level - cb
   const danger = d > 18 ? 'Deadly' : d > 8 ? 'Dangerous' : d > -4 ? 'Even' : 'Easy'
-  return <button type="button" class={`foe ${m.boss ? 'boss' : ''} ${cur ? 'on' : ''} ${ok.ok ? '' : 'shut'}`} onClick={() => open(() => <MonsterSheet m={m} />)}>
+  return <button type="button" class={`foe ${m.boss ? 'boss' : ''} ${cur ? 'on' : ''} ${ok.ok ? '' : 'shut'}`} data-p={m.id} onClick={() => open(() => <MonsterSheet m={m} />)}>
     <Art k={m.art} s="100%" /><b>{m.name}</b><small>Level {m.level}{m.boss ? ' boss' : ''}</small>
     {ok.ok ? <em class={`d-${danger}`}>{danger}</em> : <em class="d-lock"><Icon n="lock" s={13} />{m.slayer && g.ever('slayer') < m.slayer ? `Slayer ${m.slayer}` : 'Locked'}</em>}
     {k > 0 && <i>{fmt(k)}</i>}{g.s.contract?.monster === m.id && <u>Contract</u>}

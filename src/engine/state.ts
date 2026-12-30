@@ -1,4 +1,5 @@
 /** Everything that is saved. Plain data only: no classes, no functions, no derived values. */
+import type { Vault } from './vault'
 import type { SkillId, Slot, StatusId, Style } from './types'
 import { SKILL_IDS } from '../data/skills'
 import { xpFor } from './xp'
@@ -193,6 +194,10 @@ export interface Save {
   fell?: { by: string; at: number; total: number; xp: number; all?: 1 }
   /** when the last world event's gift runs out, by the game's own clock */
   boon: number
+  /** the copy kept online, for somebody who asked for one */
+  vault?: Vault
+  /** how far Elder Ottoline has got with somebody new, or -1; the pages that have opened, or all of them; and the ones not looked at yet. Only `begin` in src/ui/store.ts starts one */
+  guide: { at: number; all?: 1; open: Record<string, 1>; fresh: string[] }
   scores?: { key: string; name: string; friends: string[]; rank?: number; all?: number }
 }
 
@@ -206,7 +211,7 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
     auto: { special: true, retreat: true, repeat: true, potion: false, meal: false, contract: false }, buffs: [], hearth: { pct: 0, left: 0 }, task: null, queue: [], fight: null, plots: {}, expeditions: [], survey: {}, secrets: {}, flags: {}, regions: { hearthmere: 1 },
     upgrades: {}, rooms: {}, trophies: [], talents: {}, stars: 0, pets: {}, petOut: [], quests: {}, questsDone: {}, contract: null, contractsRow: 0, log: { travellers_cloak: 1, meridian_shard: 1, shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 },
     kills: {}, best: {}, achieved: {}, stats: {}, daily: { day: '', tasks: [], week: '', weekly: [] }, season: { id: 'embers', xp: 0, claimed: [], tokens: 0, frames: ['plain'], banners: ['hearthmere'], titles: [] }, shop: { day: '', bought: {} }, trades: [],
-    settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false, visitors: true }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, page: '', plan: null,
+    settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false, visitors: true }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, page: '', plan: null, guide: { at: -1, all: 1, open: {}, fresh: [] },
     table: { sockets: {}, ranks: {} }, harbour: { name: 'Unsinkable II', ship: {}, out: null, been: {}, curios: {}, log: [] }, fair: { goes: {}, best: {}, medals: {} }, guilds: { rep: {}, done: {}, jobs: {} },
     road: { works: {}, given: {}, sent: 0 }, almanac: { key: '', tasks: [], stamps: {} }, hunt: { best: 0, week: '', top: 0, paid: 0, from: 1 },
   }

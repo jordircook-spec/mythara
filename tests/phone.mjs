@@ -33,7 +33,7 @@ async function visit({ store = {}, save = mid, at = 'lamp', kept = {}, shut = tr
 }
 const JOBS = [
   () => visit({ save: '', at: 'home' }, async ({ p, press, saved }) => {
-    await press('I have a save code'); await p.fill('#begin-code', 'nonsense'); await press('Carry on from it'); check('a wrong code is turned down on the first screen', await p.locator('.begin .no').count() === 1)
+    await press('I have a code'); await p.fill('#begin-code', 'nonsense'); await press('Carry on from it'); check('a wrong code is turned down on the first screen', await p.locator('.begin .no').count() === 1)
     await p.fill('#begin-code', code); await press('Carry on from it'); await p.waitForSelector('#main'); await p.waitForTimeout(400); check('a hero from the browser version comes across', (await saved()).name === 'Wren')
   }),
   () => visit({ save: away, at: 'home', shut: false }, async ({ p, saved }) => {

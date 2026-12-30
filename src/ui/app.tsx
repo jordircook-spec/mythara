@@ -41,6 +41,8 @@ import { Races } from './pages/races'
 import { Arena, ringWaits } from './pages/arena'
 import { Door, doorBadge, Knocking } from './pages/door'
 import { Fell } from './heroes'
+import { pageOpen, skillOpen, visited } from '../engine/guide'
+import { book, Guide, guideBeat, ToCome } from './guide'
 import { WorldEvent } from './pages/event'
 import { chestsOf, invites, probe, togetherOn } from './together'
 import { jobReady } from '../engine/places'
@@ -88,7 +90,13 @@ export const NAV: { id: string; name: string; icon: string; group: Group; page: 
 /** the pages this copy of the game has */
 const pages = () => NAV.filter((n) => !n.on || n.on())
 setPages(pages)
-const groups = () => GROUPS.filter(([k]) => pages().some((n) => n.group === k))
+book.name = (id) => pages().find((n) => n.id === id)
+/** the ones on the menus: all of them, except for somebody new */
+const shown = () => pages().filter((n) => pageOpen(app.g, n.id))
+const groups = () => GROUPS.filter(([k]) => shown().some((n) => n.group === k))
+const isNew = (id: string) => app.g.s.guide.fresh.includes(id)
+/** something waiting, or a page nobody has looked at yet */
+const Dot = ({ id }: { id: string }) => (badge(id) > 0 ? <b class="dot">{badge(id)}</b> : isNew(id) ? <b class="dot new">New</b> : null)
 const EXTRA: Record<string, () => VNode> = { skill: () => <SkillPage id={app.arg as SkillId} key={app.arg} />, region: () => <RegionPage id={app.arg} key={app.arg} /> }
 const BOTTOM = ['home', 'skills', 'combat', 'bank']
 
@@ -148,7 +156,7 @@ function QueueSheet() {
 }
 function More() {
   useGame()
-  return <Sheet title="Starmend" icon="items/last_lantern">{groups().map(([k, t]) => <div key={k}><h3>{t}</h3><div class="tiles">{pages().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={48} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div></div>)}</Sheet>
+  return <Sheet title="Starmend" icon="items/last_lantern">{groups().map(([k, t]) => <div key={k}><h3>{t}</h3><div class="tiles">{shown().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={48} /><span>{n.name}</span><Dot id={n.id} /></button>)}</div></div>)}<ToCome what="pages" /></Sheet>
 }
 const SkillRow = ({ k }: { k: SkillId }) => { const p = progress(app.g.s.xp[k]); const t = app.g.s.task; const on = t?.kind === 'skill' && ACTIVITY[t.id].skill === k; return <button type="button" class={`sk ${app.page === 'skill' && app.arg === k ? 'on' : ''} ${on ? 'busy' : ''}`} onClick={() => go('skill', k)}><Art k={`skills/${k}`} s={26} /><span>{SKILL[k].name}</span><b>{p.level}</b></button> }
 
@@ -160,10 +168,10 @@ function Side() {
       <button type="button" class="me" onClick={() => go('character')}><Portrait s={46} /><span><b>{g.s.name}</b><small>Total {fmt(g.total())} · Combat {g.combatLevel()}</small><Gold n={g.s.gold} s={16} /></span></button>
       <button type="button" class="finder" onClick={openFinder}><Icon n="search" s={18} /><span>Find anything</span><kbd>/</kbd></button>
       <div class="links">
-        {groups().map(([k, t]) => <div key={k}>{k !== 'you' && <h3>{t}</h3>}{pages().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span>{badge(n.id) > 0 && <b class="dot">{badge(n.id)}</b>}</button>)}</div>)}
-        <h3>Combat</h3>{([...COMBAT_IDS, 'slayer'] as SkillId[]).map((k) => <SkillRow k={k} key={k} />)}
-        <h3>Gathering</h3>{GATHERING.map((k) => <SkillRow k={k} key={k} />)}
-        <h3>Making</h3>{ARTISAN.map((k) => <SkillRow k={k} key={k} />)}
+        {groups().map(([k, t]) => <div key={k}>{k !== 'you' && <h3>{t}</h3>}{shown().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span><Dot id={n.id} /></button>)}</div>)}
+        <h3>Combat</h3>{([...COMBAT_IDS, 'slayer'] as SkillId[]).map((k) => skillOpen(app.g, k) && <SkillRow k={k} key={k} />)}
+        <h3>Gathering</h3>{GATHERING.filter((k) => skillOpen(app.g, k)).map((k) => <SkillRow k={k} key={k} />)}
+        <h3>Making</h3>{ARTISAN.filter((k) => skillOpen(app.g, k)).map((k) => <SkillRow k={k} key={k} />)}
       </div>
     </nav>
   )
@@ -191,6 +199,8 @@ export function App() {
   const g = useGame()
   const [, set] = useState(0)
   useEffect(() => { void probe() }, [])
+  guideBeat()
+  useEffect(() => { if (!app.fresh) visited(app.g, app.page === 'skill' ? `s:${app.arg}` : app.page) }, [app.page, app.arg, app.g])
   if (app.otherTab) return <div class="block"><Art k="items/meridian_shard" s={96} /><h1>Playing somewhere else</h1><p>{app.otherTab === 'device' ? 'Another device has been playing this save. Two at once would overwrite each other, so this one has stepped aside.' : 'Starmend is open in another tab. Two at once would overwrite each other, so this one has stepped aside.'}</p><Btn kind="gold" onClick={() => location.reload()}>Play here instead</Btn></div>
   if (app.clash) return <Clash />
   if (app.fresh) return <><Begin done={() => set((x) => x + 1)} />{app.sheet?.()}<Toasts /></>
@@ -201,12 +211,13 @@ export function App() {
       <Side />
       <div class="stage">
         <Top />
+        <Guide />
         <main id="main" key="main"><Safe key={`${app.page}/${app.arg}`}>{page()}</Safe></main>
         <Knocking />
         <Now />
         <nav class="bottom" aria-label="Main">
           {NAV.filter((n) => BOTTOM.includes(n.id)).map((n) => <button type="button" key={n.id} class={app.page === n.id || (n.id === 'skills' && app.page === 'skill') ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={32} /><span>{n.name}</span></button>)}
-          <button type="button" class={inTab ? '' : 'on'} onClick={() => open(() => <More />)}><Art k="items/treasure_map_2" s={32} /><span>More</span>{NAV.some((n) => !BOTTOM.includes(n.id) && badge(n.id) > 0) && <b class="dot" />}</button>
+          <button type="button" class={inTab ? '' : 'on'} onClick={() => open(() => <More />)}><Art k="items/treasure_map_2" s={32} /><span>More</span>{shown().some((n) => !BOTTOM.includes(n.id) && (badge(n.id) > 0 || isNew(n.id))) && <b class="dot" />}</button>
         </nav>
       </div>
       {app.sheet?.()}

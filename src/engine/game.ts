@@ -893,7 +893,7 @@ export class Game {
       this.stat('secrets')
       if (this.tally) this.tally.secrets.push(x.name)
       if (x.reward?.gold) this.gold(x.reward.gold)
-      for (const [i, k] of x.reward?.items ?? []) this.give(i, k, true)
+      for (const [i, k] of x.reward?.items ?? []) this.give(i, k, ITEMS[i].rarity !== 'common')
       if (x.reward?.flag) this.s.flags[x.reward.flag] = 1
       this.emit({ type: 'secret', region, id: x.id })
       this.dirty()
@@ -1186,7 +1186,7 @@ export class Game {
     if (this.s.tracked === id) this.s.tracked = Object.keys(this.s.quests)[0]
     if (r.gold) this.gold(r.gold)
     for (const [k, n] of r.xp ?? []) this.addXp(k, n)
-    for (const [i, n] of r.items ?? []) this.give(i, n, true)
+    for (const [i, n] of r.items ?? []) this.give(i, n, ITEMS[i].rarity !== 'common')
     if (r.flag) this.s.flags[r.flag] = 1
     if (r.title) this.s.season.titles = [...new Set([...this.s.season.titles, r.title])]
     if (r.pet) this.findPet(r.pet)

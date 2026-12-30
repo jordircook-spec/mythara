@@ -4,11 +4,11 @@ import preact from '@preact/preset-vite'
 import { defineConfig, type Plugin } from 'vite'
 import { HISCORES } from './src/data/online.ts'
 
-/** the page that puts the online part into the database: both files from server/ joined together, with a button to copy them */
+/** the page that puts the online part into the database: the files from server/ joined together, with a button to copy them */
 const setup = (): Plugin => { let dist = 'dist'; return {
   name: 'setup', apply: 'build', configResolved(c) { dist = c.build.outDir },
   closeBundle() {
-    const sql = ['hiscores', 'clans'].map((f) => readFileSync(`server/${f}.sql`, 'utf8')).join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    const sql = ['hiscores', 'clans', 'backups'].map((f) => readFileSync(`server/${f}.sql`, 'utf8')).join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;')
     mkdirSync(`${dist}/setup`, { recursive: true })
     writeFileSync(`${dist}/setup/index.html`, readFileSync('server/setup.html', 'utf8').replace('__SQL__', () => sql).replace('__URL__', HISCORES.url).replace('__KEY__', HISCORES.key).replace('__PROJECT__', new URL(HISCORES.url).hostname.split('.')[0]))
   },
