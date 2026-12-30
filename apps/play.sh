@@ -5,8 +5,8 @@ app="$1"; save="$2"; out="$3"; id=com.starmendgame.app; mkdir -p "$out"; blank='
 pick() { xcrun simctl list devices available | grep -E "$1" | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'; }
 # these Macs paint a page in squares, slowly: look again until two pictures in a row are as good as the same, and neither is nearly empty
 settle() {
-  local was=0 now
-  for _ in $(seq 30); do
+  local was=0 now from=$SECONDS
+  while [ $((SECONDS - from)) -lt 420 ]; do
     sleep 4; xcrun simctl io "$1" screenshot "$2" 2> /dev/null; now=$(($(wc -c < "$2")))
     [ "$now" -gt 600000 ] && [ $((now * 100)) -lt $((was * 102)) ] && [ $((now * 102)) -gt $((was * 100)) ] && return 0
     was=$now
@@ -14,7 +14,7 @@ settle() {
   return 1
 }
 play() {
-  local on="$1" name="$2" said; shift 2
+  local on="$1" name="$2" said from how; shift 2
   xcrun simctl boot "$on" 2>/dev/null || true; xcrun simctl bootstatus "$on" -b > /dev/null
   xcrun simctl status_bar "$on" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
   xcrun simctl uninstall "$on" "$id" 2> /dev/null || true; xcrun simctl install "$on" "$app"
@@ -28,8 +28,14 @@ PY
     # these Macs can be very slow: wait until the page says that it is up (src/shell/try.ts), not for so many seconds
     said=''; for _ in $(seq 45); do said="$(xcrun simctl spawn "$on" defaults read "${prefs%.plist}" CapacitorStorage.drawn 2> /dev/null || true)"; [ "${said%% *}" = "$page" ] && break; sleep 2; done
     [ "${said%% *}" = "$page" ] || blank="$blank $name-$page"
-    settle "$on" "$out/$name-$page.png" || blank="$blank $name-$page(half-painted)"
-    echo "$(date -u +%H:%M:%S) $name $page: up after ${said#* } ms"
+    from=$SECONDS; how=''
+    # still nothing after seven minutes: keep that picture, say so, and open the page once more, to tell a slow Mac from a page that never paints
+    settle "$on" "$out/$name-$page.png" || {
+      cp "$out/$name-$page.png" "$out/$name-$page-blank.png"; echo "::warning::$name $page was not painted after $((SECONDS - from)) s, so it was opened again"; from=$SECONDS; how=' the second time'
+      xcrun simctl launch --terminate-running-process "$on" "$id" -CapacitorStorage.open "$page" > /dev/null
+      settle "$on" "$out/$name-$page.png" || { blank="$blank $name-$page(never painted)"; how=' never'; }
+    }
+    echo "$(date -u +%H:%M:%S) $name $page: up after ${said#* } ms, painted$how after $((SECONDS - from)) s"
   done
   sleep 20; xcrun simctl terminate "$on" "$id" || true; sleep 2
   python3 - "$prefs" "$out/$name.json" <<'PY'
