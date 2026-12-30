@@ -1,0 +1,72 @@
+03:52:17 this Mac has 4 processors
+04:01:42 round 1, quiet: booted in 174s; page up never, seen after ?s; painted yes after 173s (3079511 bytes); beat 104s 5073 frames visible 1032x1376 main 786x1299
+04:13:34 round 2, busy: booted in 355s; page up home 18570, seen after 84s; painted yes after 128s (3107620 bytes); beat 106s 3669 frames visible 1032x1376 main 786x1299
+apps/ipad.sh: line 34: 17603 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17604 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17605 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17606 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17611 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17614 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17616 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17619 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17620 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17621 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17622 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 17626 Terminated: 15          yes > /dev/null
+04:21:58 round 3, quiet: booted in 282s; page up home 2403, seen after 71s; painted yes after 92s (3107645 bytes); beat 72s 2287 frames visible 1032x1376 main 786x1299
+04:34:08 round 4, busy: booted in 282s; page up home 16640, seen after 76s; painted yes after 106s (3107911 bytes); beat 84s 2856 frames visible 1032x1376 main 786x1299
+apps/ipad.sh: line 34: 26753 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26755 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26756 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26758 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26761 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26763 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26764 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26765 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26766 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26770 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26771 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 26772 Terminated: 15          yes > /dev/null
+04:44:34 round 5, quiet: booted in 296s; page up home 18153, seen after 78s; painted yes after 101s (3107737 bytes); beat 80s 2711 frames visible 1032x1376 main 786x1299
+04:54:33 round 6, busy: booted in 277s; page up home 16188, seen after 82s; painted yes after 113s (3107835 bytes); beat 96s 3952 frames visible 1032x1376 main 786x1299
+apps/ipad.sh: line 34: 35779 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35781 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35782 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35783 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35786 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35790 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35791 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35793 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35795 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35799 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35807 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 35810 Terminated: 15          yes > /dev/null
+05:04:39 round 7, quiet: booted in 256s; page up home 4302, seen after 87s; painted yes after 111s (3107762 bytes); beat 79s 3792 frames visible 1032x1376 main 786x1299
+05:17:23 round 8, busy: booted in 328s; page up home 17048, seen after 104s; painted yes after 155s (3107841 bytes); beat 146s 6210 frames visible 1032x1376 main 786x1299
+apps/ipad.sh: line 34: 45187 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45189 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45190 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45193 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45194 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45196 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45197 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45198 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45200 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45201 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45203 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 45204 Terminated: 15          yes > /dev/null
+05:29:16 round 9, quiet: booted in 292s; page up home 24040, seen after 125s; painted yes after 172s (3108132 bytes); beat 143s 5735 frames visible 1032x1376 main 786x1299
+05:41:19 round 10, busy: booted in 280s; page up home 22279, seen after 113s; painted yes after 151s (3107824 bytes); beat 130s 5187 frames visible 1032x1376 main 786x1299
+apps/ipad.sh: line 34: 56631 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56632 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56633 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56634 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56635 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56636 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56640 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56641 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56642 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56643 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56646 Terminated: 15          yes > /dev/null
+apps/ipad.sh: line 34: 56648 Terminated: 15          yes > /dev/null
+05:54:52 round 11, quiet: booted in 387s; page up home 23809, seen after 139s; painted yes after 198s (3107429 bytes); beat 173s 7090 frames visible 1032x1376 main 786x1299
