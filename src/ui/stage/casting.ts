@@ -15,6 +15,8 @@ export const HOLDS: Record<string, Hold> = {
 const PASSIVE: Record<string, LookId> = { bleed: 'blood', poison: 'venom', burn: 'ember', chill: 'frost', stun: 'storm', leech: 'blood', starfall: 'star', rupture: 'void', wave: 'tide', spark: 'storm', execute: 'dark' }
 const METAL: [RegExp, LookId][] = [[/dragon|ember|cinder|ash|last_match|sun|foreman|thornlash/, 'ember'], [/celestial|star|comet|dawn|magic_|long_view|moon|wick/, 'star'], [/abyssal|void|corrupt|nought|echo|eclipse|unmak|worldender/, 'void'], [/frost|winter|ice/, 'frost'], [/tide|coral|pearl|fathom/, 'tide'], [/storm|bottled|runic|runeweave/, 'storm'], [/ancient/, 'honey'], [/rotbloom|mycel|brood|ratcatch/, 'venom']]
 const OWN: Record<string, LookId> = { grudge: 'ember', vendetta: 'ember', last_straw: 'ember', dark_secret: 'void', scandal: 'blood', foregone_conclusion: 'star' }
+/** a weapon with a glim in it swings in that glim's own light */
+export const GLIM_LOOK: Record<string, LookId> = { candle: 'honey', hearth: 'ember', glowworm: 'slime', firefly: 'leaf', moon: 'frost', beacon: 'star', foxfire: 'gale', catseye: 'brass', forge: 'ember', deep: 'tide', storm: 'storm', dawn: 'life' }
 /** the colour a weapon leaves in the air */
 export function edge(w: Equip | undefined, id: string): LookId { return OWN[id] ?? PASSIVE[w?.passive?.[0] ?? ''] ?? METAL.find(([r]) => r.test(id))?.[1] ?? 'steel' }
 export const magicLook = (id: string | undefined): LookId => { const s = id ? SPELL[id] : undefined; return s?.element ? (s.element as LookId) : id === 'blood_pact' ? 'blood' : id === 'soulfire' ? 'void' : id === 'frozen_hour' ? 'frost' : id === 'black_sun' ? 'dark' : id === 'devouring_dark' ? 'dark' : 'void' }

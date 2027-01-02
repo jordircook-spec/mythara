@@ -11,7 +11,7 @@ import type { GameEvent } from '../../engine/game'
 import type { Foe } from '../../engine/state'
 import { fmt } from '../format'
 import { app, bump, since } from '../store'
-import { edge, magicLook, magicSize } from './casting'
+import { edge, GLIM_LOOK, magicLook, magicSize } from './casting'
 import type { Rect } from './gl'
 import { inbox } from './inbox'
 import { type Armed, battleArt, type Blow, Stage } from './stage'
@@ -47,7 +47,9 @@ export const canAct = (foe?: string) => { const g = app.g; return !broken && !qu
 
 function dressed(): Armed {
   const g = app.g, s = g.s, id = s.equip.weapon, w = id ? ITEMS[id].equip : undefined, a = mine(g, s.fight?.foe ?? undefined), sp = a.spell?.id
-  return { skin: heroArt(s.look.skin).split('/')[1], kind: w?.kind ?? 'none', art: id ? tile(ITEMS[id].icon) : undefined, edge: edge(w, id ?? ''), magic: sp ? magicLook(sp) : ((w?.element as Armed['magic']) ?? 'void'), grand: magicSize(sp), ammo: s.equip.ammo ? edge(ITEMS[s.equip.ammo].equip, s.equip.ammo) : 'steel' }
+  // the brightest glim in a weapon is the colour it swings in
+  const lit = id ? (s.glims.set[id] ?? []).map((x) => (x ? ITEMS[x].glim : undefined)).filter((x) => !!x).sort((x, y) => y!.rank - x!.rank)[0]?.kind : undefined
+  return { skin: heroArt(s.look.skin).split('/')[1], kind: w?.kind ?? 'none', art: id ? tile(ITEMS[id].icon) : undefined, edge: lit ? GLIM_LOOK[lit] : edge(w, id ?? ''), magic: sp ? magicLook(sp) : ((w?.element as Armed['magic']) ?? 'void'), grand: magicSize(sp), ammo: s.equip.ammo ? edge(ITEMS[s.equip.ammo].equip, s.equip.ammo) : 'steel' }
 }
 void SPELL
 type Group = { who: 'me'; how: 'plain' | 'special' | 'move'; move?: string; list: Blow[] } | { who: 'foe'; trick: string | null; list: Blow[] } | { who: 'one'; go: () => void }

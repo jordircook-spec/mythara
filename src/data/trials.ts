@@ -1,4 +1,5 @@
 /** The Eternal Trials: a tower of a hundred floors, ten galleries of ten. Each gallery has a house rule and a Keeper at the top of it. */
+import { glimDrops } from './glims'
 import type { Ability, Dungeon, Monster, Style } from '../engine/types'
 import { build, MONSTER } from './monsters'
 import { DUNGEON } from './world'
@@ -56,7 +57,7 @@ export const KEEPERS: Monster[] = [
   build('eyepiece', 'The Eyepiece', 'gazer', 60, 'highlands', 'It has looked at nothing for four hundred years. You are the best thing it has ever seen.', { speed: 2500, style: 'magic', def: [1.2, 0.9, 1.3], weak: 'ranged', ab: [every(4, 'focus', 'Brings You Into Focus', 'It turns the wheel. Then 230%', { hit: 2.3, windup: 2000 }), below(60, 'cap', 'Lens Cap', 'Steel cannot touch it for a while', { hit: 0.7, ward: 'melee' }), below(30, 'glare', 'Glare', 'Burns, like an ant under a glass', { hit: 1.2, status: ['burn', 6, 8] })] }, DROPS, { title: 'Keeper of the Observatory', respawn: 20, lore: 'It wrote you down. “One. Small. Out of breath. Coming this way.”', tips: ['It can see you from a long way off, so you may as well use a bow.', 'Brace when the wheel turns.'] }),
   build('first_climber', 'The First Climber', 'undead', 60, 'highlands', 'She got here first, and there was nobody to tell.', { speed: 2400, hit: 1.05, def: [1.15, 1.15, 1.15], ab: [every(4, 'pick', 'The Ice Axe', 'For 190%. It is very good ice', { hit: 1.9, windup: 1600 }), every(6, 'rope', 'The Rope', 'Ties you up for a moment', { hit: 0.7, status: ['chill', 30, 7] }), below(60, 'lunch', 'Sits Down for a Moment', 'Eats a sandwich, and heals a tenth of her health', { hit: 0, heal: 0.1 }), below(30, 'nearly', 'Nearly There', 'She hits 30% harder and 15% faster', { hit: 1, enrage: { 'dmg.all': 30, atkspeed: 15 } })] }, DROPS, { title: 'She Who Got Here First', respawn: 20, lore: 'She has been waiting four hundred years for somebody to say “Look at that view” to. She has saved you half the sandwich.', tips: ['There are two house rules up here, and she knows both of them.', 'When you have won, sit down with her for a bit.'] }),
 ]
-for (const m of KEEPERS) MONSTER[m.id] = m
+for (const m of KEEPERS) { m.drops.push(...glimDrops(m)); MONSTER[m.id] = m }
 export const KEEPER_AT = Object.fromEntries(GALLERIES.map((x, i) => [x.keeper, (i + 1) * 10]))
 
 /** the climb has its own page and is not in the list of dungeons */

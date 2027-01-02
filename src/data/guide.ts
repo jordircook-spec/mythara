@@ -36,12 +36,13 @@ export const GUIDE_GIFT = { gold: 250, items: [['casket_1', 1], ['shrimp', 25]] 
 
 /** the total level each page opens at. A new hero begins at 50. Anything not here is there from the start. */
 export const PAGES_AT: Record<string, number> = {
-  shops: 54, world: 56, season: 62, achievements: 66, sky: 70, door: 74, collections: 78, pets: 84, bestiary: 90, path: 92, scores: 96, builds: 99, dungeons: 102, almanac: 110, clan: 116, fair: 122,
+  shops: 54, world: 56, season: 62, achievements: 66, sky: 70, door: 74, collections: 78, pets: 84, bestiary: 90, path: 92, scores: 96, builds: 99, dungeons: 102, almanac: 110, glims: 104, clan: 116, fair: 122,
   guilds: 132, arena: 142, raids: 147, races: 150, event: 150, hunt: 158, harbour: 172, trials: 212, table: 187, kingdoms: 202,
 }
 /** or sooner, for somebody who has already met what is in it */
 export const SOONER: Record<string, (g: Game) => boolean> = {
   shops: (g) => !!g.s.questsDone.main_1, world: (g) => !!g.s.questsDone.main_1, sky: (g) => g.s.sky.found > 0 || g.s.sky.lit > 0, door: (g) => !!g.s.door.here || !!g.s.door.last, pets: (g) => Object.keys(g.s.pets).length > 0,
+  glims: (g) => g.s.order.some((id) => id.startsWith('glim_')) || Object.keys(g.s.glims.set).length > 0 || !!g.s.quests.glim_1,
   builds: (g) => g.s.stars > 0 || g.talentSpent() > 0, dungeons: (g) => g.s.expeditions.length > 0, scores: (g) => !!g.s.scores, clan: (g) => !!g.s.clan, path: (g) => !!g.s.path.id || g.combatLevel() >= 12, harbour: (g) => (g.s.harbour.ship.hull ?? 0) > 0, kingdoms: (g) => Object.keys(g.s.road.works).length > 0,
 }
 export const SKILLS_AT: [number, SkillId[]][] = [

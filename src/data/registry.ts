@@ -1,4 +1,5 @@
 /** Joins the databases together: works out where every item comes from and what it is for, and checks that nothing points at something missing. */
+import { glimId, GLIMS, PATTERNS } from './glims'
 import { choiceTrouble } from '../engine/choices'
 import { CHOICES } from './choices'
 import { COIN, COMPANIONS, KINDS as TURN_KINDS, PIECES, RAIDS } from './raids'
@@ -86,6 +87,7 @@ for (const v of VOYAGES) {
   for (const [i] of v.cost) add(USES, i, { text: `Voyage: ${v.name}`, icon: `voyages/${v.id}`, go: ['harbour'] })
 }
 for (const p of PARTS) for (const t of p.tiers) for (const [i] of t.cost) add(USES, i, { text: `Ship: ${t.name}`, icon: p.icon, go: ['harbour'] })
+for (const i of Object.values(ITEMS)) if (i.glim) { add(USES, i.id, { text: 'Set into something you wear', icon: 'nav/glims', go: ['glims'] }); if (i.glim.rank > 1) add(SOURCES, i.id, { text: `Melding three ${ITEMS[glimId(i.glim.kind, i.glim.rank - 1)].name}s`, icon: i.icon, go: ['glims'] }) }
 for (const i of Object.values(ITEMS)) if (i.sigil) add(USES, i.id, { text: 'Press into the Enchanter’s Table', icon: i.icon, go: ['table'] })
 for (const [i, x] of GALLERIES.entries()) add(SOURCES, x.prize, { text: `The Eternal Trials, floor ${(i + 1) * 10}: ${MONSTER[x.keeper].name}`, icon: MONSTER[x.keeper].art, go: ['trials'] })
 add(SOURCES, 'brass_peg', { text: 'Climbing the Eternal Trials', icon: 'nav/trials', go: ['trials'] })
@@ -113,6 +115,9 @@ export function validate(): string[] {
   for (const x of GALLERIES) { if (!MONSTER[x.keeper] || !ITEMS[x.prize] || !HOUSE_RULES[x.rule]) bad.push(`gallery ${x.id}: something is missing`); for (const m of x.foes) if (!MONSTER[m]) bad.push(`gallery ${x.id}: no monster ${m}`) }
   for (const m of KEEPERS) { for (const d of m.drops) if (!ITEMS[d.item]) bad.push(`${m.id}: drops nothing called ${d.item}`); for (const a of m.abilities ?? []) if (!a.every && !a.below) bad.push(`${m.id}: ability ${a.id} is never used`) }
   for (const l of LOST) if (l.kind === 'frame' && !FRAMES[l.id]) bad.push(`lost property: no frame ${l.id}`)
+  for (const k of GLIMS) for (const m of [...Object.keys(k.blade), ...Object.keys(k.ward)]) if (!MOD_KEYS.has(m)) bad.push(`glim ${k.id}: no bonus called ${m}`)
+  for (const p of PATTERNS) { for (const m in p.mods) if (!MOD_KEYS.has(m)) bad.push(`pattern ${p.id}: no bonus called ${m}`); if (new Set(p.of).size !== 3 || p.of.some((k) => !GLIMS.some((x) => x.id === k))) bad.push(`pattern ${p.id}: made of the wrong things`) }
+  if (new Set(PATTERNS.map((p) => [...p.of].sort().join())).size !== PATTERNS.length) bad.push('two patterns are the same')
   for (const e of EVENTS) if (!REGION[e.region]) bad.push(`${e.name}: no region ${e.region}`)
   const item = (id: string, at: string) => { if (!ITEMS[id]) bad.push(`${at}: no item "${id}"`) }
   const mods = (m: Mods | undefined, at: string) => { for (const k in m) { if (!MOD_KEYS.has(k)) bad.push(`${at}: unknown bonus "${k}"`); if (!Number.isFinite(m[k])) bad.push(`${at}: ${k} is not a number`) } }

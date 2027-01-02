@@ -1,4 +1,5 @@
 /** The bestiary. Numbers come from level curves and a few multipliers, so nothing drifts out of balance by hand. */
+import { glimDrops } from './glims'
 import type { Ability, BossInfo, Drop, Monster, Requirement, Style } from '../engine/types'
 import { power } from './tiers'
 
@@ -226,6 +227,7 @@ boss('the_want', 'The Want', 'abyssal', 142, 'lowdark', 'Every wish there ever w
   [d('cold_star', 1, 6, 14), d('glimmer', 1, 8, 20), d('star_fragment', 1, 10, 22), d('drowned_star', 1, 2, 5), d('casket_4', 2), U('want_not', 170), U('mornings_edge', 170), U('last_match', 170), U('the_wick', 170), U('ring_of_enough', 180), U('landing_light', 130)],
   { title: 'The Hungriest Thing There Is', respawn: 50, lore: 'It is not wicked. It is a very big child, in the dark, who has watched everybody else’s birthday go past.', phases: ['I', 'I WANT', 'I WANT IT TO BE MY TURN'], tips: ['Three styles is best, and two will do: it stops magic at 55% and blades at 35%.', 'When it opens its mouth, eat first.', 'It drains faith. Bring prayer potions, or do without.'] })
 
+for (const m of MONSTERS) m.drops.push(...glimDrops(m))
 export const MONSTER = Object.fromEntries(MONSTERS.map((m) => [m.id, m])) as Record<string, Monster>
 export const BOSSES = MONSTERS.filter((m) => m.boss).sort((a, b) => a.level - b.level)
 export const FAMILIES: Record<string, string> = {

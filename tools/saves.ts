@@ -4,6 +4,8 @@ import { GUILDS, REP } from '../src/data/guilds'
 import { PARTS, VOYAGES } from '../src/data/harbour'
 import { ALMANAC, KINGDOMS } from '../src/data/road'
 import { SOCKETS } from '../src/data/table'
+import { glimId, GLIMS } from '../src/data/glims'
+import { fillAll, setGlim } from '../src/engine/glims'
 import { canSail } from '../src/engine/places'
 import { kingdomsWhole } from '../src/engine/road'
 import { LETTERS } from '../src/data/letters'
@@ -70,6 +72,7 @@ export function hero(name: string, level: number, seed: number, style: Style = '
   GAMES.forEach((x, i) => { if (level > 20 || i < 3) { const m = Math.min(3, Math.floor(level / 34 + rnd() * 1.3)); s.fair.medals[x.id] = m; s.fair.best[x.id] = m ? x.medals[m - 1] + Math.floor(rnd() * 6) : Math.floor(x.medals[0] * 0.7) } })
   g.give('fair_ticket', 12 + level); g.give('guild_seal', 8 + level)
   for (const d of Object.values(ITEMS)) if (d.sigil && rnd() < level / 90) { s.table.ranks[d.id] = 1 + Math.floor(rnd() * (level / 26)); g.give(d.id, 2 + Math.floor(rnd() * 9)) }
+  for (const k of GLIMS) for (const r of [1, 2, 3, 4, 5]) if (rnd() < level / 60 - r * 0.25) g.give(glimId(k.id, r), 1 + Math.floor(rnd() * 7))
   for (const k of SOCKETS) if (g.level('enchanting') >= k.level) { const id = Object.keys(s.table.ranks).find((x) => ITEMS[x].sigil!.socket === k.kind && !Object.values(s.table.sockets).includes(x)); if (id) s.table.sockets[k.id] = id }
   KINGDOMS.forEach((k) => { const over = (g.total() - k.total) / 1000; if (over > 0) s.road.works[k.id] = Math.min(k.works.length, Math.ceil(over * 5)) })
   if (kingdomsWhole(g)) s.road.sent = Math.round(now / 86_400_000) - 2
@@ -80,6 +83,7 @@ export function hero(name: string, level: number, seed: number, style: Style = '
   s.hp = g.maxHp(); s.faith = g.maxFaith()
   s.season.xp = Math.floor(level * 210); s.season.tokens = 40
   g.check(); g.sortBank('type')
+  fillAll(g); setGlim(g, s.equip.weapon!, 0, g.has('glim_hearth_2') ? 'glim_hearth_2' : 'glim_hearth_1')
   s.last = now
   return s
 }

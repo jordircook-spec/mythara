@@ -1,4 +1,5 @@
 /** The game. One object owns the save, and one method, advance(ms), moves time forward: live play and time away run the same code. */
+import { glimsOn, tidyGlims } from './glims'
 import { ACTIVITY, CROP, PLOTS } from '../data/activities'
 import { ITEMS, RELICS, UNIQUE_IDS } from '../data/items'
 import '../data/capes'
@@ -267,6 +268,7 @@ export class Game {
     choiceMods(this, add)
     tableMods(this, add, m['sigil.power'] ?? 0)
     buildMods(this, add)
+    glimsOn(this, add)
     return (this.bag = m)
   }
   mod(...keys: string[]) { const m = this.mods(); let t = 0; for (const k of keys) t += m[k] ?? 0; return t }
@@ -318,7 +320,8 @@ export class Game {
   maxHp() { return Math.round(this.level('hitpoints') * 10 * (1 + this.mod('hp.pct') / 100)) }
   maxFaith() { return Math.round(20 + this.level('prayer') * 2 + this.mod('faith.max')) }
   bankSlots() { return 50 + this.mod('bank.slots') }
-  bankUsed() { return this.s.order.length }
+  /** glims have a jar of their own, and take up no room */
+  bankUsed() { let n = this.s.order.length; for (const id of this.s.order) if (ITEMS[id].glim) n--; return n }
   queueSlots() { return 2 + this.mod('queue.slots') }
   offlineHours() { return BASE_OFFLINE_HOURS + this.mod('offline.hours') }
   foodSlots() { return 2 + this.mod('food.slots') }
@@ -378,7 +381,7 @@ export class Game {
     // arrows you are already carrying go straight into the quiver
     if (s.equip.ammo === id && s.ammo > 0) { s.ammo += n; this.emit({ type: 'item', item: id, n, rare, first }); return true }
     if (!(id in s.bank)) {
-      if (s.order.length >= this.bankSlots() && !def.untradeable && def.type !== 'relic' && !rare) {
+      if (!def.untradeable && this.bankUsed() >= this.bankSlots() && def.type !== 'relic' && !rare) {
         const g = Math.ceil(def.value * SELL) * n
         this.gold(g)
         this.stat('overflow')
@@ -437,6 +440,7 @@ export class Game {
     const g = this.sellPrice(id) * n
     this.gold(g)
     this.stat('sold', n)
+    tidyGlims(this)
     this.s.trades = [{ item: id, n: -n, gold: g, at: Date.now() }, ...this.s.trades].slice(0, 40)
     return yes
   }
@@ -456,6 +460,7 @@ export class Game {
     this.take(id, n)
     for (const [i, k] of y) this.give(i, k * n)
     this.stat('dismantled', n)
+    tidyGlims(this)
     return yes
   }
   lock(id: string) { if (this.s.locked[id]) delete this.s.locked[id]; else this.s.locked[id] = 1; this.touch() }
@@ -598,6 +603,7 @@ export class Game {
     if (d.type === 'potion') return this.drink(id, 2)
     if (d.type === 'drink' || d.type === 'scroll' || d.type === 'spirit') return this.drink(id, 1)
     if (d.sigil) return no('Press it into the Enchanter’s Table')
+    if (d.glim) return no('Set it in something you wear')
     if (d.seed) return no('Plant it at your farm')
     return no('There is nothing to do with it here')
   }
@@ -1075,7 +1081,7 @@ export class Game {
     const price = (line ?? shelf)!.price * n
     const cur = line?.currency ?? 'gold'
     if (cur === 'gold' ? this.s.gold < price : !this.has(cur, price)) return no(cur === 'gold' ? 'Not enough gold' : `Not enough ${ITEMS[cur].name}s`)
-    if (!(item in this.s.bank) && this.s.order.length >= this.bankSlots()) return no('Your bank is full')
+    if (!(item in this.s.bank) && this.bankUsed() >= this.bankSlots()) return no('Your bank is full')
     if (cur === 'gold') this.gold(-price); else this.take(cur, price)
     this.give(item, n)
     if (shelf) this.s.shop.bought[`${shop}:${item}`] = (this.s.shop.bought[`${shop}:${item}`] ?? 0) + n
@@ -1510,7 +1516,7 @@ export class Game {
 }
 
 // ---------------------------------------------------------------- lookups
-const TYPE_ORDER = ['weapon', 'armour', 'jewellery', 'ammo', 'tool', 'food', 'drink', 'potion', 'scroll', 'spirit', 'sigil', 'rune', 'bar', 'resource', 'gem', 'herb', 'seed', 'bones', 'relic', 'treasure', 'tome', 'token']
+const TYPE_ORDER = ['weapon', 'armour', 'jewellery', 'ammo', 'tool', 'food', 'drink', 'potion', 'scroll', 'spirit', 'sigil', 'glim', 'rune', 'bar', 'resource', 'gem', 'herb', 'seed', 'bones', 'relic', 'treasure', 'tome', 'token']
 const TOOLS: Partial<Record<SkillId, string[]>> = {}
 for (const i of Object.values(ITEMS)) if (i.tool) (TOOLS[i.tool.skill] ??= []).push(i.id)
 const SKILL_COUNT: Partial<Record<SkillId, number>> = {}

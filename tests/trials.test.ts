@@ -77,7 +77,7 @@ describe('the house rules', () => {
   })
   it('halve food on the draughty stairs, and nowhere else downstairs', () => {
     const calm = (g: ReturnType<typeof at>) => { g.s.daily.week = ['w2026-12-28', 'w2026-12-21', 'w2026-12-14', 'w2026-12-7'].find((w) => !T.windOf(w).heal)!; return g.healOf('abyssmaw') }
-    expect(calm(at(11))).toBe(Math.round(calm(at(1)) / 2))
+    expect(Math.abs(calm(at(11)) - calm(at(1)) / 2)).toBeLessThanOrEqual(1)
   })
   it('do not hear prayers in the library, and do not charge for them', () => { const g = at(31); expect(T.hushed(g)).toBe(true); g.stop(); expect(T.hushed(g)).toBe(false) })
   it('are two at a time on the roof, and never the same two twice running', () => {

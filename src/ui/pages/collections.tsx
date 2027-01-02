@@ -15,7 +15,7 @@ import { Families } from './bestiary'
 
 const SITE: Record<string, string> = { barrow: 'The Barrow finds', coast: 'The drowned harbour', desert: 'The Sun Kings', frost: 'The northern halls', city: 'The city of brass', sky: 'The fallen observatory' }
 const GROUPS: [string, (d: ItemDef) => boolean][] = [
-  ['Weapons', (d) => d.type === 'weapon' && !LEGENDS.includes(d.id)], ['Armour', (d) => d.type === 'armour' && !CAPES.includes(d.id)], ['Jewellery and gems', (d) => ['jewellery', 'gem'].includes(d.type)], ['Food', (d) => d.type === 'food'], ['Potions', (d) => d.type === 'potion'], ['Materials', (d) => ['resource', 'bar', 'herb', 'seed', 'bones'].includes(d.type)], ['Runes, arrows and tools', (d) => ['rune', 'ammo', 'tool'].includes(d.type)], ['Treasure', (d) => ['treasure', 'tome', 'token'].includes(d.type)],
+  ['Weapons', (d) => d.type === 'weapon' && !LEGENDS.includes(d.id)], ['Armour', (d) => d.type === 'armour' && !CAPES.includes(d.id)], ['Jewellery and gems', (d) => ['jewellery', 'gem'].includes(d.type)], ['Glims', (d) => d.type === 'glim'], ['Food', (d) => d.type === 'food'], ['Potions', (d) => d.type === 'potion'], ['Materials', (d) => ['resource', 'bar', 'herb', 'seed', 'bones'].includes(d.type)], ['Runes, arrows and tools', (d) => ['rune', 'ammo', 'tool'].includes(d.type)], ['Treasure', (d) => ['treasure', 'tome', 'token'].includes(d.type)],
 ]
 export function Collections() {
   const g = app.g, log = g.s.log

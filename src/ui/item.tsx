@@ -1,4 +1,6 @@
 /** Everything about one item, and everything you can do with it. */
+import { holesOf } from '../data/glims'
+import { GlimSheet, Holes, PieceSheet } from './pages/glims'
 import { useState } from 'preact/hooks'
 import { PLOTS } from '../data/activities'
 import { ITEMS } from '../data/items'
@@ -15,7 +17,7 @@ import { makeable } from '../engine/plan'
 import { PlanSheet } from './plan'
 
 export const SLOT_NAME: Record<Slot, string> = { weapon: 'Weapon', shield: 'Shield', head: 'Head', body: 'Body', legs: 'Legs', gloves: 'Gloves', boots: 'Boots', cape: 'Cape', amulet: 'Amulet', ring: 'Ring', ammo: 'Quiver' }
-export const TYPE_NAME: Record<ItemDef['type'], string> = { resource: 'Material', bar: 'Bar', weapon: 'Weapon', armour: 'Armour', jewellery: 'Jewellery', ammo: 'Arrows', tool: 'Tool', food: 'Food', potion: 'Potion', rune: 'Rune', seed: 'Seed', herb: 'Herb', bones: 'Bones', gem: 'Gem', relic: 'Relic', treasure: 'Treasure', tome: 'Tome', token: 'Token', drink: 'Drink', scroll: 'Scroll', sigil: 'Sigil', spirit: 'Spirit' }
+export const TYPE_NAME: Record<ItemDef['type'], string> = { resource: 'Material', bar: 'Bar', weapon: 'Weapon', armour: 'Armour', jewellery: 'Jewellery', ammo: 'Arrows', tool: 'Tool', food: 'Food', potion: 'Potion', rune: 'Rune', seed: 'Seed', herb: 'Herb', bones: 'Bones', gem: 'Gem', relic: 'Relic', treasure: 'Treasure', tome: 'Tome', token: 'Token', drink: 'Drink', scroll: 'Scroll', sigil: 'Sigil', glim: 'Glim', spirit: 'Spirit' }
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
 /** stats, with the change from what is worn now */
@@ -34,7 +36,8 @@ export function EquipStats({ id, compare = true }: { id: string; compare?: boole
     </tbody></table>
   )
 }
-export function ItemSheet({ id }: { id: string }) {
+export const ItemSheet = ({ id }: { id: string }) => (ITEMS[id].glim ? <GlimSheet id={id} /> : <Thing id={id} />)
+function Thing({ id }: { id: string }) {
   const g = useGame()
   const d = ITEMS[id], n = g.count(id), e = d.equip
   const [amount, setAmount] = useState(1)
@@ -43,6 +46,7 @@ export function ItemSheet({ id }: { id: string }) {
   const can = e ? g.canEquip(id) : null
   const set = e?.set && SETS[e.set]
   const y = g.dismantleYield(id)
+  const holes = e ? holesOf(d) : 0, mineNow = worn || n > 0
   const qty = Math.min(Math.max(1, amount), Math.max(1, n))
   const rare = ['epic', 'legendary', 'mythic', 'divine'].includes(d.rarity)
   const sell = () => { if ((rare || g.sellPrice(id) * qty > 5000) && g.s.settings.confirmSell && !sure) { setSure(true); return } act(g.sell(id, qty), 'coins'); setSure(false); if (!g.count(id)) setAmount(1) }
@@ -72,6 +76,7 @@ export function ItemSheet({ id }: { id: string }) {
       {e?.passiveText ? <p class="passive">{e.passiveText}</p> : <ModList mods={e?.mods} />}
       {e?.special && <p class="passive"><b>{e.special.name}</b>, its own special attack: {e.special.text}</p>}
       {set && <div class="setbox"><b>{set.name} set</b> {set.parts.filter((p) => Object.values(g.s.equip).includes(p)).length}/{set.parts.length} worn<br />{set.text}</div>}
+      {holes > 0 && (mineNow ? <button type="button" class="lightline" onClick={() => open(() => <PieceSheet piece={id} />)}><Holes piece={id} s={30} /><span><b>{holes === 1 ? 'A place for a glim' : `Places for ${holes} glims`}</b><small>Tap to change what is in {holes === 1 ? 'it' : 'them'}</small></span><Icon n="next" s={18} /></button> : <p class="dim">It has {holes === 1 ? 'a place' : `${holes} places`} for glims.</p>)}
       {d.tool && <p class="passive">{SKILL[d.tool.skill].name} is {d.tool.speed}% faster while you own this. Needs {SKILL[d.tool.skill].name} {d.tool.level}.</p>}
       {d.heal && <p class="passive">Heals {fmt(g.healOf(id))}</p>}
       {d.sigil && <p class="passive">{d.sigil.text}, for each time it is made stronger, up to five. Goes in a {KIND_NAME[d.sigil.socket]} place.</p>}
@@ -90,7 +95,7 @@ export function ItemSheet({ id }: { id: string }) {
     </Sheet>
   )
 }
-function Where({ title, list }: { title: string; list?: (typeof SOURCES)[string] }) {
+export function Where({ title, list }: { title: string; list?: (typeof SOURCES)[string] }) {
   const [all, setAll] = useState(false)
   if (!list?.length) return null
   const show = all ? list : list.slice(0, 6)

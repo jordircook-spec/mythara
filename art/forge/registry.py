@@ -19,6 +19,7 @@ from . import look as K_
 from . import tower as T_
 from . import scapes as V_
 from . import temper as H_
+from . import glims as E_
 
 DIAG = (0, math.radians(45), 0)
 
@@ -106,6 +107,7 @@ def icons():
     V.icons(I)
     M_.icons(I, None)
     H_.icons(I)
+    E_.icons(lambda k, fn, **kw: J.__setitem__('glims/' + k, icon(fn, **kw)))
     goods(I)
     for n, (k, c) in enumerate(CAPES.items()):
         J['capes/' + k] = icon(lambda c=c, n=n: G.cape(c, '#e0b050', [(.23 * math.cos(a) * (1 if j % 2 else .45), .23 * math.sin(a) * (1 if j % 2 else .45)) for j, a in enumerate([i * math.pi / (4 + n % 3) for i in range(8 + 2 * (n % 3))])], None, n), rot=(0, 0, .3), tilt=.05)

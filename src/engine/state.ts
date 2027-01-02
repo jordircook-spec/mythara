@@ -193,6 +193,8 @@ export interface Save {
   plan: { item: string; n: number; tries: number } | null
   /** the enchanter's table: what is set where, and how strong each sigil has been made */
   table: { sockets: Record<string, string>; ranks: Record<string, number> }
+  /** what small lights are set in each piece of equipment, and the patterns that have been found */
+  glims: { set: Record<string, (string | null)[]>; met: string[] }
   harbour: { name: string; ship: { hull?: number; sails?: number; hold?: number; lantern?: number }; out: { id: string; at: number; ms: number } | null; been: Record<string, number>; curios: Record<string, 1>; log: { id: string; at: number; line: number; curio?: 1 }[] }
   /** goes that have paid out today, best scores and best medals */
   fair: { goes: Record<string, number>; best: Record<string, number>; medals: Record<string, number> }
@@ -246,7 +248,7 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
     upgrades: {}, rooms: {}, trophies: [], talents: {}, specs: {}, calls: [], builds: [], stars: 0, pets: {}, petOut: [], quests: {}, questsDone: {}, contract: null, contractsRow: 0, log: { travellers_cloak: 1, meridian_shard: 1, shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 },
     kills: {}, best: {}, achieved: {}, stats: {}, daily: { day: '', tasks: [], week: '', weekly: [] }, season: { id: 'embers', xp: 0, claimed: [], tokens: 0, frames: ['plain'], banners: ['hearthmere'], titles: [] }, shop: { day: '', bought: {} }, trades: [],
     settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false, visitors: true }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, post: { next: 0, got: {}, read: {} }, page: '', plan: null, guide: { at: -1, all: 1, open: {}, fresh: [] },
-    table: { sockets: {}, ranks: {} }, harbour: { name: 'Unsinkable II', ship: {}, out: null, been: {}, curios: {}, log: [] }, fair: { goes: {}, best: {}, medals: {} }, guilds: { rep: {}, done: {}, jobs: {} },
+    table: { sockets: {}, ranks: {} }, glims: { set: {}, met: [] }, harbour: { name: 'Unsinkable II', ship: {}, out: null, been: {}, curios: {}, log: [] }, fair: { goes: {}, best: {}, medals: {} }, guilds: { rep: {}, done: {}, jobs: {} },
     road: { works: {}, given: {}, sent: 0 }, almanac: { key: '', tasks: [], stamps: {} }, hunt: { best: 0, week: '', top: 0, paid: 0, from: 1 }, trials: { best: 0, week: '', top: 0, done: [], from: 1, prized: '' },
   }
 }

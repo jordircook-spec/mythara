@@ -2,6 +2,7 @@
 import type { Quest } from '../engine/types'
 import { act, ask, bring, dun, hunt, kill, lvl, puzzle, survey, talk, work } from './quests/kit'
 import { ART_QUESTS } from './quests/arts'
+import { GLIM_QUESTS } from './quests/glims'
 import { WELL } from './quests/well'
 import { MASTER_QUESTS } from './quests/masters'
 import { TALES } from './quests/tales'
@@ -177,5 +178,5 @@ const FIRST: Quest[] = [
     steps: [talk('fennick', 'I have a customer. A lady. Feathers. Lives in a very tall tree. She pays in things that people have lost.', 'She wants sapphires. Cut, not rough. She is particular.'), act('crafting.sapphire', 12, 'Cut 12 sapphires'), bring('sapphire', 8, 'Give Fennick 8 sapphires'), talk('fennick', 'She was thrilled. She gave me this for you. It is my own hat pin. I lost it in the spring.', 'I have decided not to ask.')],
     reward: { gold: 4500, xp: [['crafting', 5000]], items: [['emerald', 3], ['casket_2', 1]], mods: { gems: 10 }, modText: '+10% gems' }, outro: 'There is a very tall tree on the coast road. It glitters.' },
 ]
-export const QUESTS: Quest[] = [...FIRST.filter((q) => q.line === 'main'), ...UNCOUNTED, ...FIRST.filter((q) => q.line !== 'main'), ...WELL, ...TALES, ...TRADE_QUESTS, ...ART_QUESTS, ...MASTER_QUESTS]
+export const QUESTS: Quest[] = [...FIRST.filter((q) => q.line === 'main'), ...UNCOUNTED, ...FIRST.filter((q) => q.line !== 'main'), ...WELL, ...TALES, ...TRADE_QUESTS, ...ART_QUESTS, ...GLIM_QUESTS, ...MASTER_QUESTS]
 export const QUEST = Object.fromEntries(QUESTS.map((q) => [q.id, q])) as Record<string, Quest>

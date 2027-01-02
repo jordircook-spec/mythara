@@ -202,7 +202,7 @@ export function bargain(g: Game, i: number): Ok {
   if (!b || b.done) return no('That one has gone')
   if (b.gold && g.s.rules.self) return no('You have sworn off shops')
   if (b.gold ? g.s.gold < b.gold : !g.has(...b.swap!)) return no(b.gold ? 'Not enough gold' : `You need ${b.swap![1]} ${ITEMS[b.swap![0]].name}`)
-  if (!(b.item in g.s.bank) && g.s.order.length >= g.bankSlots()) return no('Your bank is full')
+  if (!(b.item in g.s.bank) && g.bankUsed() >= g.bankSlots()) return no('Your bank is full')
   if (b.gold) g.gold(-b.gold); else g.take(...b.swap!)
   g.give(b.item, b.n)
   b.done = 1

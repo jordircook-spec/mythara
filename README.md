@@ -79,11 +79,12 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 
   <img src="docs/readme/legends.jpg" width="100%" alt="The 41 weapons, one for each skill at level 200">
 
-- **196 quests.** Every one written by hand, and everybody has something to say. Some of it is even useful.
+- **200 quests.** Every one written by hand, and everybody has something to say. Some of it is even useful.
 - **People who remember.** Quests ask what you think, and what you say changes what happens next. Weeks later somebody will bring it up, or there will be a letter with something folded into it. No answer is the wrong one.
 - **Down the Old Well.** Everybody has thrown a penny in and made a wish. This is where they land: a town where it has rained pennies for two hundred years, and under it a stair that nobody has been to the bottom of.
 - **Raise nine kingdoms.** They were forgotten, not destroyed. Put each one back a piece at a time, 81 great works in all, and each finished kingdom gives you something for good.
 - **Build your own hero.** A skill tree with four branches and 28 talents, twelve callings that change how you play, and three ways to go for every skill at level 50. Keep up to five builds and change between them with a tap. Changing your mind is free.
+- **Glims.** Small lights that stayed when everything else went out. Set them in your gear, meld three into something brighter, and work out the twelve patterns that nobody will tell you about. A moth called Sconce looks after the jar.
 - **Berserking and Assassination.** Get crosser with every blow until you stop being careful, or land the first one before anybody has seen you. Both are skills of their own, with a teacher, quests and weapons.
 - **Real fights.** 99 creatures, 23 bosses and ten Keepers with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself. Everybody acts it out: swords swing, arrows fly, dragons breathe, and a boss makes an entrance.
 - **The Great Hunt.** A new beast every week, and every rank you beat makes the next one stronger. It has no top.
@@ -104,7 +105,7 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 - **Easy to start.** Elder Ottoline shows you round for the first ten minutes, and the rest of the game opens a little at a time.
 - **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look, your scores and what you do for your clan are sent, and leaving deletes them.
 - **Mastery beyond the skill.** All 720 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
-- **Rare drops, logged.** 946 things to find: 863 in the item log, 42 capes and the 41 weapons above. There is also a boss log, relic sets, a bestiary and 53 pets. The odds are always shown.
+- **Rare drops, logged.** 1,006 things to find: 923 in the item log, 42 capes and the 41 weapons above. There is also a boss log, relic sets, a bestiary and 53 pets. The odds are always shown.
 - **A world to open.** 20 regions, 60 hidden places, 14 dungeons, an endless stair and a tower.
 - **Mend the sky.** Stars fall while your hero works. Put them back, one at a time, and finish twelve constellations. Each one is a lasting bonus.
 - **Want it? Plan it.** Choose anything you can make and the game works out every step, from the ore in the ground, then does them all.

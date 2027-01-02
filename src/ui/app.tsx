@@ -1,3 +1,5 @@
+import { roomFor } from '../engine/glims'
+import { Glims } from './pages/glims'
 import { raidBadge, Raids } from './pages/raids'
 import { Component, type ComponentChildren, type VNode } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
@@ -63,7 +65,7 @@ import { ITEMS } from '../data/items'
 const KIN: [string, string, string[]][] = [
   ['go', 'Playing', ['home', 'skills']],
   ['hunt', 'Fighting', ['combat', 'dungeons', 'trials', 'raids', 'hunt', 'bestiary']],
-  ['bag', 'What you own', ['inventory', 'equipment', 'bank', 'table', 'shops']],
+  ['bag', 'What you own', ['inventory', 'equipment', 'glims', 'bank', 'table', 'shops']],
   ['hero', 'Your hero', ['character', 'builds', 'path', 'pets', 'arena', 'door']],
   ['book', 'Journal', ['quests', 'season', 'achievements', 'collections', 'almanac']],
   ['world', 'The world', ['world', 'kingdoms', 'harbour', 'guilds', 'fair', 'sky']],
@@ -78,6 +80,7 @@ export const NAV: { id: string; name: string; /** when there is only room for a 
   { id: 'season', name: 'Tasks', icon: 'nav/season', page: () => <Season /> },
   { id: 'inventory', name: 'Satchel', icon: 'nav/inventory', page: () => <Satchel /> },
   { id: 'equipment', name: 'Equipment', icon: 'nav/equipment', page: () => <Equipment /> },
+  { id: 'glims', name: 'Glims', icon: 'nav/glims', page: () => <Glims /> },
   { id: 'bank', name: 'Bank', icon: 'nav/bank', page: () => <Bank /> },
   { id: 'table', name: 'Enchanter’s Table', short: 'Table', icon: 'nav/table', page: () => <Table /> },
   { id: 'pets', name: 'Pets', icon: 'nav/pets', page: () => <Pets /> },
@@ -135,6 +138,7 @@ function badge(id: string): number {
   if (id === 'kingdoms') return kingdomsBadge()
   if (id === 'almanac') return pageReady(g)
   if (id === 'table') return tableBadge()
+  if (id === 'glims') return roomFor(g)
   if (id === 'clan' || id === 'event') return togetherOn() ? chestsOf(id).length : 0
   if (id === 'door') return doorBadge()
   if (id === 'raids') return raidBadge()

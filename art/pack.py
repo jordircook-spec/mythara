@@ -17,7 +17,7 @@ OUT = os.path.join(HERE, '..', 'public', 'art')
 TILE, GRID = 192, 8
 # added later: these go after everything else, so that the older sheets stay as they are and nobody has to load them again
 LATE = ('arena', 'collars', 'keep', 'rules', 'paths', 'raids', 'wars', 'nav')
-SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'specs', 'season', 'curios', 'almanac', *LATE)
+SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'specs', 'season', 'curios', 'almanac', 'glims', *LATE)
 # the same goes for these items
 LATE_ITEMS = set('''muster_coin stook_hat harvest_coat harvest_breeches last_resort crowscarer lantern_stick figurehead barnacle_coat sea_legs kedge used_harpoon bottled_storm
 dustveil wednesday_best motheaten minute_hand second_hand hour_hand half_crown good_side plinth_greaves last_chisel negative_space other_face'''.split())
@@ -42,6 +42,8 @@ def shelf(key):
     kind, name = key.split('/', 1)
     if name in ART_ITEMS or ARTS.match(key):
         return (13, kind, name)
+    if kind == 'glims':  # the little lights that go in things, on a shelf of their own
+        return (14, 'glims', name)
     if kind in LATE:
         return (10 if kind == 'nav' else 9, kind, name)
     if name in TOWER_ITEMS:

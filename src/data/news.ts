@@ -1,6 +1,11 @@
 /** What has been added lately, told once on the home page to somebody who was playing before it was there. Newest first. */
 export interface News { id: string; title: string; /** only once there is a clan database */ together?: true; /** only once it has raids and wars in it */ rooms?: true; things: { icon: string; name: string; text: string; go: [string, string?] }[] }
 export const NEWS: News[] = [
+  { id: 'glims', title: 'New: glims', things: [
+    { icon: 'glims/candle_4', name: 'Lights for your gear', text: 'Small lights to set in what you wear. Each does one thing in a weapon, and another in anything else', go: ['glims'] },
+    { icon: 'glims/storm_3', name: 'Bosses have the best', text: 'Anything you fight may have one about it. Bosses and dungeon chests have brighter ones', go: ['combat', 'bosses'] },
+    { icon: 'people/sconce', name: 'Ask Sconce', text: 'A moth in the Whisperwood, with a jar. There are twelve patterns to find, and somebody wrote the clues on receipts', go: ['quests'] },
+  ] },
   { id: 'fights', title: 'New: fights worth watching', things: [
     { icon: 'items/dragon_greatsword', name: 'Everybody fights', text: 'Your hero swings what they are really holding, and everything you meet fights back in its own way', go: ['combat'] },
     { icon: 'skills/berserking', name: 'Berserking', text: 'Every blow makes you crosser, until you stop being careful. Dulcie, who knits on the green, will show you how', go: ['skill', 'berserking'] },

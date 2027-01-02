@@ -20,7 +20,7 @@ export function Bank() {
   const [sure, setSure] = useState(false)
   kept = { f, q }
   const test = FILTERS.find((x) => x[0] === f)![2]
-  const list = s.order.filter((id) => test(ITEMS[id]) && (!q || ITEMS[id].name.toLowerCase().includes(q.toLowerCase())))
+  const list = s.order.filter((id) => !ITEMS[id].glim && test(ITEMS[id]) && (!q || ITEMS[id].name.toLowerCase().includes(q.toLowerCase())))
   const worth = useMemo(() => s.order.reduce((t, id) => t + (ITEMS[id].untradeable ? 0 : g.sellPrice(id) * g.count(id)), 0), [s.order.length, Math.floor(g.s.clock / 3000)])
   const chosen = pick ? [...pick].filter((id) => g.has(id) && !s.locked[id] && !ITEMS[id].untradeable) : []
   const sum = chosen.reduce((t, id) => t + g.sellPrice(id) * g.count(id), 0)

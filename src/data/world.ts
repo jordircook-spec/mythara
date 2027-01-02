@@ -1,4 +1,5 @@
 /** Regions, the people in them, their shops, dungeons and expeditions. */
+import { glimChest } from './glims'
 import type { Drop, Dungeon, Expedition, Qty, Region, Requirement, Secret, Shop, SkillId } from '../engine/types'
 import { GEMS, METALS } from './tiers'
 import { ITEMS } from './items'
@@ -112,6 +113,7 @@ export const NPCS: Npc[] = [
   { id: 'clause', name: 'Clause', role: 'A very small bit of small print', region: 'pennyfall', art: 'people/clause', hello: ['HEREINAFTER: hello.', 'I have read you, and I accept.'] },
   { id: 'bench', name: 'The Man on the Bench', role: 'He couldn’t tell you', region: 'pennyfall', art: 'people/bench', hello: ['Good morning. Have we met?', 'It’s a lovely bench. I’ve no idea how long I’ve had it.'] },
   { id: 'dulcie', name: 'Dulcie Thrum', role: 'Retired', region: 'hearthmere', art: 'people/dulcie', hello: ['Do sit down, pet. Mind the axe.', 'I don’t lose my temper. I know exactly where it is.'] },
+  { id: 'sconce', name: 'Sconce', role: 'Keeps lights', region: 'whisperwood', art: 'people/sconce', hello: ['Mind the jar. Some of them are asleep.', 'I can’t see you very well, but I’m sure that you’re lovely.'] },
   { id: 'lull', name: 'Lull', role: 'Nobody in particular', region: 'hearthmere', art: 'people/lull', hello: ['Good evening. I have been here since Tuesday.', 'Do go on. You were talking to yourself, and it was getting good.'] },
   { id: 'the_echo', name: 'The Echo', role: 'Unknown', region: 'rift', art: 'people/the_echo', hello: ['You took your time. So did I.', 'We have had this conversation. You were better at it.'] },
 ]
@@ -198,6 +200,7 @@ export const DUNGEONS: Dungeon[] = [
 ]
 /** the Great Hunt has its own page and is not in the list of dungeons */
 const HUNT: Dungeon = { id: 'greathunt', name: 'The Great Hunt', region: 'highlands', level: 25, desc: 'One great beast a week, the same for everyone, and it gets harder each time you win.', waves: [], chest: [], xp: 0, endless: true, hunt: true }
+for (const x of DUNGEONS) x.chest.push(...glimChest(x))
 export const DUNGEON = Object.fromEntries([...DUNGEONS, HUNT].map((x) => [x.id, x])) as Record<string, Dungeon>
 
 // ---------------------------------------------------------------- expeditions

@@ -87,6 +87,8 @@ export interface ItemDef {
   opens?: string
   /** pressed into the Enchanter's Table: which socket it fits, and what rank 1 gives */
   sigil?: { socket: 'blade' | 'ward' | 'craft'; mods: Mods; text: string }
+  /** a small light to set into a piece of equipment */
+  glim?: { kind: string; rank: number }
   bones?: number
   seed?: string
   tier?: number
@@ -95,7 +97,7 @@ export interface ItemDef {
   uses?: string[]
   untradeable?: boolean
 }
-export type ItemType = 'resource' | 'bar' | 'weapon' | 'armour' | 'jewellery' | 'ammo' | 'tool' | 'food' | 'potion' | 'rune' | 'seed' | 'herb' | 'bones' | 'gem' | 'relic' | 'treasure' | 'tome' | 'token' | 'drink' | 'scroll' | 'sigil' | 'spirit'
+export type ItemType = 'resource' | 'bar' | 'weapon' | 'armour' | 'jewellery' | 'ammo' | 'tool' | 'food' | 'potion' | 'rune' | 'seed' | 'herb' | 'bones' | 'gem' | 'relic' | 'treasure' | 'tome' | 'token' | 'drink' | 'scroll' | 'sigil' | 'spirit' | 'glim'
 
 // ---------------------------------------------------------------- loot
 export interface Drop {

@@ -13,6 +13,7 @@ import { GUILD } from '../data/guilds'
 import { PART, VOYAGE } from '../data/harbour'
 import { ALMANAC, DAWNS, FESTIVAL, KINGDOM } from '../data/road'
 import { RANK_COST, SOCKET } from '../data/table'
+import { holesOf, PATTERNS } from '../data/glims'
 import { ITEMS } from '../data/items'
 import '../data/capes'
 import '../data/legends'
@@ -94,6 +95,7 @@ function caller(x: unknown): Caller | null {
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {}
 
 const num = (x: unknown, lo: number, hi: number, or: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : or)
+const list = (x: unknown): unknown[] => (Array.isArray(x) ? x : [])
 const obj = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {})
 const counts = (x: unknown, ok: (id: string) => boolean, max = 1e15) => { const out: Record<string, number> = {}; for (const [k, v] of Object.entries(obj(x))) if (ok(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0) out[k] = Math.min(max, v); return out }
 
@@ -205,6 +207,12 @@ export function repair(raw: unknown): Save {
   const tb = obj(r.table), hb = obj(r.harbour), fr = obj(r.fair), gu = obj(r.guilds)
   const ranks = counts(tb.ranks, (id) => !!ITEMS[id]?.sigil, RANK_COST.length)
   s.table = { ranks, sockets: Object.fromEntries(Object.entries(obj(tb.sockets)).filter(([k, id]) => SOCKET[k] && ranks[id as string] && ITEMS[id as string].sigil!.socket === SOCKET[k].kind)) as Record<string, string> }
+  const gl = obj(r.glims), sets = obj(gl.set)
+  s.glims = { set: {}, met: [...new Set(list(gl.met))].filter((x): x is string => PATTERNS.some((p) => p.id === x)) }
+  for (const piece in sets) {
+    const kinds = new Set<string>(), l = list(sets[piece]).slice(0, holesOf(ITEMS[piece])).map((id) => { const k = ITEMS[id as string]?.glim?.kind; if (!k || kinds.has(k)) return null; kinds.add(k); return id as string })
+    if (l.some(Boolean)) s.glims.set[piece] = l
+  }
   const out = obj(hb.out), log = Array.isArray(hb.log) ? (hb.log as Save['harbour']['log']) : []
   s.harbour = {
     name: typeof hb.name === 'string' && hb.name.trim() ? hb.name.slice(0, 24) : base.harbour.name, ship: counts(hb.ship, (id) => id in PART, 5), been: counts(hb.been, (id) => id in VOYAGE), curios: counts(hb.curios, (id) => id in VOYAGE) as Record<string, 1>,

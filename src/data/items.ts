@@ -2,6 +2,7 @@
 import type { Equip, ItemDef, ItemType, Mods, Rarity, SkillReq } from '../engine/types'
 import { ARMOUR, CHAKRAM, GEMS, HIDES, METALS, ROBES, WAND, WEAPONS, WOODS, guard, power } from './tiers'
 import { PIECES, RAID_SETS } from './raids'
+import { GLIM_ITEMS } from './glims'
 import { TRADE_ITEMS } from './trades'
 
 export const ITEMS: Record<string, ItemDef> = {}
@@ -332,7 +333,7 @@ add('tome_of_wards', 'Tome of Wards', 'tome', 'epic', 9000, 'Teaches the greater
 add('tome_of_ancients', 'Tome of the Ancients', 'tome', 'legendary', 30000, 'Teaches the ancient spellbook.', { untradeable: true })
 
 // ---------------------------------------------------------------- the twelve newer trades
-for (const [id, name, type, rarity, value, desc, more] of TRADE_ITEMS) add(id, name, type, rarity, value, desc, more)
+for (const [id, name, type, rarity, value, desc, more] of [...TRADE_ITEMS, ...GLIM_ITEMS]) add(id, name, type, rarity, value, desc, more)
 
 // ---------------------------------------------------------------- one-of-a-kind equipment
 type U = { slot: Equip['slot']; lv: number; rarity: Rarity; desc: string; text?: string; eq: Partial<Equip>; value?: number; req?: SkillReq }

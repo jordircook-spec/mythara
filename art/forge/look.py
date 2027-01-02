@@ -107,6 +107,16 @@ def sigil():
         ball(.1, AU(), loc=(.86 * math.cos(a), -.05, .86 * math.sin(a))) if q % 2 == 0 else None
 
 
+def socketed(o=None, a=None, b=None, c=None):
+    """three little lights, set in a ring"""
+    m = (o or AU)()
+    ring(.78, .17, m, 70, 14), ring(.78, .1, mat('#15101f', .2, .4), 70, 10, loc=(0, -.1, 0))
+    for q, (l, h) in enumerate(((a, '#ffb030'), (b, '#46b4ff'), (c, '#7cf05a'))):
+        t = HALF + q * TAU / 3
+        x, z = .78 * math.cos(t), .78 * math.sin(t)
+        ring(.33, .075, m, 40, 10, loc=(x, -.16, z)), ball(.29, (l or (lambda h=h: glow(h, 1.5)))(), loc=(x, -.2, z), scale=(1, .6, 1)), ball(.07, glow('#ffffff', 2), 12, 8, loc=(x - .1, -.4, z + .1))
+
+
 def coins():
     def pile(x, n, y=0):
         for q in range(n):
@@ -367,7 +377,7 @@ def tree():
         ball(.2, (AU, VI, C4)[q % 3](), loc=(x, -.04, z), scale=(1, .7, 1))
 
 
-NAV = {'home': (home, {}), 'skills': (skills, {}), 'combat': (combat, {}), 'bank': (bank, dict(rot=(0, 0, .35), tilt=.25)), 'more': (more, {}), 'inventory': (satchel, {}), 'equipment': (helm, dict(rot=(0, 0, .4), tilt=.08)), 'table': (sigil, {}), 'shops': (coins, dict(tilt=.3)),
+NAV = {'home': (home, {}), 'skills': (skills, {}), 'combat': (combat, {}), 'bank': (bank, dict(rot=(0, 0, .35), tilt=.25)), 'more': (more, {}), 'inventory': (satchel, {}), 'equipment': (helm, dict(rot=(0, 0, .4), tilt=.08)), 'table': (sigil, {}), 'glims': (socketed, {}), 'shops': (coins, dict(tilt=.3)),
        'quests': (scroll, dict(rot=(0, .12, .1))), 'season': (daily, {}), 'achievements': (trophy, dict(tilt=.1)), 'collections': (book, dict(tilt=.1)), 'bestiary': (lambda: paw(True), {}), 'world': (globe, {}), 'kingdoms': (castle, dict(rot=(0, 0, .15), tilt=.1)),
        'harbour': (ship, {}), 'guilds': (banner, {}), 'fair': (tent, {}), 'sky': (star, {}), 'event': (event, {}), 'almanac': (sunmoon, {}), 'character': (bust, dict(rot=(0, 0, .25))), 'path': (compass, {}), 'pets': (paw, {}), 'arena': (rosette, {}), 'door': (door, dict(rot=(0, 0, .2))),
        'clan': (shield, {}), 'races': (flags, {}), 'scores': (podium, dict(rot=(0, 0, .15), tilt=.12)), 'raids': (horn, {}), 'dungeons': (gate, dict(rot=(0, 0, .1))), 'hunt': (antlers, {}), 'options': (cog, {}), 'lamp': (lantern, {}), 'help': (query, {}), 'trials': (tower, {}),
@@ -377,6 +387,7 @@ NAV = {'home': (home, {}), 'skills': (skills, {}), 'combat': (combat, {}), 'bank
 # what colour each is: the main part, the second, the small bright bit, and up to two more
 WOOD, IVORY, INK, SKIN = paint('#8a5226', .04), paint('#f6ecd0', .1), paint('#2a2c48', .1), paint('#f2b48a', .1)
 HUES = {
+    'glims': (GOLD, paint('#ff8a2c', .9), paint('#2f9cff', .9), paint('#58dc3c', .8)),
     'home': (paint('#f4dcae'), paint('#e2432f'), paint('#3a9ae0'), paint('#a8553a')), 'skills': (steel('#f08a3a'), WOOD, GOLD, steel('#62b8e8')), 'combat': (steel('#d4e4f6'), GOLD, paint('#e03a36')), 'bank': (paint('#b06a2c'), GOLD, paint('#e23a3a', .5)),
     'more': (paint('#f0524a'), paint('#f6bc34'), paint('#3ca8f0')), 'inventory': (paint('#4e9a50'), paint('#c88a4a'), GOLD), 'equipment': (steel('#4c86e4'), GOLD, paint('#f6c83a', .3)), 'table': (steel('#a070f0'), steel('#6a48c0'), paint('#ff4cc4', .9)),
     'shops': (GOLD, steel('#f0a428'), paint('#22b468', .5)), 'quests': (paint('#f4e2b4'), paint('#d83a34'), paint('#7a5230', .05), WOOD), 'season': (paint('#e4483c'), steel('#c0ccdc'), paint('#2eb858', .4), paint('#fbf7ec')), 'achievements': (GOLD, paint('#7c3a22'), paint('#3a78f0', .5)),
