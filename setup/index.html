@@ -126,7 +126,7 @@ create or replace function public.hs_rank(the_board text, the_hero bigint) retur
 $$;
 
 create or replace function public.hs_skills() returns text[] language sql immutable set search_path = '' as $$
-  select array['woodcutting','mining','fishing','foraging','hunter','archaeology','farming','beekeeping','ranching','diving','stargazing','sailing','thieving','cartography','firemaking','cooking','smithing','fletching','crafting','herblore','runecrafting','construction','tailoring','brewing','glassblowing','enchanting','tinkering','inscription','minstrelsy','taming','summoning','attack','strength','defence','hitpoints','ranged','magic','prayer','slayer']
+  select array['woodcutting','mining','fishing','foraging','hunter','archaeology','farming','beekeeping','ranching','diving','stargazing','sailing','thieving','cartography','firemaking','cooking','smithing','fletching','crafting','herblore','runecrafting','construction','tailoring','brewing','glassblowing','enchanting','tinkering','inscription','minstrelsy','taming','summoning','attack','strength','defence','hitpoints','ranged','magic','prayer','slayer','berserking','assassination']
 $$;
 -- the other boards, and the most that anybody could honestly have
 create or replace function public.hs_cap(board text) returns bigint language sql immutable set search_path = '' as $$
