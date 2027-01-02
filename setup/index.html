@@ -130,7 +130,7 @@ create or replace function public.hs_skills() returns text[] language sql immuta
 $$;
 -- the other boards, and the most that anybody could honestly have
 create or replace function public.hs_cap(board text) returns bigint language sql immutable set search_path = '' as $$
-  select case board when 'quests' then 2000 when 'works' then 500 when 'hunt' then 400 when 'points' then 100000 when 'log' then 5000 when 'bosses' then 2000000 when 'kills' then 100000000 when 'laurels' then 20000 when 'medals' then 100 when 'dawns' then 200 when 'arena' then 200 end::bigint
+  select case board when 'quests' then 2000 when 'works' then 500 when 'hunt' then 400 when 'points' then 100000 when 'log' then 5000 when 'bosses' then 2000000 when 'kills' then 100000000 when 'laurels' then 20000 when 'medals' then 100 when 'dawns' then 200 when 'arena' then 200 when 'trials' then 100 end::bigint
 $$;
 
 -- the hard rules in what was sent, tidied up, and only those that held before. A hero can lose a rule but never take one up later
@@ -150,10 +150,10 @@ begin
   return case when got = '[]' then null else got end;
 end $$;
 
--- 'week' and 'lastweek' are kept under the date of their Monday, so a new one starts empty by itself
+-- 'week' and 'lastweek', and the tower's 'climb' and 'lastclimb', are kept under the date of their Monday, so a new one starts empty by itself
 create or replace function public.hs_board(board text) returns text language sql stable set search_path = '' as $$
-  select case board when 'week' then 'week:' || pg_catalog.to_char(pg_catalog.date_trunc('week', pg_catalog.now() at time zone 'utc'), 'YYYY-MM-DD')
-    when 'lastweek' then 'week:' || pg_catalog.to_char(pg_catalog.date_trunc('week', pg_catalog.now() at time zone 'utc') - interval '7 days', 'YYYY-MM-DD') else board end
+  select case when board in ('week', 'climb') then board || ':' || pg_catalog.to_char(pg_catalog.date_trunc('week', pg_catalog.now() at time zone 'utc'), 'YYYY-MM-DD')
+    when board in ('lastweek', 'lastclimb') then pg_catalog.substr(board, 5) || ':' || pg_catalog.to_char(pg_catalog.date_trunc('week', pg_catalog.now() at time zone 'utc') - interval '7 days', 'YYYY-MM-DD') else board end
 $$;
 
 -- ---------------------------------------------------------------- what the game calls
@@ -184,7 +184,7 @@ declare
   me public.hs_heroes%rowtype;
   top constant bigint := 40000000000;            -- no skill can hold more than this
   an_hour constant bigint := 3000000;            -- about twice what the best hero in the game can learn
-  hours numeric; was numeric; now_all numeric := 0; k text; v bigint; levels int := 0; b text;
+  hours numeric; was numeric; now_all numeric := 0; k text; v bigint; levels int := 0; b text; fights int := 0;
   monday date := pg_catalog.date_trunc('week', pg_catalog.now() at time zone 'utc')::date;
 begin
   select * into me from public.hs_heroes h where h.secret = public.hs_print(key) for update;
@@ -195,6 +195,7 @@ begin
     begin v := pg_catalog.floor(coalesce((sent -> 'xp' ->> k)::numeric, 0)); exception when others then return '{"ok":false,"why":"unreadable"}'; end;
     if v &lt; 0 or v > top then return '{"ok":false,"why":"unreadable"}'; end if;
     now_all := now_all + v; levels := levels + public.hs_level(v);
+    if k in ('attack', 'strength', 'ranged', 'magic') then fights := greatest(fights, public.hs_level(v)); end if;
   end loop;
   select coalesce(pg_catalog.sum(s.score), 0) into was from public.hs_scores s where s.hero = me.id and s.board = any (public.hs_skills());
   -- somebody new may have been playing since the game came out; after that, no more than the hours that have really passed
@@ -215,7 +216,7 @@ begin
   -- this week: somebody who has just joined starts from what they have now
   if me.week is distinct from monday then
     me.week := monday; me.week_from := case when me.posted is null then now_all else was end;
-    delete from public.hs_scores s where s.hero = me.id and s.board like 'week:%' and s.board &lt; 'week:' || pg_catalog.to_char(monday - 7, 'YYYY-MM-DD');
+    delete from public.hs_scores s where s.hero = me.id and (s.board like 'week:%' and s.board &lt; 'week:' || pg_catalog.to_char(monday - 7, 'YYYY-MM-DD') or s.board like 'climb:%' and s.board &lt; 'climb:' || pg_catalog.to_char(monday - 7, 'YYYY-MM-DD'));
   end if;
   v := pg_catalog.floor(greatest(now_all - me.week_from, 0));
   if v > 0 then
@@ -227,9 +228,19 @@ begin
       continue when public.hs_cap(b) is null;
       begin v := pg_catalog.floor((sent -> 'more' ->> b)::numeric); exception when others then continue; end;
       continue when v is null or v &lt;= 0 or v > public.hs_cap(b);
+      -- nobody climbs far past what they can fight
+      continue when b = 'trials' and v > fights + 20;
       insert into public.hs_scores (hero, board, score, shown) values (me.id, b, v, not me.hidden)
       on conflict (hero, board) do update set score = excluded.score, at = pg_catalog.now() where public.hs_scores.score &lt; excluded.score;
     end loop;
+  end if;
+  -- the tower, since Monday. Last week's is taken for one more day, for somebody who was still on the stairs at midnight
+  if sent -> 'climb' ->> 'floor' ~ '^[0-9]{1,3}$' then
+    v := (sent -> 'climb' ->> 'floor')::bigint; b := sent -> 'climb' ->> 'week';
+    if v between 1 and least(100, fights + 20) and (b = pg_catalog.to_char(monday, 'YYYY-MM-DD') or b = pg_catalog.to_char(monday - 7, 'YYYY-MM-DD') and pg_catalog.now() at time zone 'utc' &lt; monday + interval '1 day') then
+      insert into public.hs_scores (hero, board, score, shown) values (me.id, 'climb:' || b, v, not me.hidden)
+      on conflict (hero, board) do update set score = excluded.score, at = pg_catalog.now() where public.hs_scores.score &lt; excluded.score;
+    end if;
   end if;
   -- the harder ways to play have boards of their own. A hero who loses a rule stays where they had got to
   if sent ? 'rules' then
@@ -284,8 +295,15 @@ end $$;
 -- everything one hero has scored, with their place on every board
 create or replace function public.read_hero(name text) returns jsonb language sql stable security definer set search_path = '' as $$
   select pg_catalog.jsonb_build_object('name', h.name, 'look', h.look, 'joined', h.joined, 'posted', h.posted,
-    'scores', (select pg_catalog.jsonb_object_agg(case when s.board like 'week:%' then 'week' else s.board end, pg_catalog.jsonb_build_array(s.score, public.hs_rank(s.board, h.id), s.tie)) from public.hs_scores s where s.hero = h.id and (s.board not like 'week:%' or s.board = public.hs_board('week'))))
+    'scores', (select pg_catalog.jsonb_object_agg(pg_catalog.split_part(s.board, ':', 1), pg_catalog.jsonb_build_array(s.score, public.hs_rank(s.board, h.id), s.tie)) from public.hs_scores s where s.hero = h.id and (s.board not like '%:%' or s.board in (public.hs_board('week'), public.hs_board('climb')))))
   from public.hs_heroes h where h.plain = public.hs_plain(read_hero.name) and not h.hidden
+$$;
+
+-- the tower's week: how many are on the stairs, and where somebody came in the week before
+create or replace function public.read_climb(key text default null) returns jsonb language sql stable security definer set search_path = '' as $$
+  select pg_catalog.jsonb_build_object('week', pg_catalog.substr(public.hs_board('climb'), 7), 'all', (select pg_catalog.count(*) from public.hs_scores s where s.board = public.hs_board('climb') and s.shown),
+    'last', (select pg_catalog.jsonb_build_object('rank', public.hs_rank(s.board, s.hero), 'floor', s.score, 'all', (select pg_catalog.count(*) from public.hs_scores x where x.board = s.board and x.shown))
+      from public.hs_scores s where s.board = public.hs_board('lastclimb') and s.shown and s.hero = public.hs_who(read_climb.key)))
 $$;
 
 -- the pets of the heroes who are asked for, up to fifty of them
@@ -328,7 +346,7 @@ create or replace trigger hs_show after update of hidden on public.hs_heroes for
 -- ---------------------------------------------------------------- who may call what
 revoke execute on all functions in schema public from public;
 revoke execute on function public.hs_plain(text), public.hs_name_wrong(text), public.hs_print(text), public.hs_who(text), public.hs_level(bigint), public.hs_rank(text, bigint), public.hs_skills(), public.hs_cap(text), public.hs_board(text), public.hs_show(), public.hs_rules(text, text), public.hs_team(jsonb) from anon, authenticated;
-grant execute on function public.join_hiscores(text, text), public.post_scores(text, jsonb), public.read_board(text, int, text), public.read_friends(text, jsonb, text), public.read_hero(text), public.read_teams(jsonb), public.report_name(text, text), public.leave_hiscores(text) to anon, authenticated;
+grant execute on function public.join_hiscores(text, text), public.post_scores(text, jsonb), public.read_board(text, int, text), public.read_friends(text, jsonb, text), public.read_hero(text), public.read_climb(text), public.read_teams(jsonb), public.report_name(text, text), public.leave_hiscores(text) to anon, authenticated;
 grant usage on schema public to anon, authenticated;
 -- tells the web address about the functions straight away
 notify pgrst, 'reload schema';
