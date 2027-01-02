@@ -97,7 +97,7 @@ function House() {
   const g = app.g
   const built = ROOMS.filter((r) => g.s.rooms[r.id]).length
   return <><p>{built ? `${built} of ${ROOMS.length} rooms stand. What you build here helps you everywhere.` : 'There is a plot behind the Elder’s barley field with your name on the gate. Saw some planks and it can be a house.'}</p>
-    <div class="halls">{ROOMS.map((r) => { const n = g.s.rooms[r.id] ?? 0; return <button type="button" class={`hall ${n ? '' : 'plan'}`} key={r.id} onClick={() => open(() => <RoomSheet id={r.id} />)}><div class="pic" style={{ backgroundImage: artUrl(`rooms/${r.id}`) }}><b>{r.name}</b><small>{n ? r.tiers[n - 1].name : 'Not built'}</small></div><span><span class="pips">{r.tiers.map((_, i) => <i key={i} class={i < n ? 'got' : ''} />)}</span>{n ? r.tiers[n - 1].text : `Construction ${r.level}`}</span></button> })}</div></>
+    <div class="halls">{ROOMS.map((r) => { const n = g.s.rooms[r.id] ?? 0; return <button type="button" class={`hall ${n ? '' : 'unbuilt'}`} key={r.id} onClick={() => open(() => <RoomSheet id={r.id} />)}><div class="pic" style={{ backgroundImage: artUrl(`rooms/${r.id}`) }}><b>{r.name}</b><small>{n ? r.tiers[n - 1].name : 'Not built'}</small></div><span><span class="pips">{r.tiers.map((_, i) => <i key={i} class={i < n ? 'got' : ''} />)}</span>{n ? r.tiers[n - 1].text : `Construction ${r.level}`}</span></button> })}</div></>
 }
 function RoomSheet({ id }: { id: string }) {
   const g = useGame(), r = ROOM[id], n = g.s.rooms[id] ?? 0, c = g.roomCost(id)

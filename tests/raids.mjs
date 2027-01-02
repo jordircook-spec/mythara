@@ -31,7 +31,7 @@ async function open(save, hash = 'raids', still = true) {
   return p
 }
 const text = (p, s = '#main') => p.locator(s).first().innerText()
-const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(450); await p.screenshot({ path: join(process.env.SHOTS, `raid-${process.env.WIDE ? 'wide' : 'phone'}-${n}.png`) }) } }
+const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(450); const hush = process.env.QUIET && await p.addStyleTag({ content: '.toasts{display:none!important}' }); await p.screenshot({ path: join(process.env.SHOTS, `raid-${process.env.WIDE ? 'wide' : 'phone'}-${n}.png`) }); if (hush) await hush.evaluate((e) => e.remove()) } }
 const fits = (p, s = '#main') => p.evaluate((q) => { const m = document.querySelector(q); return m.scrollWidth <= m.clientWidth + 1 }, s)
 const saved = async (p) => { await p.evaluate(() => dispatchEvent(new Event('pagehide'))); return unpack(await p.evaluate(() => localStorage.getItem('starmend.save'))) }
 

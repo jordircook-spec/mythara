@@ -35,7 +35,7 @@ async function open(save, hash = 'home', more = {}) {
   return p
 }
 const text = (p, s = '#main') => p.locator(s).first().innerText()
-const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(450); await p.screenshot({ path: join(process.env.SHOTS, `${n}.png`) }) } }
+const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(450); const hush = process.env.QUIET && await p.addStyleTag({ content: '.toasts{display:none!important}' }); await p.screenshot({ path: join(process.env.SHOTS, `${n}.png`) }); if (hush) await hush.evaluate((e) => e.remove()) } }
 const fits = (p, s = '#main') => p.evaluate((q) => { const m = document.querySelector(q); return m.scrollWidth <= m.clientWidth + 1 }, s)
 const saved = async (p, slot = '') => { await p.evaluate(() => dispatchEvent(new Event('pagehide'))); return unpack(await p.evaluate((k) => localStorage.getItem(k), `starmend.${slot}save`)) }
 const caller = (id) => { const s = load('mid.txt'), g = new Game(s); s.last = Date.now(); s.gold = 1e6; g.putBack('oak_logs', 400); g.putBack('trout', 200); g.putBack('iron_ore', 300); s.door.met[id] = 2; const c = D.knock(g, id); if (!c) throw new Error(`${id} would not come`); return s }
@@ -53,7 +53,7 @@ async function door() {
     else if ('songs' in a) await p.click('.sheet .rowcard >> nth=0')
     else if ('riddle' in a) await p.click(`.answers >> text="${RIDDLES[a.riddle].right}"`)
     else if ('feeds' in a) await p.click('.sheet .cells .cell >> nth=0')
-    else if ('hen' in a) { await p.click('text=Go after her'); for (let i = 0; i < 40 && await p.locator('.hen').count(); i++) { const b = await p.locator('.hen').boundingBox().catch(() => null); if (b) await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); if (i === 1) await shot(p, 'visit-hen-2'); await p.waitForTimeout(260) } }
+    else if ('hen' in a) { await p.click('text=Go after her'); for (let i = 0; i < 120 && await p.locator('.hen').count(); i++) { const b = await p.locator('.hen').boundingBox().catch(() => null); if (b) await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); if (i === 1) await shot(p, 'visit-hen-2'); await p.waitForTimeout(260) } }
     else if ('stars' in a) { await p.click('.starsky button'); check('every star is there to be counted', await p.locator('.starsky i').count() === a.stars); await p.waitForTimeout(700); await shot(p, 'visit-counter-2'); await p.waitForSelector('.answers', { timeout: 12000 }); await p.click(`.answers >> text="${a.stars}"`) }
     else if ('letters' in a) { const used = [a.letters.indexOf(a.name[0])]; for (const x of a.name.slice(1)) { const i = [...a.letters].findIndex((y, j) => y === x && !used.includes(j)); used.push(i); await p.click(`.scrabble button >> nth=${i}`) } await p.click('text=Is that you?') }
     else if ('buys' in a) await p.click('.sheet >> text=/^Sell/')

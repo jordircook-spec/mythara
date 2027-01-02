@@ -19,7 +19,7 @@ const api = await rest(db), url = web.resolvedUrls.local[0]
 let failed = 0
 const check = (name, ok, got) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ` (${JSON.stringify(got)?.slice(0, 700)})`}`); if (!ok) failed++ }
 const text = (p, s = '#main') => p.locator(s).first().innerText()
-const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: join(process.env.SHOTS, `${n}.png`) }) } }
+const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(500); const hush = process.env.QUIET && await p.addStyleTag({ content: '.toasts{display:none!important}' }); await p.screenshot({ path: join(process.env.SHOTS, `${n}.png`) }); if (hush) await hush.evaluate((e) => e.remove()) } }
 const fits = (p) => p.evaluate(() => { const m = document.getElementById('main'); return m.scrollWidth <= m.clientWidth + 1 })
 /** one player on one phone; `without` answers as a database that has not been given the clans */
 async function phone(file, without = false) {
@@ -56,7 +56,7 @@ try {
   }
   const a = await phone('mid.txt'), b = await phone('late.txt')
   await a.open('home'); check('home speaks of clans', /Three tasks a day/.test(await text(a.p)), await text(a.p))
-  check('and says what is new, the newest first', /down the Old Well/i.test(await text(a.p)) && !/New: play together/i.test(await text(a.p))); for (let i = 0; i < 6 && !/New: play together/i.test(await text(a.p)); i++) { await a.p.click('text=Got it'); await a.p.waitForTimeout(150) } check('and then the things with other people in them', /New: play together/i.test(await text(a.p))); await shot(a.p, 'home-new'); await a.p.click('text=Got it'); check('one thing at a time', /Summoning/.test(await text(a.p))); await a.p.click('text=Got it'); await a.p.waitForTimeout(150); check('and only once', !(await a.p.locator('text=Got it').count()))
+  check('and says what is new, the newest first', /a whole new look/i.test(await text(a.p)) && !/New: play together/i.test(await text(a.p))); for (let i = 0; i < 6 && !/New: play together/i.test(await text(a.p)); i++) { await a.p.click('text=Got it'); await a.p.waitForTimeout(150) } check('and then the things with other people in them', /New: play together/i.test(await text(a.p))); await shot(a.p, 'home-new'); await a.p.click('text=Got it'); check('one thing at a time', /Summoning/.test(await text(a.p))); await a.p.click('text=Got it'); await a.p.waitForTimeout(150); check('and only once', !(await a.p.locator('text=Got it').count()))
   await a.go('clan'); check('a clan needs a name first', /First, a name/i.test(await text(a.p))); await shot(a.p, 'clan-1-name')
   await joinScores(a, 'Wren'); await a.p.waitForSelector('text=Start a clan'); await shot(a.p, 'clan-2-start')
   await a.p.click('text=Start a clan'); await a.p.fill('#clan-name', 'The Lanterns!'); check('only letters and numbers go in a name', (await a.p.inputValue('#clan-name')) === 'The Lanterns')

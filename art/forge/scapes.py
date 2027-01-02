@@ -93,7 +93,7 @@ def scenes():
                 L.clone(Ps[q % 3], (x, y, z - .1), r.uniform(0, 6), r.uniform(.5, .95))
         # somebody flying home
         from . import beasts
-        put(lambda: wyrm_(), (-1.6, 12.5, 6.2), (.1, -.12, .5), .62)
+        put(lambda: wyrm_(), (-2.0, 12.5, 6.0), (.22, -.14, .42), 1.05)
         for q in range(40):
             ball(.03, lit_('#d8b0ff', 9), 6, 5, loc=(r.uniform(-9, 11), r.uniform(4, 12), r.uniform(-2, 7)))
         L.cam((0, -7.5, 1.6), (.4, 14, 3.15), 30)
@@ -107,7 +107,7 @@ def scenes():
         for s in (-1, 1):
             k.limb((1.7, s * .08, 1.08), (1.35, s * .16, 1.36), .05, .015).limb((-.5, s * .2, -.1), (-1.0, s * .3, -.5), .12, .05).limb((.3, s * .24, -.1), (.1, s * .34, -.55), .1, .04)
         k.mesh(m)
-        mem = mat('#5a2c8a', 0, .6, '#3a1c60', 2, sss=.4, sss_col='#ff70a0', wear='#d0a0ff', bump=[('grain', 8, .5)])
+        mem = mat('#3a1f6a', 0, .6, '#22103e', 2, sss=.12, sss_col='#a050ff', wear='#8a60d0', bump=[('grain', 8, .5)])
         for s in (-1, 1):
             w_ = [(.35, 0), (.5, .9), (.15, 1.9), (-.5, 2.7), (-.65, 1.9), (-1.05, 1.95), (-.95, 1.2), (-1.3, 1.05), (-.85, .4), (-.5, 0)]
             o = plate([(x, z) for x, z in (w_ if s > 0 else w_[::-1])], .035, mem, .005, 1)
@@ -182,7 +182,10 @@ def logo(path):
     plate(STAR(.78, .2), .2, au, .07, 3, loc=(0, 0, 1.28)), plate([(x * .55, z * .55) for x, z in STAR(.78, .2)], .2, VI(1.1), .05, 2, loc=(0, -.1, 1.28), rot=(0, math.pi / 4, 0))
     cam = camera((0, -20, 0))
     cam.data.type = 'ORTHO'
-    frame(cam, 1.03)
+    for o in [o for o in bpy.context.scene.objects if o.type == 'FONT']:     # letters count as solid things, or the frame would not see them
+        with bpy.context.temp_override(active_object=o, object=o, selected_objects=[o], selected_editable_objects=[o]):
+            bpy.ops.object.convert(target='MESH')
+    frame(cam, 1.05, 1400 / 560)
     s = cam.data.ortho_scale
     old = set(bpy.context.scene.objects)
     studio(key='#ffe8c8', rim='#a080ff', scale=max(.5, s / 2.4) * 1.25, power=1.15)

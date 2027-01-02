@@ -5,7 +5,7 @@ Release 1. Counts come from `npm run validate`.
 | | In the game | The full plan |
 | --- | --- | --- |
 | Skills | 39, each to level 200 | 42 |
-| Activities | 736 | |
+| Activities | 737 | |
 | Items | 923 | |
 | Monsters | 99 | 150 |
 | Bosses | 23, and 4 clan giants | 20 |
@@ -64,6 +64,7 @@ Release 1. Counts come from `npm run validate`.
 - **Outfits.** Twelve come from hero paths and thirteen from things done elsewhere: a hundred and twenty harvests, a lost One Life, a night's work with the game closed. They change the picture and no number.
 - **Raids.** Four heroes, one giant, and rounds in which everybody chooses at once. The boss shows what is coming, and every blow has an answer that somebody in the four can give. Alone, three of eight villagers come along and choose for themselves. With friends, a room in the database has a code of four letters and keeps every choice; the fight itself is worked out by each phone from the same choices, so all of them see the same thing. A hero whose player has gone carries on by itself after 35 seconds, and any fight can be left to play itself.
 - **Clan wars.** Two clans for seven days on three fronts. Points come from the work the database already counts for the clan's tasks, are averaged over the members who turned up, and count for a quarter past a thousand a day on one front, so neither size nor staying up all night decides it. A clan can be asked by name, or found by looking. After half a day of nobody, a house clan stands in, and says that it is one. There is a chest for everybody who did half an hour or more of work, whichever way it went.
+- **One look, everywhere.** `src/ui/look.css` is the whole visual system: colours, lettering, and one cut-corner gold frame that every card, tab, button and sheet shares. Every page sits in a family, and its family is a row along the top, so any page is two taps away at most. 45 gold emblems, a castle banner, a gold logo, a plinth for the hero and a map of floating islands were made for it. Checked at six sizes, from the smallest iPhone to a desktop, and on a phone held sideways.
 - **A guide for somebody new.** Elder Ottoline walks a new hero through the first ten minutes: ten small steps, each lighting up the thing to press, ending with the first quest done, a sword on, and work to come back to. Pages and skills then appear on the menus a few at a time, by total level. Nothing is locked: every link still works, and one button opens everything. Heroes from before this keep every page.
 - **Down the Old Well.** Two lands under the ground, Pennyfall and the Low Dark, with their own town, shops, creatures, two bosses, two dungeons and 31 things to bring back. Nine quests go to the bottom of it, and ten wishes off the pile can be done in any order. The last one ends in one of four ways.
 - **People remember.** Thirty-three quests ask what should be done. What is chosen gives a small lasting bonus, changes what happens next in later quests, and everybody it touched talks about it afterwards. The Journal keeps the people met, the choices made, and letters that come by post some hours later with something folded into them. No choice is a wrong one, and every one is balanced against the others.
@@ -87,6 +88,8 @@ Release 1. Counts come from `npm run validate`.
 - `npm run test:homescreen`: 25 checks of moving a hero to the Home Screen, as an iPhone, an iPad, an Android phone, a Mac and a page inside another app.
 - `npm run test:moments`: the big cards (a kingdom raised, a chest opened, a constellation mended) can be seen on five sizes of screen.
 - `npm run test:hiscores`: the Hi Scores database on this machine, cheats included. `npm run test:scores`: the Hi Scores pages in a real browser.
+- `node tests/looks.mjs <folder> phone|ipad|wide|desk|side|small`: photographs all 61 pages and says if anything sticks out of the side. `tests/styles.test.ts` stops two style sheets giving one name two meanings.
+- `node tools/readme-shots.mjs`: takes the GitHub page's phone pictures again.
 - `npm run test:clans`: the rules for clans, races and world events in a database on this machine, cheats included. `npm run test:together`: two phones in one clan, in a real browser. `node tests/upgrade.mjs <older hiscores.sql>`: names and scores live through an update of the database.
 - `npm run test:backups`: the online copies in a database on this machine: two devices at once, wrong codes, floods, and anybody who is nosy. `npm run test:vault`: the same in a real browser, with a phone that is wiped and a database that does not answer.
 - `npm run test:guide`: a new hero, on a phone and a tablet, presses only what Elder Ottoline lights up, and finishes her quest.

@@ -55,6 +55,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",
+    "@fontsource/alegreya": "^6.0.3",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",

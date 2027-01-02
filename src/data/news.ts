@@ -1,6 +1,11 @@
 /** What has been added lately, told once on the home page to somebody who was playing before it was there. Newest first. */
 export interface News { id: string; title: string; /** only once there is a clan database */ together?: true; /** only once it has raids and wars in it */ rooms?: true; things: { icon: string; name: string; text: string; go: [string, string?] }[] }
 export const NEWS: News[] = [
+  { id: 'look', title: 'New: a whole new look', things: [
+    { icon: 'nav/skills', name: 'Easier to get about', text: 'Pages that belong together now sit in a row along the top, one tap apart', go: ['combat'] },
+    { icon: 'nav/world', name: 'A new map', text: 'The kingdoms hang in the evening sky. Drag it about, or press Whole to see all of it', go: ['world'] },
+    { icon: 'nav/equipment', name: 'Your hero', text: 'Standing beside everything they are wearing', go: ['equipment'] },
+  ] },
   { id: 'below', title: 'New: down the Old Well', things: [
     { icon: 'items/wishpenny', name: 'The Wishing Well', text: 'Nine quests, two new lands, and a town where it has rained pennies for two hundred years', go: ['quests'] },
     { icon: 'people/wilf', name: 'They remember', text: 'What you choose in a quest now matters, and people will talk to you about it afterwards', go: ['quests', 'people'] },

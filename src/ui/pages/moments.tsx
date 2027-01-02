@@ -27,9 +27,9 @@ export function Begin({ done }: { done: () => void }) {
   const [name, setName] = useState(''), [look, setLook] = useState(0), [rules, setRules] = useState<Rules>({}), [hard, setHard] = useState(app.heroes.list.length > 0), back = app.heroes.list[0], [code, setCode] = useState<string | null>(null)
   const bring = (x: Save) => { const twin = livesHere(x); if (twin) return `${twin.name} is one of your heroes here already`; loadInto(x); done(); toast({ tone: 'gold', text: `Welcome back, ${x.name}`, sub: 'Everything came with you' }) }
   return (
-    <div class="begin" style={{ backgroundImage: artUrl('world/title') === 'none' ? artUrl('regions/hearthmere') : artUrl('world/title') }}>
+    <div class="begin" style={{ backgroundImage: artUrl('brand/banner') }}>
       <form onSubmit={(e) => { e.preventDefault(); begin(name, look, rules); done() }}>
-        <div class="wordmark"><h1>Starmend</h1><span>The Forgotten Kingdoms</span></div>
+        <h1 class="frontis"><Art k="brand/logo" s="100%" cls="logotype" alt="Starmend: The Forgotten Kingdoms" /></h1>
         <p>The sky broke four hundred years ago, and people have been finding the pieces ever since. Last night, one landed in your barley.</p>
         <label class="field">Your name<input id="begin-name" value={name} maxLength={20} placeholder="Adventurer" autoComplete="off" onInput={(e) => setName(e.currentTarget.value)} /></label>
         <div class="heroes">{HEROES.slice(0, FREE).map((h, i) => <button type="button" key={h} class={i === look ? 'on' : ''} aria-label={h} onClick={() => setLook(i)}><Art k={`people/hero_${i + 1}`} s={64} /></button>)}</div>

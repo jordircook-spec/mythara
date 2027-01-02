@@ -68,6 +68,10 @@ def sheet(n, pile):
         im = Image.open(os.path.join(CACHE, k + '.png')).convert('RGBA')
         if im.size != (TILE, TILE):
             im = im.resize((TILE, TILE), Image.LANCZOS)
+        if k.startswith('nav/'):     # they are seen small and on a dark ground: lift the gold out of the shade
+            r, g, b, a = im.split()
+            lift = [min(255, round(255 * min(1, (i / 255) ** .68 * 1.06))) for i in range(256)]
+            im = Image.merge('RGBA', [c.point(lift) for c in (r, g, b)] + [a])
         badge = os.path.join(CACHE, k.replace('capes/', 'skills/') + '.png')
         if k.startswith('capes/') and os.path.exists(badge):     # every cape carries the emblem of its own skill
             b = Image.open(badge).convert('RGBA').resize((84, 84), Image.LANCZOS)
@@ -108,7 +112,10 @@ def main():
     man = {'grid': GRID, 'sheets': [], 'at': {}, 'big': {}}
     made = set()
     per = GRID * GRID
-    piles = [small[i:i + per] for i in range(0, len(small), per)]
+    # the emblems of the pages are on every screen from the first moment: a sheet of their own, so that nothing else comes with them
+    nav = [k for k in small if k.startswith('nav/')]
+    rest = [k for k in small if not k.startswith('nav/')]
+    piles = [x[i:i + per] for x in (nav, rest) for i in range(0, len(x), per)]
     for n, pile in enumerate(piles):
         man['at'].update({k: n * per + i for i, k in enumerate(pile)})
     with ProcessPoolExecutor() as pool:

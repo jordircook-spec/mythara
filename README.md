@@ -1,5 +1,9 @@
 # Starmend: The Forgotten Kingdoms
 
+<p align="center">
+  <a href="https://jordircook-spec.github.io/starmend/"><img src="public/share.jpg" width="100%" alt="Starmend: a castle above a waterfall, and a dragon on its way home"></a>
+</p>
+
 **An idle fantasy RPG that keeps going when you put it down.** Four hundred years ago the sky broke. Train skills, forge gear, fight bosses and hunt rare drops, then put the stars back one at a time.
 
 <p align="center">
@@ -56,7 +60,7 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 </p>
 <p>
   <img src="docs/readme/8-plan.jpg" width="24%" alt="A plan: every step to a Celestial Longsword, worked out">
-  <img src="docs/readme/4-bank.jpg" width="24%" alt="A full bank">
+  <img src="docs/readme/29-hero.jpg" width="24%" alt="Your hero, beside everything they are wearing">
   <img src="docs/readme/5-quest.jpg" width="24%" alt="A quest from Elder Ottoline">
   <img src="docs/readme/6-away.jpg" width="24%" alt="What your hero did while you were away">
 </p>

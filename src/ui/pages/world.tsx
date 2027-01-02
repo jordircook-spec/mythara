@@ -4,21 +4,41 @@ import { QUESTS } from '../../data/quests'
 import { SKILL } from '../../data/skills'
 import { NPC, REGION, REGIONS, SHOP, surveyNeed } from '../../data/world'
 import { fmt } from '../format'
-import { Art, artUrl, Bar, Btn, Head, hasArt, Icon, Lock, Panel } from '../kit'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { pageOpen } from '../../engine/guide'
+import { openFinder } from '../find'
+import { togetherOn } from '../together'
+import { Art, artUrl, Bar, Btn, hasArt, Icon, Lock, Panel } from '../kit'
 import { act, app, go, open } from '../store'
 import { ActivitySheet } from './skill'
 import { MonsterSheet } from './combat'
 import { QuestSheet } from './quests'
 
+/** the land is 1000 high in a picture 1240 high, with 72 of sky above it: art/map.py hung it there */
+const down = (y: number) => (72 + y * 10) / 12.4
+let whole: boolean | null = null
 export function World() {
-  const g = app.g, s = g.s
-  const pin = (r: (typeof REGIONS)[number]) => <button type="button" key={r.id} class={`pin ${s.regions[r.id] ? '' : 'shut'}`} style={{ left: `${r.at[0]}%`, top: `${r.at[1]}%`, '--c': r.colour }} onClick={() => go('region', r.id)} aria-label={r.name}><i style={{ backgroundImage: artUrl(`regions/${r.id}`) }}>{!s.regions[r.id] && <Icon n="lock" s={18} />}</i><span>{r.name}</span></button>
+  const g = app.g, s = g.s, box = useRef<HTMLDivElement>(null)
+  const [far, setFar] = useState(whole ?? innerWidth >= 700)
+  const pin = (r: (typeof REGIONS)[number]) => <button type="button" key={r.id} class={`pin ${s.regions[r.id] ? '' : 'shut'}`} style={{ left: `${r.at[0]}%`, top: `${r.below ? r.at[1] : down(r.at[1])}%`, '--c': r.colour }} onClick={() => go('region', r.id)} aria-label={r.name}><i style={{ backgroundImage: artUrl(`regions/${r.id}`) }}>{!s.regions[r.id] && <Icon n="lock" s={18} />}</i><span><b>{r.name}</b><small>Lvl {r.level}+</small></span></button>
+  // close to, it opens on wherever the hero is at work, or on the village
+  useLayoutEffect(() => { const b = box.current; if (!b || far) return; const t = s.task, at = REGION[(t?.kind === 'skill' ? ACTIVITIES.find((a) => a.id === t.id)?.survey : s.fight?.foe && MONSTERS.find((m) => m.id === s.fight!.foe!.id)?.region) || 'hearthmere'] ?? REGION.hearthmere; b.scrollLeft = (b.scrollWidth * at.at[0]) / 100 - b.clientWidth / 2; b.scrollTop = (b.scrollHeight * down(at.at[1])) / 100 - b.clientHeight / 2 }, [far])
   return (
     <>
-      <Head region="skyreach" icon="items/treasure_map_2" title="The Kingdoms" sub={`${Object.keys(s.regions).length} of ${REGIONS.length} regions open. ${s.stats.secrets ?? 0} of ${REGIONS.length * 3} hidden places found.`} />
-      <div class={`map ${hasArt('world/map') ? '' : 'plainmap'}`} style={{ backgroundImage: artUrl('world/map') }}>
-        {REGIONS.filter((r) => !r.below).map(pin)}
+      <div class="atlas-box">
+        <h1 class="ribbon">The Kingdoms</h1>
+        <div class="mapview" ref={box} tabIndex={-1}>
+          <div class={`map ${far ? 'far' : 'near'} ${hasArt('world/map') ? '' : 'plainmap'}`} style={{ backgroundImage: artUrl('world/map') }}>
+            {REGIONS.filter((r) => !r.below).map(pin)}
+          </div>
+        </div>
+        <div class="rounds">
+          <button type="button" aria-label={far ? 'Look closer' : 'See the whole map'} onClick={() => { whole = !far; setFar(!far) }}><Art k="nav/world" s={36} /><span>{far ? 'Closer' : 'Whole'}</span></button>
+          {[['quests', 'Quests'], ['event', 'Event'], ['sky', 'Sky']].filter(([p]) => pageOpen(g, p) && (p !== 'event' || togetherOn())).map(([p, t]) => <button type="button" key={p} onClick={() => go(p)}><Art k={`nav/${p}`} s={36} /><span>{t}</span></button>)}
+          <button type="button" onClick={openFinder}><Art k="nav/help" s={36} /><span>Find</span></button>
+        </div>
       </div>
+      <p class="dim centre">{Object.keys(s.regions).length} of {REGIONS.length} regions open. {s.stats.secrets ?? 0} of {REGIONS.length * 3} hidden places found.</p>
       {(s.regions.pennyfall || g.questState('well_1') !== 'locked') && <div class="below" style={{ backgroundImage: artUrl('world/below') }}><b>Down the Old Well<small>It starts under Winnow Vale, and it keeps going</small></b>{REGIONS.filter((r) => r.below).map(pin)}</div>}
       <div class="places">{REGIONS.map((r) => { const ok = s.regions[r.id]; return <button type="button" key={r.id} class={`place ${ok ? '' : 'shut'}`} onClick={() => go('region', r.id)}><div class="pic" style={{ backgroundImage: artUrl(`regions/${r.id}`) }}><b>{r.name}</b><small>{r.tag}</small></div><span><em class={`d-${r.difficulty}`}>{r.difficulty}</em>{ok ? <>Level {r.level}+ · surveyed {Math.floor(g.surveyPct(r.id))}%</> : <><Icon n="lock" s={14} />{g.lacks(r.req).join(', ')}</>}</span></button> })}</div>
     </>

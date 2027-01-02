@@ -31,7 +31,7 @@ async function open(save, hash = 'home', raw = '') {
   return p
 }
 const text = (p, s = '#main') => p.locator(s).first().innerText()
-const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: join(process.env.SHOTS, `path-${process.env.WIDE ? 'wide' : 'phone'}-${n}.png`) }) } }
+const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(500); const hush = process.env.QUIET && await p.addStyleTag({ content: '.toasts{display:none!important}' }); await p.screenshot({ path: join(process.env.SHOTS, `path-${process.env.WIDE ? 'wide' : 'phone'}-${n}.png`) }); if (hush) await hush.evaluate((e) => e.remove()) } }
 const fits = (p, s = '#main') => p.evaluate((q) => { const m = document.querySelector(q); return m.scrollWidth <= m.clientWidth + 1 }, s)
 const saved = async (p) => { await p.evaluate(() => dispatchEvent(new Event('pagehide'))); return unpack(await p.evaluate(() => localStorage.getItem('starmend.save'))) }
 
@@ -86,7 +86,7 @@ async function wearing() {
 async function older() {
   const s = load('mid.txt'); delete s.path; delete s.outfits; delete s.auto.moves; s.look.skin = 5
   const p = await open(s, 'home'); check('a save from before there were paths opens', /\S/.test(await text(p)))
-  check('and is told what is new, the newest first', /down the Old Well/i.test(await text(p, '.shares')), await text(p)); await p.click('.shares >> text=Got it'); await p.waitForTimeout(300); check('and then the thing before that', /Raids/.test(await text(p, '.shares')), await text(p)); await shot(p, 'news')
+  check('and is told what is new, the newest first', /a whole new look/i.test(await text(p, '.shares')), await text(p)); await p.click('.shares >> text=Got it'); await p.waitForTimeout(300); check('and then the thing before that', /down the Old Well/i.test(await text(p, '.shares')), await text(p)); await shot(p, 'news')
   const t = await saved(p); check('with the same hero in it', t.look.skin === 5 && t.path.id === null && t.name === s.name && t.gold >= s.gold)
 }
 await Promise.all([choosing(), fighting(), wearing(), older()])

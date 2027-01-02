@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks'
 import { ACTIVITIES, ACTIVITY } from '../../data/activities'
 import { ITEMS } from '../../data/items'
-import { PET } from '../../data/meta'
+import { ACHIEVEMENTS, PET } from '../../data/meta'
+import { pageOpen } from '../../engine/guide'
 import { FAMILIES, MONSTER } from '../../data/monsters'
 import { QUEST, QUESTS } from '../../data/quests'
 import { SOURCES } from '../../data/registry'
@@ -12,7 +13,7 @@ import { MARK } from '../../data/choices'
 import { endOf, heard, holds, outroOf } from '../../engine/choices'
 import { fmt } from '../format'
 import { ItemSheet } from '../item'
-import { Art, artUrl, Bar, Btn, Cell, Gold, Head, Icon, Lock, Panel, Sheet, Tabs } from '../kit'
+import { Art, artUrl, Bar, Btn, Cell, Gold, Head, Icon, Lock, Panel, Sheet, Tabs, Vignette } from '../kit'
 import { act, app, bump, close, go, open, useGame } from '../store'
 import { Choices, DecidedIn, hello, People, Post, postBadge } from './remember'
 
@@ -61,7 +62,7 @@ export function Quests() {
   return (
     <>
       <Head region="hearthmere" icon="items/scroll" title="Journal" sub={`${Object.keys(app.g.s.questsDone).length} of ${QUESTS.length} quests finished. ${Object.keys(app.g.s.questsDone).some((x) => x.startsWith('main')) ? '' : 'It starts with a shard and a barley field.'}`}><div class="xprow"><Bar pct={(Object.keys(app.g.s.questsDone).length / QUESTS.length) * 100} cls="gold" label="Quests finished" /></div></Head>
-      <div class="areas" role="tablist">{AREAS.map(([k, name, icon]) => <button type="button" role="tab" key={k} aria-selected={k === at} class={k === at ? 'on' : ''} onClick={() => go('quests', k === 'quests' ? '' : k)}><Art k={icon} s={34} />{name}{k === 'post' && n > 0 && <b class="dot">{n}</b>}</button>)}</div>
+      <div class="areas" role="tablist">{AREAS.map(([k, name, icon]) => <button type="button" role="tab" key={k} aria-selected={k === at} class={k === at ? 'on' : ''} onClick={() => go('quests', k === 'quests' ? '' : k)}><Art k={icon} s={28} />{name}{k === 'post' && n > 0 && <b class="dot">{n}</b>}</button>)}</div>
       {at === 'people' ? <People /> : at === 'choices' ? <Choices /> : at === 'post' ? <Post /> : <List />}
     </>
   )
@@ -82,6 +83,7 @@ function List() {
       {lines.length > 1 && <div class="row chips scroll">{(['all', ...lines] as const).map((l) => <button type="button" key={l} class={line === l ? 'on' : ''} onClick={() => setLine(l)}>{l === 'all' ? 'All' : LINE[l]} <small>{l === 'all' ? all[f].length : all[f].filter((q) => q.line === l).length}</small></button>)}</div>}
       {lines.map((l) => { const x = list.filter((q) => q.line === l), cut = !word && line === 'all' && !more.includes(l) && x.length > SHOWN; return x.length ? <div key={l}><h2 class="rule">{LINE[l]}</h2><div class="quests">{(cut ? x.slice(0, SHOWN) : x).map((q) => <Row q={q} key={q.id} />)}</div>{cut && <div class="row centre"><Btn onClick={() => setMore([...more, l])}>Show all {x.length}</Btn></div>}</div> : null })}
       {!list.length && <p class="dim centre">{word ? 'No quest here answers to that.' : f === 'active' ? 'Nothing under way. There is usually somebody who needs something.' : f === 'done' ? 'Finished quests are kept here, with their stories.' : 'Nothing here right now. New levels bring new quests.'}</p>}
+      {f === 'active' && pageOpen(g, 'achievements') && <><h2 class="rule">Achievements</h2><button type="button" class="rowcard goes" onClick={() => go('achievements')}><Art k="nav/achievements" s={64} /><span><b>{Object.keys(g.s.achieved).length} of {ACHIEVEMENTS.length}</b><Bar pct={(Object.keys(g.s.achieved).length / ACHIEVEMENTS.length) * 100} cls="gold" label="Achievements" /></span></button></>}
     </>
   )
 }
@@ -89,8 +91,8 @@ let jumped = ''
 function Row({ q }: { q: Quest }) {
   const g = app.g, st = g.questState(q.id), o = g.objective(q.id), ready = st === 'active' && g.questReady(q.id)
   const p = st === 'active' ? g.questProgress(q.id) : null
-  return <button type="button" class={`quest ${st} ${ready ? 'ready' : ''}`} onClick={() => open(() => <QuestSheet q={q} />)}>
-    <Art k={NPC[q.giver].art} s={64} /><span><b>{q.name}</b><small>{st === 'active' && o ? stepNeeds(o) ? `${stepText(o)}. ${stepNeeds(o)}` : stepText(o) : st === 'locked' ? `Needs ${g.lacks(q.req).join(', ')}` : q.blurb}</small>{p && p[1] > 1 && <Bar pct={(p[0] / p[1]) * 100} cls="mini gold" />}</span>
+  return <button type="button" class={`quest goes ${st} ${ready ? 'ready' : ''}`} onClick={() => open(() => <QuestSheet q={q} />)}>
+    <Vignette region={q.region} k={NPC[q.giver].art} w={84} h={72} s={66} /><span><b>{q.name}</b><small>{st === 'active' && o ? stepNeeds(o) ? `${stepText(o)}. ${stepNeeds(o)}` : stepText(o) : st === 'locked' ? `Needs ${g.lacks(q.req).join(', ')}` : q.blurb}</small>{p && p[1] > 1 && <Bar pct={(p[0] / p[1]) * 100} cls="mini gold" />}</span>
     <i>{q.kind}{ready && <em>Ready</em>}{g.s.tracked === q.id && !ready && <em class="t">Followed</em>}</i></button>
 }
 export function Rewards({ q }: { q: Quest }) {

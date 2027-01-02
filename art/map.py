@@ -1,4 +1,4 @@
-"""The map of Starmend: land grown from noise around the fifteen regions, then lit from the north-west like a relief model.
+"""The map of Starmend: land grown from noise around the fifteen regions, lit from the north-west like a relief model, then hung in the evening sky in pieces.
 
     FORGE_CACHE=... python art/map.py [scale]
 """
@@ -178,17 +178,159 @@ def main():
             a, b = TREE.get(k, ((132, 156, 78), (76, 98, 50)))
             tree(x, y, (*a, 255), (*b, 255), s * (1.12 if k in ('verdant', 'whisperwood') else .9), k in ('whisperwood', 'highlands', 'frostveil', 'skyreach', 'gallowmoor'))
     im.alpha_composite(layer)
-    # paper: vignette, a little cloud, and a faded edge
-    a = np.asarray(im.convert('RGB')).astype(np.float32) / 255
-    cl = np.clip(noise(61, 4, 6) - .56, 0, 1) * 2.0 * step(.06, .3, np.abs(U - .8) * .6 + np.abs(V - .5))
-    a = a * (1 - np.roll(cl, (int(14 * K), int(18 * K)), (0, 1))[..., None] * .35)
-    a = a * (1 - cl[..., None] * .6) + np.array([.93, .94, .96]) * cl[..., None] * .6
-    e = np.maximum(np.abs(U / .8 - 1), np.abs(V * 2 - 1))
-    a = a * (1 - .72 * step(.72, 1.03, e))[..., None]
-    a = np.clip((a - .5) * 1.06 + .5, 0, 1) * np.array([1.04, 1.0, .94])
-    out = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+    out = isles(np.asarray(im.convert('RGB')).astype(np.float32) / 255, D, ids, land, sea)
     os.makedirs(os.path.join(CACHE, 'world'), exist_ok=True)
     out.save(os.path.join(CACHE, 'world', 'map.png'))
 
+
+# the land did not survive whole: these are the pieces, from the back to the front, and how far each has drifted (pixels, down)
+PIECES = [('frostveil', 'skyreach'), ('rift',), ('highlands', 'cinderforge'), ('whisperwood', 'gallowmoor', 'coast'), ('hearthmere', 'shattered', 'copperfang', 'barrows', 'gloomdeep'), ('verdant', 'sunscar')]
+DRIFT = [-10, -16, -2, 4, 0, 8]
+# and the ones that were found later, out on their own: where, how big, ground, second ground, and what stands on them
+LONE = {'farfall': (8, 12, .062, '#b9b3a4', '#8b8478', 'wrecks'), 'brasswork': (93, 65, .060, '#b98a46', '#7c5428', 'works'), 'sunkenreach': (10, 90, .066, '#3f8fa0', '#1f5a74', 'drowned')}
+SKY = (72, 168)     # room above and below the land, for 1000 pixels of it; src/ui/pages/world.tsx knows these too
+
+
+def isles(top, D, ids, land, sea):
+    """the painted land, in pieces, in the sky: cliffs under each, the sea running off the edge, and light in the cracks"""
+    from scipy.ndimage import distance_transform_edt as inside, gaussian_filter as soft, label
+    up, down = int(SKY[0] * K), int(SKY[1] * K)
+    T = H + up + down
+    pad = lambda a, v=0.: np.pad(a, ((up, down), (0, 0)) + ((0, 0),) * (a.ndim - 2), constant_values=v)
+    yy2, xx2 = np.mgrid[0:T, 0:W].astype(np.float32)
+    v, u = yy2 / T, xx2 / W
+    def sunk(a, k, fill=0):
+        """moved down by k pixels, without coming back in at the top"""
+        if not k:
+            return a
+        o = np.full_like(a, fill)
+        if k > 0:
+            o[k:] = a[:-k]
+        else:
+            o[:k], o[k:] = a[-k:], a[-1:]
+        return o
+    def cloudy(seed, f, o=6):
+        r = np.random.default_rng(seed)
+        out, amp, tot = np.zeros((T, W), np.float32), 1., 0.
+        for i in range(o):
+            n = int(f * 2 ** i)
+            out += np.asarray(Image.fromarray(r.random((n + 3, int(n * .9) + 3)).astype(np.float32)).resize((W, T), Image.BICUBIC)) * amp
+            tot, amp = tot + amp, amp * .52
+        return out / tot
+    # the evening
+    sky = np.zeros((T, W, 3), np.float32)
+    stops = [(0, '#1b1a4e'), (.3, '#3c3a86'), (.62, '#7a68b4'), (.86, '#c29ac8'), (1, '#e0b8c8')]
+    for (p, a), (q, b) in zip(stops, stops[1:]):
+        t = np.clip((v - p) / (q - p), 0, 1)[..., None]
+        sky = np.where((v >= p)[..., None], rgb(a) * (1 - t) + rgb(b) * t, sky)
+    st = np.random.default_rng(4).random((T, W)) > .99955
+    sky += soft(st.astype(np.float32), .8 * K)[..., None] * 3.2 * np.clip(.75 - v, 0, 1)[..., None]
+    c1, c2 = cloudy(81, 3), cloudy(82, 5)
+    lit = np.clip((sunk(c1, int(-16 * K)) - c1) * 9 + .5, 0, 1)[..., None]
+    puff = step(.47, .66, c1 * .7 + c2 * .3 + (v - .5) * .16)[..., None]
+    sky = sky * (1 - puff * .78) + (rgb('#5a4f9e') * (1 - lit) + rgb('#f0d2e4') * lit) * puff * .78
+    # the pieces
+    near = np.stack([np.min([D[ids.index(k)] for k in g], 0) for g in PIECES])
+    which, two = near.argmin(0), np.sort(near, 0)[:2]
+    gap = two[1] - two[0]
+    rim = np.minimum(np.minimum(V, 1 - V), np.minimum(U, 1.6 - U))
+    world = (land > -.046 + (noise(71, 9, 4) - .5) * .05) & (rim > .035 + (noise(74, 10, 4) - .5) * .05)
+    crack = .026 + (noise(72, 12, 4) - .5) * .034
+    lumps, _ = label(world & (gap > crack))     # no dust: only pieces big enough to stand on
+    big = np.bincount(lumps.ravel()) > 5200 * K * K
+    big[0] = False
+    world &= big[lumps]
+    away = lambda k: np.hypot(U - LONE[k][0] / 100 * 1.6, V - LONE[k][1] / 100)
+    for k in LONE:
+        world &= away(k) > LONE[k][2] + .022
+    lone = []
+    for q, (k, (x, y, rad, a, b, what)) in enumerate(LONE.items()):
+        d = away(k) + (noise(101 + q, 11, 5) - .5) * .06
+        hh = np.clip(rad - d, 0, 1) * .6 + (noise(111 + q, 26, 5, True) - .5) * .022
+        gy, gx = np.gradient(hh * 900 * K)
+        sh = np.clip((.6 * gx + .55 * gy + .9) / np.sqrt(gx * gx + gy * gy + 1.6), .12, 1.5)[..., None]
+        mx = np.clip(noise(121 + q, 24, 4) * 1.8 - .4, 0, 1)[..., None]
+        ground = (rgb(a) * mx + rgb(b) * (1 - mx)) * (.3 + .85 * sh)
+        pic = Image.fromarray((np.clip(ground, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
+        dw, cx, cy, n = ImageDraw.Draw(pic), x / 100 * W, y / 100 * H, K
+        if what == 'works':
+            for j, (ox, oy, hgt) in enumerate(((-26, 6, 26), (-8, -8, 36), (14, 2, 30), (30, 14, 20))):
+                dw.rectangle((cx + (ox - 7) * n, cy + (oy - hgt * .5) * n, cx + (ox + 7) * n, cy + oy * n), fill=(150, 104, 52, 255)), dw.rectangle((cx + (ox - 7) * n, cy + (oy - hgt * .5) * n, cx + ox * n, cy + oy * n), fill=(214, 164, 92, 255))
+                dw.rectangle((cx + (ox - 3) * n, cy + (oy - hgt) * n, cx + (ox + 1) * n, cy + (oy - hgt * .5) * n), fill=(92, 62, 40, 255)), dw.ellipse((cx + (ox - 7) * n, cy + (oy - hgt - 9) * n, cx + (ox + 7) * n, cy + (oy - hgt - 1) * n), fill=(226, 216, 214, 210))
+        elif what == 'drowned':
+            for ox, oy in ((-24, -6), (-4, -16), (16, -4), (-10, 10), (26, 12)):
+                dw.polygon([(cx + (ox - 9) * n, cy + oy * n), (cx + ox * n, cy + (oy - 13) * n), (cx + (ox + 9) * n, cy + oy * n)], fill=(116, 84, 96, 255)), dw.polygon([(cx + (ox - 9) * n, cy + oy * n), (cx + ox * n, cy + (oy - 13) * n), (cx + ox * n, cy + oy * n)], fill=(178, 128, 130, 255))
+                dw.ellipse((cx + (ox - 11) * n, cy + (oy - 1.5) * n, cx + (ox + 11) * n, cy + (oy + 2.5) * n), outline=(190, 236, 240, 220))
+        else:
+            for ox, oy, w_ in ((-22, 4, 15), (4, -12, 12), (20, 10, 17)):
+                dw.polygon([(cx + (ox - w_) * n, cy + (oy - 6) * n), (cx + (ox + w_) * n, cy + (oy - 9) * n), (cx + (ox + w_ * .6) * n, cy + (oy + 4) * n), (cx + (ox - w_ * .6) * n, cy + (oy + 4) * n)], fill=(112, 82, 62, 255))
+                dw.line((cx + ox * n, cy + (oy - 5) * n, cx + (ox + 3) * n, cy + (oy - 27) * n), fill=(84, 62, 48, 255), width=max(1, int(2 * n))), dw.polygon([(cx + (ox + 2) * n, cy + (oy - 25) * n), (cx + (ox + 13) * n, cy + (oy - 15) * n), (cx + (ox + 1) * n, cy + (oy - 11) * n)], fill=(226, 218, 206, 255))
+        g = np.asarray(pic.convert('RGB')).astype(np.float32) / 255
+        lone.append((d < rad, np.where((d > rad - .008)[..., None], g * .5 + rgb('#9adbe6') * .5, g), (d > rad - .012) if what != 'drowned' else d < 9))
+    # light in the cracks first: it comes from underneath
+    seam = np.exp(-(gap / .024) ** 2) * (land > -.02)
+    vein = step(.0032, .0, np.abs(gap - .006 - (noise(73, 26, 3) - .5) * .016)) * (land > -.01)
+    seam, vein = pad(seam.astype(np.float32)), pad(vein.astype(np.float32))
+    img = sky + soft(seam, 9 * K)[..., None] * rgb('#8a3cff') * .7
+    rock, grain = cloudy(91, 24, 5), cloudy(92, 60, 3)
+    col = np.asarray(Image.fromarray(np.random.default_rng(6).random((1, 46)).astype(np.float32)).resize((W, 1), Image.BICUBIC))[0]
+    col2 = np.asarray(Image.fromarray(np.random.default_rng(9).random((1, 170)).astype(np.float32)).resize((W, 1), Image.BICUBIC))[0]
+    wet = pad(sea.astype(np.float32)) > .5
+    top = pad(top)
+    todo = [(-10, lone[0])] + [(DRIFT[i], (world & (which == i) & (gap > crack), None, None)) for i in range(len(PIECES))] + [(6, lone[1]), (0, lone[2])]
+    main_top, main_wet = top, wet
+    for i, (drift, (m, tp_, wt_)) in enumerate(todo):
+        m = pad(m.astype(np.float32)) > .5
+        top, wet = (main_top, main_wet) if tp_ is None else (pad(tp_), pad(np.asarray(wt_).astype(np.float32)) > .5)
+        dt = inside(m) / K
+        size = np.sqrt(m.sum()) / K
+        deep = min(185, 30 + size * .42)
+        m, dt = sunk(m, int(drift * K)), sunk(dt, int(drift * K))
+        tp, wt = sunk(top, int(drift * K)), sunk(wet, int(drift * K))
+        under, fall, k0 = np.zeros((T, W), bool), np.zeros((T, W), bool), np.zeros((T, W), np.float32)
+        for k in range(int(deep), 0, -1):
+            f = k / deep
+            need = (f ** 1.5) * size * .15 * (.35 + 1.1 * col) + f ** 1.2 * 26 * col2 - 1
+            s_ = int(round(k * K))
+            here = sunk(dt, s_) > np.maximum(need, 0)[None]
+            k0 = np.where(here, k, k0)
+            fall = np.where(here, sunk(wt, s_), fall)
+            under |= here
+        f = k0 / deep
+        tone = np.clip(.30 + (rock - .5) * 1.5 + (grain - .5) * .7 + (np.roll(rock, int(5 * K), 1) - rock) * 5, .04, 1)[..., None]
+        body = (rgb('#241c44') * (1 - tone) + rgb('#a08cc0') * tone) * (1.05 - .62 * f)[..., None]
+        body += rgb('#8a3cff') * (soft(seam, 16 * K) * .35 + .10 * f)[..., None]
+        water = np.clip((cloudy(95 + i, 46, 2) * .5 + np.roll(col2, 7)[None] * .5 - .5) * 6, 0, 1) * np.exp(-k0 / (deep * .34)) * fall
+        body = body * (1 - water[..., None]) + rgb('#e8f0ff') * water[..., None]
+        edge = soft(under.astype(np.float32), .7 * K)[..., None]
+        img = img * (1 - edge) + body * edge
+        # the top of it, with a bright lip where the light catches the edge
+        a = soft(m.astype(np.float32), .7 * K)[..., None]
+        lip = (m & ~sunk(m, int(-2 * K)))[..., None]
+        img = img * (1 - a) + np.where(lip, tp * .6 + rgb('#fff0d8') * .4, tp) * a
+    img = img + soft(vein * (1 - 0), 1.2 * K)[..., None] * rgb('#d8a0ff') * .5 + soft(vein, 7 * K)[..., None] * rgb('#9a40ff') * .8
+    # crumbs that broke off and never fell
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
+    dr, r = ImageDraw.Draw(im), np.random.default_rng(12)
+    taken = np.asarray(Image.fromarray((soft(pad((world).astype(np.float32)), 12 * K) * 255).astype(np.uint8)))
+    n = 0
+    while n < 26:
+        x, y, q = r.random() * W, r.random() * T * .94 + 20 * K, (4 + r.random() ** 2 * 20) * K
+        if taken[int(min(T - 1, y)), int(min(W - 1, x))] > 30:
+            continue
+        pts = [(x - q, y), (x - q * .5, y + q * .7), (x - q * .1, y + q * (1.1 + r.random() * .6)), (x + q * .4, y + q * .7), (x + q, y)]
+        dr.polygon(pts, fill=(62, 50, 98, 255)), dr.polygon([pts[0], pts[1], pts[2], (x, y)], fill=(104, 88, 142, 255))
+        dr.ellipse((x - q, y - q * .3, x + q, y + q * .3), fill=(110, 138, 84, 255)), dr.ellipse((x - q * .9, y - q * .3, x + q * .5, y + q * .12), fill=(146, 172, 104, 255))
+        n += 1
+    a = np.asarray(im.convert('RGB')).astype(np.float32) / 255
+    # cloud in front, low down and round the sides
+    c3 = cloudy(84, 4)
+    e = np.maximum(step(.80, 1.02, v + (np.abs(u - .5) * 2) ** 2 * .12), step(.90, 1.06, np.abs(u - .5) * 2 + .1 * v))
+    lit = np.clip((sunk(c3, int(-14 * K)) - c3) * 9 + .6, 0, 1)[..., None]
+    fr = (step(.40, .58, c3) * e)[..., None] * .92
+    a = a * (1 - fr) + (rgb('#7a68b0') * (1 - lit) + rgb('#f6e0ea') * lit) * fr
+    e = np.maximum(np.abs(u * 2 - 1), np.abs(v * 2 - 1))
+    a = a * (1 - .5 * step(.78, 1.05, e))[..., None]
+    return Image.fromarray((np.clip((a - .5) * 1.08 + .5, 0, 1) * 255).astype(np.uint8))
 
 main()

@@ -1,6 +1,6 @@
 import { raidBadge, Raids } from './pages/raids'
 import { Component, type ComponentChildren, type VNode } from 'preact'
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { ACTIVITY } from '../data/activities'
 import { MONSTER } from '../data/monsters'
 import { ARTISAN, COMBAT_IDS, GATHERING, SKILL } from '../data/skills'
@@ -56,43 +56,52 @@ import { openFinder, setPages } from './find'
 import { shell } from './shell'
 import { ITEMS } from '../data/items'
 
-type Group = 'you' | 'friends' | 'world' | 'record'
-const GROUPS: [Group, string][] = [['you', 'You'], ['friends', 'With other people'], ['world', 'Out in the world'], ['record', 'What you have done']]
-export const NAV: { id: string; name: string; icon: string; group: Group; page: () => VNode; on?: () => boolean }[] = [
-  { id: 'home', name: 'Home', icon: 'items/last_lantern', group: 'you', page: () => <Home /> },
-  { id: 'skills', name: 'Skills', icon: 'items/steel_pickaxe', group: 'you', page: () => <Skills /> },
-  { id: 'combat', name: 'Combat', icon: 'items/steel_sword', group: 'you', page: () => <Combat key={['spells', 'prayers', 'bosses'].includes(app.arg) ? app.arg : 'fight'} /> },
-  { id: 'quests', name: 'Quests', icon: 'items/scroll', group: 'you', page: () => <Quests /> },
-  { id: 'season', name: 'Tasks', icon: 'items/season_token', group: 'you', page: () => <Season /> },
-  { id: 'inventory', name: 'Satchel', icon: 'items/casket_1', group: 'you', page: () => <Satchel /> },
-  { id: 'equipment', name: 'Equipment', icon: 'items/steel_platebody', group: 'you', page: () => <Equipment /> },
-  { id: 'bank', name: 'Bank', icon: 'items/casket_2', group: 'you', page: () => <Bank /> },
-  { id: 'table', name: 'Enchanter’s Table', icon: 'skills/enchanting', group: 'you', page: () => <Table /> },
-  { id: 'pets', name: 'Pets', icon: 'items/feather', group: 'you', page: () => <Pets /> },
-  { id: 'character', name: 'Character', icon: 'items/steel_helm', group: 'you', page: () => <Character key={app.arg} /> },
-  { id: 'path', name: 'Hero Path', icon: 'paths/striker', group: 'you', page: () => <HeroPath key={app.arg} /> },
-  { id: 'door', name: 'Front Door', icon: 'keep/pedlar', group: 'you', page: () => <Door /> },
-  { id: 'clan', name: 'Clan', icon: 'items/steel_shield', group: 'friends', page: () => <Clan key={app.arg} />, on: togetherOn },
-  { id: 'races', name: 'Friend Races', icon: 'items/horn_whistle', group: 'friends', page: () => <Races />, on: togetherOn },
-  { id: 'event', name: 'World Event', icon: 'items/meridian_shard', group: 'friends', page: () => <WorldEvent />, on: togetherOn },
-  { id: 'scores', name: 'Hi Scores', icon: 'season/cup_1', group: 'friends', page: () => <Scores key={app.arg} />, on: scoresOn },
-  { id: 'world', name: 'World', icon: 'items/treasure_map_2', group: 'world', page: () => <World /> },
-  { id: 'kingdoms', name: 'Kingdoms', icon: 'items/meridian_shard', group: 'world', page: () => <Kingdoms key={app.arg} /> },
-  { id: 'dungeons', name: 'Dungeons', icon: 'items/crypt_key', group: 'world', page: () => <Dungeons key={app.arg} /> },
-  { id: 'hunt', name: 'Great Hunt', icon: 'items/slayers_ring', group: 'world', page: () => <Hunt /> },
-  { id: 'harbour', name: 'Harbour', icon: 'skills/sailing', group: 'world', page: () => <Harbour /> },
-  { id: 'fair', name: 'Fairground', icon: 'items/fair_ticket', group: 'world', page: () => <Fair key={app.arg} /> },
-  { id: 'raids', name: 'Raids', icon: 'raids/horn', group: 'world', page: () => <Raids key={app.arg} /> },
-  { id: 'arena', name: 'Pet Ring', icon: 'arena/ribbon', group: 'world', page: () => <Arena key={app.arg} /> },
-  { id: 'guilds', name: 'Guild Hall', icon: 'items/guild_seal', group: 'world', page: () => <Guilds key={app.arg} /> },
-  { id: 'shops', name: 'Shops', icon: 'items/gold', group: 'world', page: () => <Shops key={app.arg} /> },
-  { id: 'sky', name: 'The Sky', icon: 'items/star_fragment', group: 'world', page: () => <Sky key={app.arg} /> },
-  { id: 'almanac', name: 'Almanac', icon: 'almanac/longest_day', group: 'world', page: () => <Almanac /> },
-  { id: 'achievements', name: 'Achievements', icon: 'items/talent_star', group: 'record', page: () => <Achievements /> },
-  { id: 'collections', name: 'Collections', icon: 'items/tome_of_storms', group: 'record', page: () => <Collections key={app.arg} /> },
-  { id: 'bestiary', name: 'Bestiary', icon: 'items/tome_of_wards', group: 'record', page: () => <Bestiary /> },
-  { id: 'lamp', name: 'The Lamp', icon: 'items/last_lantern', group: 'you', page: () => shell.lamp!(), on: () => !!shell.lamp },
-  { id: 'options', name: 'Settings', icon: 'items/ancient_cog', group: 'record', page: () => <Options /> },
+/** The pages by what they are for. This order is the order everywhere: on the menu, down the side, and across the top of each page. */
+const KIN: [string, string, string[]][] = [
+  ['go', 'Playing', ['home', 'skills']],
+  ['hunt', 'Fighting', ['combat', 'dungeons', 'raids', 'hunt', 'bestiary']],
+  ['bag', 'What you own', ['inventory', 'equipment', 'bank', 'table', 'shops']],
+  ['hero', 'Your hero', ['character', 'path', 'pets', 'arena', 'door']],
+  ['book', 'Journal', ['quests', 'season', 'achievements', 'collections', 'almanac']],
+  ['world', 'The world', ['world', 'kingdoms', 'harbour', 'guilds', 'fair', 'sky']],
+  ['friends', 'With other people', ['clan', 'races', 'event', 'scores']],
+  ['game', 'The game', ['options', 'lamp']],
+]
+export const NAV: { id: string; name: string; /** when there is only room for a word */ short?: string; icon: string; page: () => VNode; on?: () => boolean }[] = [
+  { id: 'home', name: 'Home', icon: 'nav/home', page: () => <Home /> },
+  { id: 'skills', name: 'Skills', icon: 'nav/skills', page: () => <Skills /> },
+  { id: 'combat', name: 'Combat', icon: 'nav/combat', page: () => <Combat key={['spells', 'prayers', 'bosses'].includes(app.arg) ? app.arg : 'fight'} /> },
+  { id: 'quests', name: 'Quests', icon: 'nav/quests', page: () => <Quests /> },
+  { id: 'season', name: 'Tasks', icon: 'nav/season', page: () => <Season /> },
+  { id: 'inventory', name: 'Satchel', icon: 'nav/inventory', page: () => <Satchel /> },
+  { id: 'equipment', name: 'Equipment', icon: 'nav/equipment', page: () => <Equipment /> },
+  { id: 'bank', name: 'Bank', icon: 'nav/bank', page: () => <Bank /> },
+  { id: 'table', name: 'Enchanter’s Table', short: 'Table', icon: 'nav/table', page: () => <Table /> },
+  { id: 'pets', name: 'Pets', icon: 'nav/pets', page: () => <Pets /> },
+  { id: 'character', name: 'Character', short: 'Hero', icon: 'nav/character', page: () => <Character key={app.arg} /> },
+  { id: 'path', name: 'Hero Path', short: 'Path', icon: 'nav/path', page: () => <HeroPath key={app.arg} /> },
+  { id: 'door', name: 'Front Door', short: 'Door', icon: 'nav/door', page: () => <Door /> },
+  { id: 'clan', name: 'Clan', icon: 'nav/clan', page: () => <Clan key={app.arg} />, on: togetherOn },
+  { id: 'races', name: 'Friend Races', short: 'Races', icon: 'nav/races', page: () => <Races />, on: togetherOn },
+  { id: 'event', name: 'World Event', short: 'Event', icon: 'nav/event', page: () => <WorldEvent />, on: togetherOn },
+  { id: 'scores', name: 'Hi Scores', icon: 'nav/scores', page: () => <Scores key={app.arg} />, on: scoresOn },
+  { id: 'world', name: 'World', icon: 'nav/world', page: () => <World /> },
+  { id: 'kingdoms', name: 'Kingdoms', icon: 'nav/kingdoms', page: () => <Kingdoms key={app.arg} /> },
+  { id: 'dungeons', name: 'Dungeons', icon: 'nav/dungeons', page: () => <Dungeons key={app.arg} /> },
+  { id: 'hunt', name: 'Great Hunt', short: 'Hunt', icon: 'nav/hunt', page: () => <Hunt /> },
+  { id: 'harbour', name: 'Harbour', icon: 'nav/harbour', page: () => <Harbour /> },
+  { id: 'fair', name: 'Fairground', short: 'Fair', icon: 'nav/fair', page: () => <Fair key={app.arg} /> },
+  { id: 'raids', name: 'Raids', icon: 'nav/raids', page: () => <Raids key={app.arg} /> },
+  { id: 'arena', name: 'Pet Ring', icon: 'nav/arena', page: () => <Arena key={app.arg} /> },
+  { id: 'guilds', name: 'Guild Hall', short: 'Guilds', icon: 'nav/guilds', page: () => <Guilds key={app.arg} /> },
+  { id: 'shops', name: 'Shops', icon: 'nav/shops', page: () => <Shops key={app.arg} /> },
+  { id: 'sky', name: 'The Sky', short: 'Sky', icon: 'nav/sky', page: () => <Sky key={app.arg} /> },
+  { id: 'almanac', name: 'Almanac', icon: 'nav/almanac', page: () => <Almanac /> },
+  { id: 'achievements', name: 'Achievements', short: 'Awards', icon: 'nav/achievements', page: () => <Achievements /> },
+  { id: 'collections', name: 'Collections', icon: 'nav/collections', page: () => <Collections key={app.arg} /> },
+  { id: 'bestiary', name: 'Bestiary', icon: 'nav/bestiary', page: () => <Bestiary /> },
+  { id: 'lamp', name: 'The Lamp', short: 'Lamp', icon: 'nav/lamp', page: () => shell.lamp!(), on: () => !!shell.lamp },
+  { id: 'options', name: 'Settings', icon: 'nav/options', page: () => <Options /> },
 ]
 /** the pages this copy of the game has */
 const pages = () => NAV.filter((n) => !n.on || n.on())
@@ -100,7 +109,8 @@ setPages(pages)
 book.name = (id) => pages().find((n) => n.id === id)
 /** the ones on the menus: all of them, except for somebody new */
 const shown = () => pages().filter((n) => pageOpen(app.g, n.id))
-const groups = () => GROUPS.filter(([k]) => shown().some((n) => n.group === k))
+const family = (ids: string[]) => { const all = shown(); return ids.map((id) => all.find((n) => n.id === id)!).filter(Boolean) }
+const groups = () => KIN.map(([k, t, ids]) => [k, t, family(ids)] as const).filter(([, , x]) => x.length)
 const isNew = (id: string) => app.g.s.guide.fresh.includes(id)
 /** something waiting, or a page nobody has looked at yet */
 const Dot = ({ id }: { id: string }) => (badge(id) > 0 ? <b class="dot">{badge(id)}</b> : isNew(id) ? <b class="dot new">New</b> : null)
@@ -164,7 +174,7 @@ function QueueSheet() {
 }
 function More() {
   useGame()
-  return <Sheet title="Starmend" icon="items/last_lantern">{groups().map(([k, t]) => <div key={k}><h3>{t}</h3><div class="tiles">{shown().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={48} /><span>{n.name}</span><Dot id={n.id} /></button>)}</div></div>)}<ToCome what="pages" /></Sheet>
+  return <Sheet title="Where to?" icon="nav/world">{groups().map(([k, t, x]) => <div key={k}><h3 class="rule">{t}</h3><div class="tiles">{x.map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={46} /><span>{n.name}</span><Dot id={n.id} /></button>)}</div></div>)}<ToCome what="pages" /></Sheet>
 }
 const SkillRow = ({ k }: { k: SkillId }) => { const p = progress(app.g.s.xp[k]); const t = app.g.s.task; const on = t?.kind === 'skill' && ACTIVITY[t.id].skill === k; return <button type="button" class={`sk ${app.page === 'skill' && app.arg === k ? 'on' : ''} ${on ? 'busy' : ''}`} onClick={() => go('skill', k)}><Art k={`skills/${k}`} s={26} /><span>{SKILL[k].name}</span><b>{p.level}</b></button> }
 
@@ -172,11 +182,11 @@ function Side() {
   const g = app.g
   return (
     <nav class="side" aria-label="Main">
-      <button type="button" class="logo" onClick={() => go('home')}>Starmend<span>The Forgotten Kingdoms</span></button>
+      <button type="button" class="logo" onClick={() => go('home')}><Art k="brand/logo" s={212} alt="Starmend: The Forgotten Kingdoms" /></button>
       <button type="button" class="me" onClick={() => go('character')}><Portrait s={46} /><span><b>{g.s.name}</b><small>Total {fmt(g.total())} · Combat {g.combatLevel()}</small><Gold n={g.s.gold} s={16} /></span></button>
       <button type="button" class="finder" onClick={openFinder}><Icon n="search" s={18} /><span>Find anything</span><kbd>/</kbd></button>
       <div class="links">
-        {groups().map(([k, t]) => <div key={k}>{k !== 'you' && <h3>{t}</h3>}{shown().filter((n) => n.group === k).map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span><Dot id={n.id} /></button>)}</div>)}
+        {groups().map(([k, t, x]) => <div key={k}>{k !== 'go' && <h3>{t}</h3>}{x.map((n) => <button type="button" key={n.id} class={app.page === n.id ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={26} /><span>{n.name}</span><Dot id={n.id} /></button>)}</div>)}
         <h3>Combat</h3>{([...COMBAT_IDS, 'slayer'] as SkillId[]).map((k) => skillOpen(app.g, k) && <SkillRow k={k} key={k} />)}
         <h3>Gathering</h3>{GATHERING.filter((k) => skillOpen(app.g, k)).map((k) => <SkillRow k={k} key={k} />)}
         <h3>Making</h3>{ARTISAN.filter((k) => skillOpen(app.g, k)).map((k) => <SkillRow k={k} key={k} />)}
@@ -188,10 +198,21 @@ function Top() {
   const g = app.g
   return (
     <div class="top">
-      <button type="button" class="who" onClick={() => go('character')}><Portrait s={38} /><span><b>{g.s.name}</b><small>Total level {fmt(g.total())}</small></span></button>
+      <button type="button" class="who" onClick={() => go('character')}><Portrait s={50} /><span><b>{g.s.name}</b><small>Total level {fmt(g.total())}</small></span></button>
       <span class="row"><Btn kind="icon" title="Find anything" onClick={openFinder}><Icon n="search" /></Btn><button type="button" class="purse" onClick={() => go('shops')}><Gold n={g.s.gold} s={20} /></button></span>
     </div>
   )
+}
+/** across the top of a page: the pages that go with it. On a skill's page, the skills that go with it. */
+function Kin() {
+  const g = app.g, row = useRef<HTMLDivElement>(null)
+  useEffect(() => { const r = row.current, b = r?.querySelector<HTMLElement>('.on'); if (r && b) r.scrollLeft = b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2 }, [app.page, app.arg])
+  if (app.page === 'skill') {
+    const k = app.arg as SkillId, all = ([[...COMBAT_IDS, 'slayer'], GATHERING, ARTISAN] as SkillId[][]).find((x) => x.includes(k))?.filter((x) => skillOpen(g, x)) ?? []
+    return all.length > 1 ? <nav class="kin slim" aria-label="Skills like this one" ref={row}>{all.map((x) => <button type="button" key={x} class={x === k ? 'on' : ''} title={SKILL[x].name} aria-label={SKILL[x].name} onClick={() => go('skill', x)}><Art k={`skills/${x}`} s={36} /><b class="lv">{progress(g.s.xp[x]).level}</b></button>)}</nav> : null
+  }
+  const at = app.page === 'region' ? 'world' : app.page, x = family(KIN.find(([k, , ids]) => k !== 'go' && ids.includes(at))?.[2] ?? [])
+  return x.length > 1 ? <nav class="kin" aria-label="Pages like this one" ref={row}>{x.map((n) => <button type="button" key={n.id} class={n.id === at ? 'on' : ''} aria-label={n.name} aria-current={n.id === at ? 'page' : undefined} onClick={() => go(n.id)}><Art k={n.icon} s={34} /><span>{n.short ?? n.name}</span><Dot id={n.id} /></button>)}</nav> : null
 }
 /** one page failing must not take the game with it: the clock, the save and the other pages carry on */
 class Safe extends Component<{ children: ComponentChildren }, { bad: boolean }> {
@@ -220,12 +241,12 @@ export function App() {
       <div class="stage">
         <Top />
         <Guide />
-        <main id="main" key="main"><Safe key={`${app.page}/${app.arg}`}>{page()}</Safe></main>
+        <main id="main" key="main"><Kin /><Safe key={`${app.page}/${app.arg}`}>{page()}</Safe></main>
         <Knocking />
         <Now />
         <nav class="bottom" aria-label="Main">
-          {NAV.filter((n) => BOTTOM.includes(n.id)).map((n) => <button type="button" key={n.id} class={app.page === n.id || (n.id === 'skills' && app.page === 'skill') ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={32} /><span>{n.name}</span></button>)}
-          <button type="button" class={inTab ? '' : 'on'} onClick={() => open(() => <More />)}><Art k="items/treasure_map_2" s={32} /><span>More</span>{shown().some((n) => !BOTTOM.includes(n.id) && (badge(n.id) > 0 || isNew(n.id))) && <b class="dot" />}</button>
+          {NAV.filter((n) => BOTTOM.includes(n.id)).map((n) => <button type="button" key={n.id} class={app.page === n.id || (n.id === 'skills' && app.page === 'skill') ? 'on' : ''} onClick={() => go(n.id)}><Art k={n.icon} s={34} /><span>{n.name}</span></button>)}
+          <button type="button" class={inTab ? '' : 'on'} onClick={() => open(() => <More />)}><Art k="nav/more" s={34} /><span>More</span>{shown().some((n) => !BOTTOM.includes(n.id) && (badge(n.id) > 0 || isNew(n.id))) && <b class="dot" />}</button>
         </nav>
       </div>
       {app.sheet?.()}

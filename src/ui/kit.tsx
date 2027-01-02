@@ -24,7 +24,7 @@ export const Art = memo(function Art({ k, s = 48, cls = '', alt }: { k: string; 
     const i = at % (GRID * GRID), x = i % GRID, y = Math.floor(i / GRID)
     return <i {...label} class={`art ${cls}`} style={{ width: size, height: size, backgroundImage: `url(art/${art.sheets[Math.floor(at / (GRID * GRID))]})`, backgroundSize: `${GRID * 100}%`, backgroundPosition: `${(x / (GRID - 1)) * 100}% ${(y / (GRID - 1)) * 100}%` }} />
   }
-  if (BIG[k]) return <img class={`art ${cls}`} src={`art/${k}.webp`} alt={alt ?? ''} loading="lazy" decoding="async" style={{ width: size, height: size }} draggable={false} />
+  if (BIG[k]) return <img class={`art ${cls}`} src={`art/${k}.webp`} alt={alt ?? ''} loading={k.startsWith('brand/') ? 'eager' : 'lazy'} decoding="async" style={{ width: size, height: size }} draggable={false} />
   return <i {...label} class={`art blank ${cls}`} style={{ width: size, height: size }} />
 })
 export const artUrl = (k: string) => (BIG[k] ? `url(art/${k}.webp)` : 'none')
@@ -54,6 +54,12 @@ export const Btn = ({ children, onClick, kind = '', off, title, id }: { children
 export const Panel = ({ title, right, children, cls = '', id }: { title?: ComponentChildren; right?: ComponentChildren; children: ComponentChildren; cls?: string; id?: string }) => (
   <section class={`panel ${cls}`} id={id}>{title && <header><h2>{title}</h2>{right && <div class="right">{right}</div>}</header>}{children}</section>
 )
+/** a part of a page under a name plate, for lists of cards that need no box round them */
+export const Section = ({ title, icon, right, children, cls = '' }: { title: ComponentChildren; icon?: string; right?: ComponentChildren; children: ComponentChildren; cls?: string }) => (
+  <section class={`sect ${cls}`}><header class="ribbon">{icon && <Art k={icon} s={34} />}<h2>{title}</h2>{right}</header>{children}</section>
+)
+/** something, in front of the place it belongs to */
+export const Vignette = ({ region, k, w = 104, h = 82, s = 74 }: { region: string; k: string; w?: number; h?: number; s?: number }) => <span class="vign" style={{ width: `${w}px`, height: `${h}px`, backgroundImage: artUrl(region.includes('/') ? region : `regions/${region}`) }}><Art k={k} s={s} /></span>
 export function Tabs<T extends string>({ items, value, set }: { items: [T, ComponentChildren, (number | boolean)?][]; value: T; set: (v: T) => void }) {
   const row = useRef<HTMLDivElement>(null)
   // on a phone the chosen tab can start beyond the edge
