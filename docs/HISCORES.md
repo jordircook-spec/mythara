@@ -1,6 +1,6 @@
 # Hi Scores, clans, races, world events and private codes
 
-Every player who picks a name gets a place on every board: overall, this week, each of the 39 skills, ten boards for deeds such as bosses beaten and quests finished, and a board for each of the hard ways to play. Friends can follow each other.
+Every player who picks a name gets a place on every board: overall, this week, each of the 39 skills, ten boards for deeds such as bosses beaten and quests finished, and a board for each of the hard ways to play. The Eternal Trials have a board of their own that starts again every Monday, and keeps last week's so that places can be paid for. Friends can follow each other.
 
 With the second file in place there is also:
 
@@ -36,6 +36,7 @@ A free project goes to sleep after about a week with no players. Supabase sends 
 - A hero proves who they are with a long random key kept in their save. The database keeps only a fingerprint of it.
 - Nobody can gain more experience than there was time for: the limit is about twice what the best hero in the game can learn in an hour, measured by the database's own clock.
 - The work done for a clan, a race or an event is what the database sees change between two visits, and no more than there was time for. What was done before joining does not count.
+- A floor of the Eternal Trials only counts for the week it was climbed in, is never past the hundredth, and needs about as many fights won as there are floors under it.
 - A score never goes down, and on equal scores the first to get there stays ahead.
 - This is a game that runs on the player's own device, so a determined cheat could still send a score that is only *slightly* too good. To take somebody off the boards, open **Table Editor**, `hs_heroes`, and set `hidden` to true.
 

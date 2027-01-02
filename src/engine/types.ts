@@ -296,6 +296,8 @@ export interface Dungeon {
   endless?: boolean
   /** the weekly great beast, at ranks without end */
   hunt?: boolean
+  /** the tower of a hundred floors */
+  trials?: boolean
   /** the clan's weekly giant, as strong as whoever is fighting it, over and over */
   giant?: boolean
 }

@@ -30,8 +30,14 @@ export const place = (n: number) => { const t = n % 100, o = n % 10; return `${f
 function Mark({ b, score, tie }: { b: string; score: number; tie: number }) {
   if (b === 'overall' || b in HARD) return <span class="mark"><b>{fmt(score)}</b><small>{fmt(tie)} XP</small></span>
   if (isSkill(b)) return <span class="mark"><b>{seen(score)}</b><small>{fmt(score)} XP</small></span>
+  if (b === 'climb' || b === 'lastclimb') return <span class="mark"><small>Floor</small><b>{score}</b></span>
   return <span class="mark"><b>{fmt(score)}</b><small>{DEED[b]?.unit ?? 'XP'}</small></span>
 }
+/** places on a board: the first three on a podium, and everybody else under it */
+export const Standing = ({ rows, from, board }: { rows: O.Place[]; from: number; board: string }) => <>
+  {from === 1 && rows.length >= 3 && <div class="podium">{[rows[1], rows[0], rows[2]].map((r) => <button type="button" key={r.name} class={`p${r.rank}${r.you ? ' you' : ''}`} onClick={() => open(() => <Rival name={r.name} />)}><Portrait s={r.rank === 1 ? 84 : 66} of={r} /><Art k={`season/cup_${r.rank}`} s={r.rank === 1 ? 54 : 44} /><strong>{r.name} <RuleMarks rules={readRules(r.look.rules ?? '')} fell={r.look.fell} s={18} /></strong>{board === 'one' && r.look.fell ? <em>Fell to {r.look.fell}</em> : r.look.title ? <em>{r.look.title}</em> : null}<Mark b={board} score={r.score} tie={r.tie} /></button>)}</div>}
+  <ol class="board">{(from === 1 && rows.length >= 3 ? rows.slice(3) : rows).map((r) => <li key={r.name}><button type="button" class={r.you ? 'you' : ''} onClick={() => open(() => <Rival name={r.name} />)}><b class={`rk r${r.rank}`}>{full(r.rank)}</b><Portrait s={40} of={r} /><span><strong>{r.name} <RuleMarks rules={readRules(r.look.rules ?? '')} fell={r.look.fell} s={20} /></strong>{board === 'one' && r.look.fell ? <small>Fell to {r.look.fell}</small> : r.look.title ? <small>{r.look.title}</small> : null}</span><Mark b={board} score={r.score} tie={r.tie} /></button></li>)}</ol>
+</>
 /** how far off the next hero is, in words */
 const gap = (b: string, mine: { score: number; tie: number }, a: { score: number; tie: number }) => {
   if (b === 'overall' || b in HARD) return a.score > mine.score ? `${full(a.score - mine.score)} ${a.score - mine.score === 1 ? 'level' : 'levels'}` : `${fmt(Math.max(1, a.tie - mine.tie))} XP`
@@ -91,8 +97,7 @@ export function Scores() {
         : tab === 'friends' && !me?.friends.length ? <Empty icon="season/cup_2">Nobody here yet but you. Find somebody by name and follow them, and you can race.</Empty>
         : !rows.length ? <Empty icon="season/cup_1">{from > 1 ? 'That is everybody.' : 'Nobody is on this board yet. First place is empty.'}</Empty>
         : <div class={now ? '' : 'stale'}>
-            {from === 1 && rows.length >= 3 && <div class="podium">{[rows[1], rows[0], rows[2]].map((r) => <button type="button" key={r.name} class={`p${r.rank}${r.you ? ' you' : ''}`} onClick={() => open(() => <Rival name={r.name} />)}><Portrait s={r.rank === 1 ? 84 : 66} of={r} /><Art k={`season/cup_${r.rank}`} s={r.rank === 1 ? 54 : 44} /><strong>{r.name} <RuleMarks rules={readRules(r.look.rules ?? '')} fell={r.look.fell} s={18} /></strong>{board === 'one' && r.look.fell ? <em>Fell to {r.look.fell}</em> : r.look.title ? <em>{r.look.title}</em> : null}<Mark b={board} score={r.score} tie={r.tie} /></button>)}</div>}
-            <ol class="board">{(from === 1 && rows.length >= 3 ? rows.slice(3) : rows).map((r) => <li key={r.name}><button type="button" class={r.you ? 'you' : ''} onClick={() => open(() => <Rival name={r.name} />)}><b class={`rk r${r.rank}`}>{full(r.rank)}</b><Portrait s={40} of={r} /><span><strong>{r.name} <RuleMarks rules={readRules(r.look.rules ?? '')} fell={r.look.fell} s={20} /></strong>{board === 'one' && r.look.fell ? <small>Fell to {r.look.fell}</small> : r.look.title ? <small>{r.look.title}</small> : null}</span><Mark b={board} score={r.score} tie={r.tie} /></button></li>)}</ol>
+            <Standing rows={rows} from={from} board={board} />
           </div>}
       {tab !== 'friends' && b && b.all > 50 && <div class="row centre pager"><Btn off={from === 1} onClick={() => setFrom(1)}>Top</Btn><Btn off={from === 1} onClick={() => setFrom(Math.max(1, from - 50))}>Up 50</Btn><Btn off={from + 50 > b.all} onClick={() => setFrom(from + 50)}>Down 50</Btn></div>}
       <Find />

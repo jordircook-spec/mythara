@@ -7,6 +7,7 @@ import { CAPES } from './capes'
 import { LEGEND } from './legends'
 import { COLLARS, CUPS, FIGHTING, fightingOf, LENT, NATURES } from './arena'
 import { BADGES, EVENTS, GIANTS, HALL } from './clans'
+import { GALLERIES, HOUSE_RULES, KEEPERS, LOST } from './trials'
 import { ITEMS } from './items'
 import { PARTS, VOYAGES } from './harbour'
 import { ALMANAC, HUNT_LIFE, KINGDOMS, PAGES } from './road'
@@ -16,6 +17,7 @@ import { OPENABLES } from './loot'
 import { PRAYERS, SPELLS } from './magic'
 import { RULES, STARLESS } from './rules'
 import { HOMES, SONGS, VISITORS } from './visitors'
+import { heroArt, OUTFITS, skinOf } from './outfits'
 import { ACHIEVEMENTS, FRAMES, PETS, PET, ROOMS, TALENTS, TALENT, TRACK } from './meta'
 import { MONSTER, MONSTERS } from './monsters'
 import { QUEST, QUESTS } from './quests'
@@ -83,6 +85,9 @@ for (const v of VOYAGES) {
 }
 for (const p of PARTS) for (const t of p.tiers) for (const [i] of t.cost) add(USES, i, { text: `Ship: ${t.name}`, icon: p.icon, go: ['harbour'] })
 for (const i of Object.values(ITEMS)) if (i.sigil) add(USES, i.id, { text: 'Press into the Enchanter’s Table', icon: i.icon, go: ['table'] })
+for (const [i, x] of GALLERIES.entries()) add(SOURCES, x.prize, { text: `The Eternal Trials, floor ${(i + 1) * 10}: ${MONSTER[x.keeper].name}`, icon: MONSTER[x.keeper].art, go: ['trials'] })
+add(SOURCES, 'brass_peg', { text: 'Climbing the Eternal Trials', icon: 'nav/trials', go: ['trials'] })
+add(USES, 'brass_peg', { text: 'Lost Property, in the Eternal Trials', icon: 'nav/trials', go: ['trials', 'lost'] })
 add(SOURCES, 'slayer_mark', { text: 'Finishing slayer contracts', icon: 'skills/slayer', go: ['skill', 'slayer'] })
 for (const s of ['compost', 'rich_compost']) add(USES, s, { text: 'Spread on a plot', icon: ITEMS[s].icon, go: ['skill', 'farming'] })
 
@@ -103,6 +108,9 @@ export function validate(): string[] {
   for (const r of [...RULES, STARLESS]) if (!FRAMES[r.frame]) bad.push(`rule ${r.id}: no frame`)
   for (const r of HALL) { if (!r.gold && !Object.keys(ITEMS).some((i) => r.takes(i))) bad.push(`${r.id}: nothing to build it with`); for (const m in r.mods) if (!MOD_KEYS.has(m)) bad.push(`${r.id}: no bonus called ${m}`) }
   for (const m of GIANTS) { if (!REGION[m.region]) bad.push(`${m.id}: no region ${m.region}`); for (const d of m.drops) if (!ITEMS[d.item]) bad.push(`${m.id}: drops nothing called ${d.item}`) }
+  for (const x of GALLERIES) { if (!MONSTER[x.keeper] || !ITEMS[x.prize] || !HOUSE_RULES[x.rule]) bad.push(`gallery ${x.id}: something is missing`); for (const m of x.foes) if (!MONSTER[m]) bad.push(`gallery ${x.id}: no monster ${m}`) }
+  for (const m of KEEPERS) { for (const d of m.drops) if (!ITEMS[d.item]) bad.push(`${m.id}: drops nothing called ${d.item}`); for (const a of m.abilities ?? []) if (!a.every && !a.below) bad.push(`${m.id}: ability ${a.id} is never used`) }
+  for (const l of LOST) if (l.kind === 'frame' && !FRAMES[l.id]) bad.push(`lost property: no frame ${l.id}`)
   for (const e of EVENTS) if (!REGION[e.region]) bad.push(`${e.name}: no region ${e.region}`)
   const item = (id: string, at: string) => { if (!ITEMS[id]) bad.push(`${at}: no item "${id}"`) }
   const mods = (m: Mods | undefined, at: string) => { for (const k in m) { if (!MOD_KEYS.has(k)) bad.push(`${at}: unknown bonus "${k}"`); if (!Number.isFinite(m[k])) bad.push(`${at}: ${k} is not a number`) } }
@@ -219,6 +227,10 @@ export function artKeys(): string[] {
   for (const s of SONGS) k.add(s.icon)
   for (const x of ['arena/ribbon', 'arena/treat', 'halls/ring', 'halls/door']) k.add(x)
   for (const r of RAIDS) k.add(r.art)
+  k.add('trials/tower')
+  for (const x of GALLERIES) { k.add(`trials/${x.id}`); k.add(MONSTER[x.keeper].art) }
+  for (const x of LOST) k.add(x.icon)
+  for (const x of OUTFITS) k.add(heroArt(skinOf(x.id)))
   for (const x of Object.keys(TURN_KINDS)) k.add(`raids/${x}`)
   for (const x of ['raids/horn', 'raids/swat', 'raids/up', 'halls/raid', 'halls/war', 'wars/gather', 'wars/make', 'wars/fight', 'wars/cup_1', 'wars/cup_2', 'wars/spoon']) k.add(x)
   for (const c of COMPANIONS) k.add(c.art)

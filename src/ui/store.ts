@@ -79,7 +79,7 @@ export function useGame(): Game {
 /** what the music should feel like on a page */
 function moodOf(page: string, arg: string) {
   if (page === 'combat') return 'battle'
-  if (page === 'dungeons' || page === 'hunt' || (page === 'clan' && arg === 'boss')) return 'deep'
+  if (page === 'dungeons' || page === 'hunt' || page === 'trials' || (page === 'clan' && arg === 'boss')) return 'deep'
   if (page === 'world' || page === 'region' || page === 'quests' || page === 'harbour' || page === 'kingdoms') return 'road'
   if (page === 'skill') return (GATHERING as string[]).includes(arg) ? 'wilds' : (ARTISAN as string[]).includes(arg) ? 'forge' : 'battle'
   return 'hearth'
@@ -189,6 +189,7 @@ function hear(e: GameEvent) {
       setTimeout(() => { app.floaters = app.floaters.filter((x) => x !== f) }, 1300)
       break
     }
+    case 'again': { if (app.page !== 'combat') break; const f: Floater = { id: uid++, on: 'foe', n: 0, kind: 'special', x: 46, text: 'Again!' }; play('special'); app.floaters = [...app.floaters.slice(-9), f]; setTimeout(() => { app.floaters = app.floaters.filter((x) => x !== f) }, 1300); break }
     case 'path': {
       const p = PATH[e.id], m = p.moves.find((x) => x.level === e.level), st = p.steps.find((x) => x.level === e.level)
       play(m || st ? 'mastery' : 'level')

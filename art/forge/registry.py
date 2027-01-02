@@ -16,6 +16,7 @@ from . import wardrobe as W_
 from . import musters as U_
 from . import below as D_
 from . import look as K_
+from . import tower as T_
 from . import scapes as V_
 
 DIAG = (0, math.radians(45), 0)
@@ -273,6 +274,8 @@ def scenes():
     J.update(U_.scenes())
     D_.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
     J.update(D_.scenes())
+    T_.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
+    J.update(T_.scenes())
     J.update(V_.scenes())
     J['brand/logo'] = V_.logo
     K_.icons(lambda k, fn, **kw: J.__setitem__(k, icon(fn, **kw)))
@@ -289,8 +292,8 @@ def scenes():
         J['people/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=640, out=512)
     for k, s in M_.titans().items():
         J['monsters/' + k] = figure(s['fn'], s['turn'], s['tilt'], bloom=.75)
-    for k, s in {**U_.bosses(), **D_.bosses()}.items():
+    for k, s in {**U_.bosses(), **D_.bosses(), **T_.bosses()}.items():
         J['monsters/' + k] = figure(s['fn'], s['turn'], s['tilt'], bloom=.75)
-    for k, s in {**B.pets(), **Z.pets(), **M_.pets(), **M_.spirits(), **C_.pets(), **D_.pets()}.items():
+    for k, s in {**B.pets(), **Z.pets(), **M_.pets(), **M_.spirits(), **C_.pets(), **D_.pets(), **T_.pets()}.items():
         J['pets/' + k] = figure(s['fn'], s['turn'], s['tilt'], size=400, out=288)
     return J

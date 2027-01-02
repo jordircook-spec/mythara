@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const [, , saves, arg = '.'] = process.argv, OUT = 'docs/readme', b = await chromium.launch()
 const c0 = { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2 }, jpg = { type: 'jpeg', quality: 84 }
 if (saves === 'from') {
-  const TAKEN = { '13-clan': 'clan-6-half', '14-giant': 'clan-9-giant', '15-event': 'event-1', '16-race': 'race-3-running', '17-door': 'visit-thief', '18-ring': 'bout-start', '19-team': 'ring-team', '20-rules': 'heroes-begin', '21-path': 'path-phone-choose', '23-raid': 'raid-phone-stage', '24-war': 'war-phone-3-war', '26-ask': 'ask', '27-letter': 'letter' }
+  const TAKEN = { '13-clan': 'clan-6-half', '14-giant': 'clan-9-giant', '15-event': 'event-1', '16-race': 'race-3-running', '17-door': 'visit-thief', '18-ring': 'bout-start', '19-team': 'ring-team', '20-rules': 'heroes-begin', '21-path': 'path-phone-choose', '23-raid': 'raid-phone-stage', '24-war': 'war-phone-3-war', '26-ask': 'ask', '27-letter': 'letter', '30-tower': 'trials-tower', '31-gallery': 'trials-keeper', '32-keeper': 'trials-fight', '33-lost': 'trials-lost' }
   const p = await (await b.newContext(c0)).newPage()
   for (const [to, from] of Object.entries(TAKEN)) {
     const f = `${arg}/${from}.png`; if (!existsSync(f)) { console.log('no', f); continue }

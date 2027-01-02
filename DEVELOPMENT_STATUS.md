@@ -6,14 +6,14 @@ Release 1. Counts come from `npm run validate`.
 | --- | --- | --- |
 | Skills | 39, each to level 200 | 42 |
 | Activities | 737 | |
-| Items | 923 | |
+| Items | 934 | |
 | Monsters | 99 | 150 |
-| Bosses | 23, and 4 clan giants | 20 |
+| Bosses | 23, 4 clan giants and 10 Keepers | 20 |
 | Quests | 188, 19 of them down the well | 100 |
 | Spells | 38 | 60 |
 | Prayers | 15 | |
 | Regions | 20, two of them under the ground | 15 |
-| Dungeons | 14, and the Endless Stair | |
+| Dungeons | 14, the Endless Stair and the Eternal Trials | |
 | Expeditions | 15 | |
 | Kingdoms to raise | 9, with 81 great works | |
 | Fairground games | 8 | |
@@ -21,13 +21,13 @@ Release 1. Counts come from `npm run validate`.
 | Guilds | 4 | |
 | Festivals | 12, one a month | |
 | Shops | 28 | |
-| Achievements | 326 | several hundred |
-| Pets | 52, and 3 lent by the ring | |
+| Achievements | 335 | several hundred |
+| Pets | 53, and 3 lent by the ring | |
 | Visitors | 12, each with a keepsake | |
 | Pet Ring | 24 rivals, 6 cups, 8 collars | |
 | Hard rules | 3, to mix as you like | |
 | Hero paths | 6, with 18 moves and 50 levels each | |
-| Outfits | 25, beside the 12 heroes | |
+| Outfits | 27, beside the 12 heroes | |
 | Raids | 4, with 24 pieces of gear and five stars of difficulty | |
 | House rooms | 10 | |
 | Constellations | 12, with 110 stars | |
@@ -50,6 +50,7 @@ Release 1. Counts come from `npm run validate`.
 - **Long term.** Collection log, rare drop log, boss log, relics, bestiary, achievements and titles, pets that grow, house, talents, daily and weekly tasks, seasons that reset nothing else.
 - **Kingdoms.** Nine to raise, nine great works each. Each work asks for things from all over the game, and each kingdom finished gives a lasting bonus, a title and a view.
 - **The Great Hunt.** One beast a week, with quirks of its own, and a rank that climbs for as long as you keep beating it. Trophies add up for good.
+- **The Eternal Trials.** A hundred floors in ten galleries, from combat level 45. Each gallery has a house rule that changes the fight, and the roof has two at once. Every tenth floor has a Keeper met nowhere else, who gives one piece of equipment the first time, and gold, a casket and pegs once a week. Any gallery that has been reached can be begun again, falling costs nothing, and it carries on with the game closed. Measured with the real engine: a hero at combat 57 gets to about 35, somebody with every skill at 99 and the best gear to about 79, and only level 200 has reached the top. Each week has a favour that is the same for everybody, and a world ranking that starts empty on Monday and is kept by the database, which refuses floors nobody of that level could fight on. Pegs buy frames, banners and titles, and nothing that makes anybody stronger.
 - **The Fairground.** Eight games played by hand, medals to win, and a stall that takes tickets. The first three goes a day at each tent pay.
 - **The Harbour.** A ship with four parts to improve, ten voyages, and keepsakes to bring home.
 - **Guilds, the Long Table, the Almanac.** Jobs that change, guests who come for supper, gear sockets with sigils, and a festival every month.
@@ -61,7 +62,7 @@ Release 1. Counts come from `npm run validate`.
 - **The Pet Ring.** Teams of three, one turn at a time, six natures that are strong or weak against each other, two tricks for every pet. Pets are the same ones that help with skills, and their level is the same level. Ribbons are only won, and only buy collars and treats. Friends' teams are kept by the Hi Scores database.
 - **More than one hero.** Up to four on a device, each with a save of their own. A new one can take on One Life, Self-Made and Fierce World, which have Hi Scores of their own. A One Life cannot be lost while the game is closed, and putting back an older save does not bring it back.
 - **Hero paths.** Six, changed at any time but in a fight, and each remembers its own level. Fighting teaches them. A path gives three moves, used by themselves or by hand, a little of what it is good at with every level, and one of four parts to play: guard, striker, mender or helper. Measured at level 95 with the path finished, against ordinary creatures, a path adds between 8% and 41% to the damage done, and the ones that add least save the most food.
-- **Outfits.** Twelve come from hero paths and thirteen from things done elsewhere: a hundred and twenty harvests, a lost One Life, a night's work with the game closed. They change the picture and no number.
+- **Outfits.** Twelve come from hero paths and fifteen from things done elsewhere: a hundred and twenty harvests, a lost One Life, a night's work with the game closed. They change the picture and no number.
 - **Raids.** Four heroes, one giant, and rounds in which everybody chooses at once. The boss shows what is coming, and every blow has an answer that somebody in the four can give. Alone, three of eight villagers come along and choose for themselves. With friends, a room in the database has a code of four letters and keeps every choice; the fight itself is worked out by each phone from the same choices, so all of them see the same thing. A hero whose player has gone carries on by itself after 35 seconds, and any fight can be left to play itself.
 - **Clan wars.** Two clans for seven days on three fronts. Points come from the work the database already counts for the clan's tasks, are averaged over the members who turned up, and count for a quarter past a thousand a day on one front, so neither size nor staying up all night decides it. A clan can be asked by name, or found by looking. After half a day of nobody, a house clan stands in, and says that it is one. There is a chest for everybody who did half an hour or more of work, whichever way it went.
 - **One look, everywhere.** `src/ui/look.css` is the whole visual system: colours, lettering, and one cut-corner gold frame that every card, tab, button and sheet shares. Every page sits in a family, and its family is a row along the top, so any page is two taps away at most. 45 gold emblems, a castle banner, a gold logo, a plinth for the hero and a map of floating islands were made for it. Checked at six sizes, from the smallest iPhone to a desktop, and on a phone held sideways.
@@ -81,15 +82,16 @@ Release 1. Counts come from `npm run validate`.
 
 ## How it is checked
 
-- `npm test`: 183 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
+- `npm test`: 202 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
 - `npm run test:buttons`: presses the buttons on every page and fails if one does nothing, breaks, or a page scrolls sideways. Long lists of the same thing are sampled.
 - `npm run test:devices`: 13 checks of one account on two devices.
 - `npm run test:offline`: the game opens again, hero and pictures included, with the connection gone.
 - `npm run test:homescreen`: 25 checks of moving a hero to the Home Screen, as an iPhone, an iPad, an Android phone, a Mac and a page inside another app.
 - `npm run test:moments`: the big cards (a kingdom raised, a chest opened, a constellation mended) can be seen on five sizes of screen.
 - `npm run test:hiscores`: the Hi Scores database on this machine, cheats included. `npm run test:scores`: the Hi Scores pages in a real browser.
-- `node tests/looks.mjs <folder> phone|ipad|wide|desk|side|small`: photographs all 61 pages and says if anything sticks out of the side. `tests/styles.test.ts` stops two style sheets giving one name two meanings.
+- `node tests/looks.mjs <folder> phone|ipad|wide|desk|side|small`: photographs all 64 pages and says if anything sticks out of the side. `tests/styles.test.ts` stops two style sheets giving one name two meanings.
 - `node tools/readme-shots.mjs`: takes the GitHub page's phone pictures again.
+- `npm run test:trials`: the tower climbed, its prizes bought and worn, and the week's ranking won, paid once and looked back at, in a real browser against a database on this machine.
 - `npm run test:clans`: the rules for clans, races and world events in a database on this machine, cheats included. `npm run test:together`: two phones in one clan, in a real browser. `node tests/upgrade.mjs <older hiscores.sql>`: names and scores live through an update of the database.
 - `npm run test:backups`: the online copies in a database on this machine: two devices at once, wrong codes, floods, and anybody who is nosy. `npm run test:vault`: the same in a real browser, with a phone that is wiped and a database that does not answer.
 - `npm run test:guide`: a new hero, on a phone and a tablet, presses only what Elder Ottoline lights up, and finishes her quest.

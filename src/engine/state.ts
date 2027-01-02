@@ -46,6 +46,8 @@ export interface Foe {
   ward?: Style
   enrage: string[]
   status: StatusMap
+  /** it has already got up once, where everything does */
+  again?: boolean
   /** what is different about it, on the Great Hunt */
   omen?: string
   /** has been hit at least once */
@@ -187,6 +189,8 @@ export interface Save {
   almanac: { key: string; tasks: { from: number; claimed?: 1 }[]; stamps: Record<string, number[]> }
   /** the best rank ever, and this week's best and highest mark paid */
   hunt: { best: number; week: string; top: number; paid: number; from: number }
+  /** the tower: the highest floor ever, this week's and which floors have paid since Monday, where to begin, and the last week whose placing was collected */
+  trials: { best: number; week: string; top: number; done: number[]; from: number; prized: string }
   /** only for somebody who has joined the Hi Scores: the key that proves it is them, the name they chose, and who they follow */
   /** experience put down in a skill to start it again, and how many times that has been done */
   past: Partial<Record<SkillId, number>>
@@ -229,6 +233,6 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
     kills: {}, best: {}, achieved: {}, stats: {}, daily: { day: '', tasks: [], week: '', weekly: [] }, season: { id: 'embers', xp: 0, claimed: [], tokens: 0, frames: ['plain'], banners: ['hearthmere'], titles: [] }, shop: { day: '', bought: {} }, trades: [],
     settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false, visitors: true }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, post: { next: 0, got: {}, read: {} }, page: '', plan: null, guide: { at: -1, all: 1, open: {}, fresh: [] },
     table: { sockets: {}, ranks: {} }, harbour: { name: 'Unsinkable II', ship: {}, out: null, been: {}, curios: {}, log: [] }, fair: { goes: {}, best: {}, medals: {} }, guilds: { rep: {}, done: {}, jobs: {} },
-    road: { works: {}, given: {}, sent: 0 }, almanac: { key: '', tasks: [], stamps: {} }, hunt: { best: 0, week: '', top: 0, paid: 0, from: 1 },
+    road: { works: {}, given: {}, sent: 0 }, almanac: { key: '', tasks: [], stamps: {} }, hunt: { best: 0, week: '', top: 0, paid: 0, from: 1 }, trials: { best: 0, week: '', top: 0, done: [], from: 1, prized: '' },
   }
 }

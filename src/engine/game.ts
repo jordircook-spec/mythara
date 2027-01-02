@@ -3,6 +3,8 @@ import { ACTIVITY, CROP, PLOTS } from '../data/activities'
 import { ITEMS, RELICS, UNIQUE_IDS } from '../data/items'
 import '../data/capes'
 import { BEYOND, LEGEND } from '../data/legends'
+import { KEEPER_AT } from '../data/trials'
+import { hushed, twistNow } from './trials'
 import { ROOM, TALENT, TALENTS, PET, PETS, PET_MAX, petScale, ACHIEVEMENTS, ACHIEVEMENT, TRACK, SEASON, COSMETICS, DUNGEONS_META } from '../data/meta'
 import { PRAYER, SPELL } from '../data/magic'
 import { ARTISAN, COMBAT_IDS, GATHERING, SKILL, SKILL_IDS } from '../data/skills'
@@ -66,6 +68,7 @@ export type GameEvent =
   | { type: 'move'; id: string }
   | { type: 'purse'; n: number }
   | { type: 'path'; id: PathId; level: number }
+  | { type: 'again' }
   | { type: 'outfit'; ids: string[] }
 
 /** what happened while you were away */
@@ -243,7 +246,7 @@ export class Game {
     for (const id in s.questsDone) add(QUEST[id]?.reward.mods)
     for (const b of s.buffs) add(ITEMS[b.id]?.buff?.mods)
     if (s.fight) {
-      for (const p of s.prayers) add(PRAYER[p]?.mods)
+      if (!hushed(this)) for (const p of s.prayers) add(PRAYER[p]?.mods)
       if (s.ward && s.fight.ward > 0) add(SPELL[s.ward]?.mods)
     }
     add({ rare: s.trophies.length * 0.5 })
@@ -555,7 +558,7 @@ export class Game {
     this.touch()
     return yes
   }
-  healOf(id: string) { return Math.round((ITEMS[id].heal ?? 0) * (1 + this.mod('food.heal') / 100)) }
+  healOf(id: string) { return Math.round((ITEMS[id].heal ?? 0) * (1 + this.mod('food.heal') / 100) * (twistNow(this)?.heal ?? 1)) }
   /** eats one piece from a satchel slot */
   eat(slot = this.s.foodAt, share = 1): boolean {
     let f = this.s.food[slot]
@@ -683,6 +686,7 @@ export class Game {
       if (d.key && !this.has(d.key)) return no(`You need a ${ITEMS[d.key].name}`)
     } else {
       const m = MONSTER[task.id]
+      if (KEEPER_AT[m.id]) return no('You would have to climb up to that one')
       if (!this.s.regions[m.region]) return no(`${REGION[m.region].name} is not open yet`)
       if (m.slayer && this.ever('slayer') < m.slayer) return no(`Needs Slayer ${m.slayer}`)
       if (!this.meets(m.req)) return no(this.lacks(m.req).join(', ') || 'Not yet')
@@ -1341,6 +1345,8 @@ export class Game {
       case 'pages': return pagesDone(this)
       case 'laurels': return laurelsTotal(this)
       case 'huntbest': return s.hunt.best
+      case 'climb': return s.trials.best
+      case 'keepers': return Math.floor(s.trials.best / 10)
       case 'medalsNow': return medalsOf(this)
       case 'cupsNow': return cupsWon(this)
       case 'pathbest': return pathBest(this)

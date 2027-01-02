@@ -499,7 +499,8 @@ def sheep():
 
 # ------------------------------------------------------------------ in the order the game numbers them, after the first twelve heroes
 PATHS = [knight, ranger, mage, bearer, magpie, keeper]
-DEEDS = [scarecrow, chicken, ghost, nightshift, captain, diver, baker, miner, champion, monarch, beast, stargazer, sheep]
+DEEDS = [scarecrow, chicken, ghost, nightshift, captain, diver, baker, miner, champion, monarch, beast, stargazer, sheep,
+         lambda: __import__(__package__ + '.tower', fromlist=['tower']).bellhop(), lambda: __import__(__package__ + '.tower', fromlist=['tower']).summit()]
 
 
 def outfits():

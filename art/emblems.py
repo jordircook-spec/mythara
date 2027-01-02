@@ -327,7 +327,7 @@ def talent(name):
 
 
 # ------------------------------------------------------------------ season rewards
-FRAMES = {'ember': ('#b0481c', '#ffc060', '#4a1808'), 'phoenix': ('#d06a18', '#fff0a0', '#7a1808'), 'iron': ('#6a7078', '#c8d0d8', '#30343a'), 'verdant': ('#3f7a3a', '#a8e070', '#1c3a1c'), 'frost': ('#4a8ac0', '#d0f0ff', '#1c3a5a'), 'void': ('#5a28a0', '#d090ff', '#200c3a')}
+FRAMES = {'ember': ('#b0481c', '#ffc060', '#4a1808'), 'phoenix': ('#d06a18', '#fff0a0', '#7a1808'), 'iron': ('#6a7078', '#c8d0d8', '#30343a'), 'verdant': ('#3f7a3a', '#a8e070', '#1c3a1c'), 'frost': ('#4a8ac0', '#d0f0ff', '#1c3a5a'), 'void': ('#5a28a0', '#d090ff', '#200c3a'), 'peg': ('#a8782c', '#ffe2a0', '#4a300c'), 'pane': ('#2c6ad0', '#ff9ad8', '#1a7a5a'), 'gilt': ('#c8a050', '#fdf8ff', '#6a5a90')}
 
 
 def season(name):

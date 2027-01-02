@@ -23,6 +23,8 @@ dustveil wednesday_best motheaten minute_hand second_hand hour_hand half_crown g
 # and these, which came up out of the Old Well: a shelf of their own, after the rest
 WELL_ITEMS = set('''bear_tea bottled_dawn bucket_helm coinfish cold_star cress_sandwich drawer_key folded_wings glimmer lampfish landing_light last_match letter_opener loophole mornings_edge
 old_penny penny_string quill_of_appeal raw_coinfish raw_lampfish red_tape ring_of_enough scroll_wishes seal_of_refusal stair_slippers the_wick unposted_wish want_not well_cress wishbone wishpenny'''.split())
+# what the Trials give: one more shelf, at the very end
+TOWER_ITEMS = set('''spare_key long_scarf looking_glass library_card breakage tea_cosy ballroom_fan springheels long_view climbers_coat brass_peg frame_peg frame_pane frame_gilt'''.split())
 # the pieces the fair's games are played with: they must all be there the moment a game starts
 PIECE = re.compile(r'fair/[sc]_')
 METAL = 'bronze iron steel mithril adamantite runic dragon ancient celestial abyssal eternal'.split()
@@ -34,6 +36,8 @@ def shelf(key):
     kind, name = key.split('/', 1)
     if kind in LATE:
         return (10 if kind == 'nav' else 9, kind, name)
+    if name in TOWER_ITEMS:
+        return (11, 'tower', name)
     if name in LATE_ITEMS:
         return (9, 'raids', name)
     if name in WELL_ITEMS:

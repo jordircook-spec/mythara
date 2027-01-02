@@ -8,6 +8,7 @@ import { counters, type SharedChest } from './clan'
 import type { Game } from './game'
 import { infoOf, type Info } from './muster'
 import { rulesText } from './rules'
+import { climbWeek, isoWeek } from './trials'
 import type { SkillId } from './types'
 
 /** `rules` are the hard rules that still hold, and `fell` is what ended a One Life */
@@ -45,16 +46,18 @@ export const sheet = (g: Game) => {
     xp: Object.fromEntries(SKILL_IDS.map((k) => [k, Math.floor(g.life(k))])),
     more: {
       quests: Object.keys(s.questsDone).length, works: g.measure('works'), hunt: s.hunt.best, points: g.points(), log: Object.keys(s.log).length,
-      bosses: g.measure('bosskills'), kills: g.measure('kills'), laurels: g.measure('laurels'), medals: g.measure('medalsNow'), dawns: g.measure('dawns'), arena: s.arena.best,
+      bosses: g.measure('bosskills'), kills: g.measure('kills'), laurels: g.measure('laurels'), medals: g.measure('medalsNow'), dawns: g.measure('dawns'), arena: s.arena.best, trials: s.trials.best,
     } as Record<string, number>,
     look: { skin: s.look.skin, frame: s.look.frame, title: s.look.title },
     rules: rulesText(s.rules),
     ...(s.fell && { fell: s.fell.by.slice(0, 40) }),
     team: sentTeam(g) as Sent,
+    // the week it belongs to goes with it, so that last week's is never taken for this one
+    ...(s.trials.top > 0 && s.trials.week && { climb: { week: isoWeek(s.trials.week), floor: s.trials.top } }),
   }
 }
 /** what a board would say about this hero right now, without asking anybody */
-export const mine = (g: Game, board: string): [score: number, tie: number] => board === 'overall' || board in RULE_KINDS ? [g.total(), Math.floor(g.totalXp())] : board in g.s.xp ? [Math.floor(g.life(board as SkillId)), 0] : [sheet(g).more[board] ?? 0, 0]
+export const mine = (g: Game, board: string): [score: number, tie: number] => board === 'overall' || board in RULE_KINDS ? [g.total(), Math.floor(g.totalXp())] : board === 'climb' ? [climbWeek(g), 0] : board in g.s.xp ? [Math.floor(g.life(board as SkillId)), 0] : [sheet(g).more[board] ?? 0, 0]
 
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('')
 /** joins, or changes the name of somebody who has */
@@ -83,6 +86,11 @@ async function send(g: Game, now: number): Promise<Answer | null> {
 export async function leave(g: Game) { const me = g.s.scores; if (!me) return; await call('leave_hiscores', { key: me.key }); delete g.s.scores; sent = ''; sentAt = 0 }
 export const readBoard = (g: Game, board: string, start = 1) => call<Board>('read_board', { board, start, key: g.s.scores?.key ?? null })
 export const readFriends = (g: Game, board: string) => call<{ rows: Place[] }>('read_friends', { board, names: g.s.scores?.friends ?? [], key: g.s.scores?.key ?? null })
+/** the tower's week. A `404` means the database has not been given this part yet */
+export interface Climb { week: string; all: number; last: { rank: number; floor: number; all: number } | null }
+/** this week, as the scorekeeper writes it */
+export const sheetWeek = (g: Game) => isoWeek(g.s.daily.week)
+export const readClimb = (g: Game) => call<Climb>('read_climb', { key: g.s.scores?.key ?? null })
 export const readHero = (name: string) => call<Hero | null>('read_hero', { name })
 export const report = (g: Game, name: string) => call<Answer>('report_name', { key: g.s.scores?.key ?? '', name })
 

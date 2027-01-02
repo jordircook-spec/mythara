@@ -79,7 +79,7 @@ describe('hero paths', () => {
 
 describe('outfits', () => {
   it('are numbered after the heroes, and every one has its picture', () => {
-    expect(HEROES.length).toBe(12); expect(OUTFITS.length).toBe(25); expect(LOOKS).toBe(37); expect(heroArt(0)).toBe('people/hero_1'); expect(heroArt(skinOf('sheep'))).toBe('people/hero_37'); expect(heroArt(37)).toBe('people/hero_1')
+    expect(HEROES.length).toBe(12); expect(OUTFITS.length).toBe(27); expect(LOOKS).toBe(39); expect(heroArt(0)).toBe('people/hero_1'); expect(heroArt(skinOf('sheep'))).toBe('people/hero_37'); expect(heroArt(skinOf('summit'))).toBe('people/hero_39'); expect(heroArt(39)).toBe('people/hero_1')
     const have = JSON.stringify(art); for (let i = 0; i < LOOKS; i++) expect(have).toContain(`people/hero_${i + 1}`.split('/')[1])
     expect(LOOKS).toBeLessThanOrEqual(100)
   })

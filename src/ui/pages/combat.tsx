@@ -8,6 +8,8 @@ import { BOSSES, FAMILIES, MONSTER, MONSTERS } from '../../data/monsters'
 import { REGION, REGIONS } from '../../data/world'
 import { DUNGEON } from '../../data/world'
 import { brace, castable, affordable, ghost, mine, odds as chances, special, specialOf, STANCES, STATUS, togglePrayer } from '../../engine/combat'
+import { galleryAt } from '../../data/trials'
+import { rulesText, shrugAt } from '../../engine/trials'
 import { giantNow } from '../../engine/clan'
 import type { Monster, Spell, StatusId } from '../../engine/types'
 import type { StatusMap } from '../../engine/state'
@@ -108,6 +110,11 @@ const strike = () => { if (app.g.s.fight && app.page === 'combat' && app.g.s.fig
 const guard = () => { if (app.g.s.fight && app.page === 'combat' && brace(app.g)) act({ ok: true }, 'block') }
 Object.assign(shortcut.keys, { e: eatNow, s: strike, b: guard })
 
+/** what is different about the floor you are on */
+function HouseRules({ floor }: { floor: number }) {
+  const shrug = shrugAt(floor)
+  return <div class="houserules">{rulesText(floor).filter((r) => r.id !== 'none').map((r) => <span key={r.id} title={r.text}><b>{r.name}</b>{r.id === 'mirror' && shrug ? `This floor shrugs off ${shrug}` : r.id === 'mirror' ? 'It fights the way you do' : r.text}</span>)}</div>
+}
 function Arena() {
   const g = app.g, s = g.s, f = s.fight!, t = s.task!, foe = f.foe, m = foe ? MONSTER[foe.id] : null
   const a = mine(g, foe), hp = Math.max(0, Math.ceil(s.hp)), max = g.maxHp()
@@ -115,19 +122,20 @@ function Arena() {
   const o = foe ? chances(g, foe) : null
   const wind = foe?.wind && m!.abilities!.find((x) => x.id === foe.wind!.ability)
   const sp = specialOf(a.weapon)
-  const bg = f.floor ? 'dungeons/endless' : d ? d.giant ? `regions/${giantNow(g).region}` : `dungeons/${d.id}` : `regions/${MONSTER[t.id]?.region ?? 'hearthmere'}`
+  const tower = f.dungeon === 'trials' ? galleryAt(f.floor!) : null
+  const bg = tower ? `trials/${tower.id}` : f.floor ? 'dungeons/endless' : d ? d.giant ? `regions/${giantNow(g).region}` : `dungeons/${d.id}` : `regions/${MONSTER[t.id]?.region ?? 'hearthmere'}`
   const shaking = performance.now() - app.shake < 260
   const maxFaith = g.maxFaith(), pal = g.spirit()
   return (
     <section class={`arena ${shaking ? 'shake' : ''} ${m?.boss ? 'isboss' : ''}`} style={{ backgroundImage: artUrl(bg) }}>
-      <div class="line"><b>{d ? d.name : REGION[MONSTER[t.id].region].name}</b><span>{f.floor ? `Floor ${f.floor}` : d && !d.giant ? `${f.wave! + 1} of ${d.waves.length}` : `${fmt(f.kills)} defeated`}{t.goal ? ` of ${t.goal}` : ''}</span></div>
+      <div class="line"><b>{tower ? tower.name : d ? d.name : REGION[MONSTER[t.id].region].name}</b><span>{f.floor ? `Floor ${f.floor}` : d && !d.giant ? `${f.wave! + 1} of ${d.waves.length}` : `${fmt(f.kills)} defeated`}{t.goal ? ` of ${t.goal}` : ''}</span></div>
       <div class="field">
         <div class="side foeside">
           {m && foe ? <><div class="plate"><b>{m.name}</b><small>Level {foe.level}</small></div>
             <Bar cls="hp red" pct={(foe.hp / foe.max) * 100} label="Enemy health">{fmt(Math.max(0, foe.hp))} / {fmt(foe.max)}</Bar>
             {foe.shield > 0 && <Bar cls="mini shield" pct={(foe.shield / foe.max) * 400} label="Shield" />}
             <Bar cls="mini swing" f={() => { const x = app.g.s.fight?.foe; if (!x) return 0; if (x.wind) return 1 - (x.wind.left - since()) / x.wind.total; return 1 - (x.next - since()) / chances(app.g, x).b.speed }} label="Enemy attack" />
-            <div class="mob"><Art k={m.art} s="100%" cls={`big ${foe.hp <= 0 ? 'dead' : ''}`} /><Floats on="foe" /></div><Status st={foe.status} />
+            <div class="mob">{foe.id === 'your_reflection' ? <span class={`inglass ${foe.hp <= 0 ? 'dead' : ''}`}><Portrait s="100%" plain /></span> : <Art k={m.art} s="100%" cls={`big ${foe.hp <= 0 ? 'dead' : ''}`} />}<Floats on="foe" /></div><Status st={foe.status} />
             {foe.ward && <span class="wardnote">Immune to {foe.ward} for now</span>}</>
             : <div class="waiting">{f.resting ? <><b>Catching your breath</b><Bar cls="hp green" pct={(s.hp / (max * 0.9)) * 100} label="Resting" /></> : <><b>{d?.giant ? 'It is getting up again' : d ? 'Moving on' : 'Looking for another'}</b><Bar cls="mini gold" f={() => { const x = app.g.s.fight; return x ? 1 - (x.wait - since()) / Math.max(1, x.waitTotal) : 0 }} label="Next opponent" /></>}</div>}
         </div>
@@ -140,6 +148,7 @@ function Arena() {
         </div>
       </div>
       <Entrance />
+      {tower && <HouseRules floor={f.floor!} />}
       {wind && <button type="button" class={`warning ${foe!.wind!.braced ? 'done' : ''}`} onClick={() => { if (brace(g)) act({ ok: true }, 'block') }}><Icon n="shield" s={22} /><span><b>{foe!.wind!.braced ? 'Braced' : `${wind.name}! Tap to brace`}</b><small>{foe!.wind!.braced ? 'You will take a third of it' : wind.text}</small></span></button>}
       {a.weak && <p class="weaknote">{a.style === 'ranged' ? 'Out of arrows: your shots do little.' : 'Out of runes: your staff does little.'}</p>}
       <div class="controls">

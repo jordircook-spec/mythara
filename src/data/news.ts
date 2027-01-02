@@ -1,6 +1,12 @@
 /** What has been added lately, told once on the home page to somebody who was playing before it was there. Newest first. */
 export interface News { id: string; title: string; /** only once there is a clan database */ together?: true; /** only once it has raids and wars in it */ rooms?: true; things: { icon: string; name: string; text: string; go: [string, string?] }[] }
 export const NEWS: News[] = [
+  { id: 'trials', title: 'New: the Eternal Trials', things: [
+    { icon: 'nav/trials', name: 'A hundred floors', text: 'Every one harder than the last, and a Keeper on every tenth. It opens at combat level 45', go: ['trials'] },
+    { icon: 'items/breakage', name: 'Ten prizes', text: 'One from each Keeper, and there is nowhere else to get them', go: ['trials'] },
+    { icon: 'season/cup_1', name: 'The week’s climb', text: 'Everybody in the world starts again on Monday. Whoever gets highest gets a name for it', go: ['trials', 'week'] },
+    { icon: 'season/frame_pane', name: 'Lost Property', text: 'Frames, banners and titles, for the pegs you pick up on the stairs', go: ['trials', 'lost'] },
+  ] },
   { id: 'look', title: 'New: a whole new look', things: [
     { icon: 'nav/skills', name: 'Easier to get about', text: 'Pages that belong together now sit in a row along the top, one tap apart', go: ['combat'] },
     { icon: 'nav/world', name: 'A new map', text: 'The kingdoms hang in the evening sky. Drag it about, or press Whole to see all of it', go: ['world'] },

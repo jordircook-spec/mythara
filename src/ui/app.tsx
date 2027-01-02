@@ -48,6 +48,7 @@ import { Fell } from './heroes'
 import { pageOpen, skillOpen, visited } from '../engine/guide'
 import { book, Guide, guideBeat, ToCome } from './guide'
 import { WorldEvent } from './pages/event'
+import { Trials } from './pages/trials'
 import { chestsOf, invites, probe, togetherOn } from './together'
 import { probeRooms } from './raidroom'
 import { jobReady } from '../engine/places'
@@ -59,7 +60,7 @@ import { ITEMS } from '../data/items'
 /** The pages by what they are for. This order is the order everywhere: on the menu, down the side, and across the top of each page. */
 const KIN: [string, string, string[]][] = [
   ['go', 'Playing', ['home', 'skills']],
-  ['hunt', 'Fighting', ['combat', 'dungeons', 'raids', 'hunt', 'bestiary']],
+  ['hunt', 'Fighting', ['combat', 'dungeons', 'trials', 'raids', 'hunt', 'bestiary']],
   ['bag', 'What you own', ['inventory', 'equipment', 'bank', 'table', 'shops']],
   ['hero', 'Your hero', ['character', 'path', 'pets', 'arena', 'door']],
   ['book', 'Journal', ['quests', 'season', 'achievements', 'collections', 'almanac']],
@@ -88,6 +89,7 @@ export const NAV: { id: string; name: string; /** when there is only room for a 
   { id: 'world', name: 'World', icon: 'nav/world', page: () => <World /> },
   { id: 'kingdoms', name: 'Kingdoms', icon: 'nav/kingdoms', page: () => <Kingdoms key={app.arg} /> },
   { id: 'dungeons', name: 'Dungeons', icon: 'nav/dungeons', page: () => <Dungeons key={app.arg} /> },
+  { id: 'trials', name: 'Eternal Trials', short: 'Trials', icon: 'nav/trials', page: () => <Trials key={app.arg} /> },
   { id: 'hunt', name: 'Great Hunt', short: 'Hunt', icon: 'nav/hunt', page: () => <Hunt /> },
   { id: 'harbour', name: 'Harbour', icon: 'nav/harbour', page: () => <Harbour /> },
   { id: 'fair', name: 'Fairground', short: 'Fair', icon: 'nav/fair', page: () => <Fair key={app.arg} /> },

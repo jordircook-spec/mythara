@@ -8,7 +8,7 @@ import { kingdomsWhole } from './road'
 
 const COUNT: Record<Deed, (g: Game) => number> = {
   harvests: (g) => g.s.stats.harvests ?? 0, hens: (g) => g.s.door.met.hen ?? 0, deaths: (g) => g.s.stats.deaths ?? 0, away: (g) => Math.floor((g.s.stats.awayMs ?? 0) / 3_600_000), voyages: (g) => g.s.stats.voyages ?? 0,
-  diving: (g) => g.ever('diving'), cooking: (g) => g.ever('cooking'), mining: (g) => g.ever('mining'), ranching: (g) => g.ever('ranching'), cups: cupsWon, kingdoms: kingdomsWhole, hunt: (g) => g.s.hunt.best, sky: (g) => skyAt(g.s.sky.lit).done,
+  diving: (g) => g.ever('diving'), cooking: (g) => g.ever('cooking'), mining: (g) => g.ever('mining'), ranching: (g) => g.ever('ranching'), cups: cupsWon, kingdoms: kingdomsWhole, hunt: (g) => g.s.hunt.best, sky: (g) => skyAt(g.s.sky.lit).done, climb: (g) => g.s.trials.best,
 }
 /** how far along an outfit is: what there is, and what it takes */
 export function outfitAim(g: Game, o: Outfit): [number, number] {

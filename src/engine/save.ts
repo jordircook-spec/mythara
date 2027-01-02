@@ -222,6 +222,8 @@ export function repair(raw: unknown): Save {
     stamps: Object.fromEntries(Object.entries(obj(al.stamps)).filter(([id, l]) => id in FESTIVAL && Array.isArray(l)).map(([id, l]) => [id, [...new Set((l as number[]).filter((y) => y >= 2024 && y < 2200))]])),
   }
   s.hunt = { best: Math.floor(num(hu.best, 0, 1e5, 0)), week: typeof hu.week === 'string' ? hu.week : '', top: Math.floor(num(hu.top, 0, 1e5, 0)), paid: Math.floor(num(hu.paid, 0, 1e5, 0)), from: Math.max(1, Math.floor(num(hu.from, 1, 1e5, 1))) }
+  const tr = obj(r.trials), floor = (x: unknown) => Math.floor(num(x, 0, 100, 0)), best = floor(tr.best)
+  s.trials = { best, week: typeof tr.week === 'string' ? tr.week : '', top: Math.min(best, floor(tr.top)), done: Array.isArray(tr.done) ? [...new Set((tr.done as unknown[]).map(floor))].filter((x) => x > 0 && x <= best) : [], from: Math.max(1, floor(tr.from)), prized: typeof tr.prized === 'string' ? tr.prized : '' }
   if (s.plan && (!ITEMS[s.plan.item] || !(s.plan.n > 0))) s.plan = null
   const real = (t: Save['task']) => !!t && (t.kind === 'skill' ? t.id in ACTIVITY : t.kind === 'dungeon' ? t.id in DUNGEON : t.id in MONSTER)
   s.queue = s.queue.filter(real)

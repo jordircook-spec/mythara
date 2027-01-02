@@ -99,6 +99,7 @@ export const FIGHTING: Record<string, Fighting> = {
   some: f('shade', 'stout', 'leech', 'Mine', 'mend', 'Go Halves'),
   latch: f('ember', 'quick', 'leech', 'Second Breakfast', 'dodge', 'Was Never There'),
   thunder: f('craft', 'stout', 'shell', 'Home', 'thorns', 'Mind the Steps'),
+  percival: f('tide', 'stout', 'shell', 'Nobody In', 'smash', 'The Whole Tower'),
 }
 /** lent by the ring to anybody who has not found three friends of their own yet */
 export interface Lent extends Fighting { id: string; name: string; icon: string; desc: string }

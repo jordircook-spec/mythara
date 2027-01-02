@@ -15,7 +15,7 @@ export interface Outfit {
   deed?: { how: string; what: Deed; goal: number }
 }
 /** what can be counted towards an outfit; src/engine/outfits.ts knows how */
-export type Deed = 'harvests' | 'hens' | 'deaths' | 'away' | 'voyages' | 'diving' | 'cooking' | 'mining' | 'cups' | 'kingdoms' | 'hunt' | 'sky' | 'ranching'
+export type Deed = 'harvests' | 'hens' | 'deaths' | 'away' | 'voyages' | 'diving' | 'cooking' | 'mining' | 'cups' | 'kingdoms' | 'hunt' | 'sky' | 'ranching' | 'climb'
 const path = (id: PathId, plain: [string, string], fine: [string, string]): [Outfit, Outfit] => [{ id, name: plain[0], text: plain[1], path: [id, 1] }, { id: `${id}_fine`, name: fine[0], text: fine[1], path: [id, 40] }]
 const deed = (id: string, name: string, text: string, how: string, what: Deed, goal: number): Outfit => ({ id, name, text, deed: { how, what, goal } })
 
@@ -43,6 +43,8 @@ export const OUTFITS: Outfit[] = [
   deed('hunter', 'The Great Hunter', 'It is not a costume. It is a warning, with antlers.', 'Defeat 30 marks in the Great Hunt', 'hunt', 30),
   deed('stargazer', 'The Stargazer', 'Little Isbel has counted them. There are 60, and one of them is a button.', 'Finish 6 constellations', 'sky', 6),
   deed('sheep', 'One of the Flock', 'The others have not noticed. One of them suspects.', 'Reach Ranching 60', 'ranching', 60),
+  deed('bellhop', 'The Bellhop', 'The buttons are real gold. The luggage is somebody else’s.', 'Clear floor 40 of the Eternal Trials', 'climb', 40),
+  deed('summit', 'Top of the World', 'You have put a flag in it, so now it is official.', 'Clear floor 100 of the Eternal Trials', 'climb', 100),
 ]
 export const LOOKS = HEROES.length + OUTFITS.length
 export const OUTFIT = Object.fromEntries(OUTFITS.map((o) => [o.id, o]))

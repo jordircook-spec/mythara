@@ -22,7 +22,8 @@ export function Portrait({ s, plain, of }: { s: number | string; plain?: boolean
   const art = <Art k={heroArt(l.skin)} s={plain ? s : '100%'} cls="hero" alt={of?.name ?? app.g.s.name} />
   return plain ? art : <span class="frame" style={{ width: s, height: s, '--a': f.colours[0], '--b': f.colours[1], '--c': f.colours[2] }}>{art}</span>
 }
-const bannerOf = (b: string) => (b === 'hearth' ? 'rooms/hearth' : REGION[b] ? `regions/${b}` : 'regions/hearthmere')
+const TOWER: Record<string, string> = { glasshouse: 'Glasshouse', ballroom: 'Ballroom', summit: 'Rooftop' }
+const bannerOf = (b: string) => (b === 'hearth' ? 'rooms/hearth' : TOWER[b] ? `trials/${b === 'summit' ? 'roof' : b}` : REGION[b] ? `regions/${b}` : 'regions/hearthmere')
 
 export function Character() {
   const g = app.g, s = g.s, t = s.stats
@@ -53,7 +54,7 @@ function Look() {
     <label class="field">Name<input id="hero-name" value={name} maxLength={20} onInput={(e) => setName(e.currentTarget.value)} /></label>
     <h3>Who you are</h3><div class="heroes">{mine.map((i) => <button type="button" key={i} class={l.skin % LOOKS === i ? 'on' : ''} onClick={() => { l.skin = i; bump() }}><Art k={heroArt(i)} s={84} /><small>{lookName(i)}</small></button>)}</div>
     <h3>Frame</h3><div class="heroes">{frames.map((f) => <button type="button" key={f} class={l.frame === f ? 'on' : ''} onClick={() => { l.frame = f; bump() }}><span class="frame" style={{ width: 60, height: 60, '--a': FRAMES[f].colours[0], '--b': FRAMES[f].colours[1], '--c': FRAMES[f].colours[2] }} /><small>{FRAMES[f].name}</small></button>)}</div>
-    <h3>Banner</h3><div class="heroes">{banners.map((b) => <button type="button" key={b} class={l.banner === b ? 'on' : ''} onClick={() => { l.banner = b; bump() }}><span class="thumb" style={{ backgroundImage: artUrl(bannerOf(b)) }} /><small>{b === 'hearth' ? 'Hearthlight' : REGION[b]?.name}</small></button>)}</div>
+    <h3>Banner</h3><div class="heroes">{banners.map((b) => <button type="button" key={b} class={l.banner === b ? 'on' : ''} onClick={() => { l.banner = b; bump() }}><span class="thumb" style={{ backgroundImage: artUrl(bannerOf(b)) }} /><small>{b === 'hearth' ? 'Hearthlight' : TOWER[b] ?? REGION[b]?.name}</small></button>)}</div>
     <h3>Title</h3><div class="row chips">{titles.map((x) => <button type="button" key={x} class={l.title === x ? 'on' : ''} onClick={() => { l.title = x; bump() }}>{x || 'None'}</button>)}</div>
     <p class="dim">Outfits are earned by playing: there is a tab for them on this page. Frames, banners and titles come from the season, achievements, quests and hard rules. None of them make you stronger.</p></Sheet>
 }

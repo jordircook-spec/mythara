@@ -64,6 +64,12 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
   <img src="docs/readme/5-quest.jpg" width="24%" alt="A quest from Elder Ottoline">
   <img src="docs/readme/6-away.jpg" width="24%" alt="What your hero did while you were away">
 </p>
+<p>
+  <img src="docs/readme/30-tower.jpg" width="24%" alt="The Eternal Trials: a tower of a hundred floors, standing out of the clouds">
+  <img src="docs/readme/31-gallery.jpg" width="24%" alt="A gallery of the tower, with its house rule and the Keeper at the top of it">
+  <img src="docs/readme/32-keeper.jpg" width="24%" alt="Fighting a Keeper on the tenth floor">
+  <img src="docs/readme/33-lost.jpg" width="24%" alt="Lost Property: frames, banners and titles for brass pegs">
+</p>
 
 ## The game
 
@@ -77,8 +83,9 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 - **People who remember.** Quests ask what you think, and what you say changes what happens next. Weeks later somebody will bring it up, or there will be a letter with something folded into it. No answer is the wrong one.
 - **Down the Old Well.** Everybody has thrown a penny in and made a wish. This is where they land: a town where it has rained pennies for two hundred years, and under it a stair that nobody has been to the bottom of.
 - **Raise nine kingdoms.** They were forgotten, not destroyed. Put each one back a piece at a time, 81 great works in all, and each finished kingdom gives you something for good.
-- **Real fights.** 99 creatures and 23 bosses with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself.
+- **Real fights.** 99 creatures, 23 bosses and ten Keepers with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself.
 - **The Great Hunt.** A new beast every week, and every rank you beat makes the next one stronger. It has no top.
+- **The Eternal Trials.** A tower of a hundred floors, every one harder than the last. Ten galleries, each with a house rule of its own: food that heals half, prayers nobody hears, mirrors that have seen it before. A Keeper waits on every tenth floor with a prize there is no other way to get. Every Monday the whole world starts again from the bottom, and whoever gets highest gets a name for it. Falling costs you nothing.
 - **The Fairground.** Eight games to play with your own hands, from Hook a Duck to Hens on the Roof, and a stall to spend the tickets at.
 - **A ship of your own.** Ten voyages, four parts to improve, and a log nobody else may read.
 - **Four guilds, twelve festivals, one long table.** Jobs that change, a calendar that turns, and guests who come for supper.
@@ -91,12 +98,12 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 - **Six hero paths.** Be a Knight, a Ranger or a Mage. Or a Candlebearer, a Magpie or a Beekeeper, who has brought her girls. Each has three moves of its own, a part to play and a look, and you can change your mind.
 - **Raids.** Four of you against something enormous, and a job for each: guard, striker, mender and helper. It says what it is about to do, and you decide what to do about it. Go with three people from the village, or give your friends four letters and go together. The best pieces in the game come from here.
 - **Clan wars.** Your clan against another for a week, at gathering, making and fighting. Win two of the three and there is a trophy for the shelf in your hall. Lose, and there is a wooden spoon. A small clan has the same chance as a big one.
-- **Outfits.** 25 other ways to look, every one earned by playing and none of them for sale. They change nothing but the picture, so your best armour still does the work.
+- **Outfits.** 27 other ways to look, every one earned by playing and none of them for sale. They change nothing but the picture, so your best armour still does the work.
 - **Easy to start.** Elder Ottoline shows you round for the first ten minutes, and the rest of the game opens a little at a time.
 - **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look, your scores and what you do for your clan are sent, and leaving deletes them.
 - **Mastery beyond the skill.** All 720 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
-- **Rare drops, logged.** 892 things to find: 813 in the item log, 40 capes and the 39 weapons above. There is also a boss log, relic sets, a bestiary and 50 pets. The odds are always shown.
-- **A world to open.** 20 regions, 60 hidden places, 14 dungeons and an endless stair.
+- **Rare drops, logged.** 934 things to find: 855 in the item log, 40 capes and the 39 weapons above. There is also a boss log, relic sets, a bestiary and 53 pets. The odds are always shown.
+- **A world to open.** 20 regions, 60 hidden places, 14 dungeons, an endless stair and a tower.
 - **Mend the sky.** Stars fall while your hero works. Put them back, one at a time, and finish twelve constellations. Each one is a lasting bonus.
 - **Want it? Plan it.** Choose anything you can make and the game works out every step, from the ore in the ground, then does them all.
 - **Luck that remembers.** The longer a rare drop is overdue, the likelier it gets.
@@ -123,6 +130,7 @@ npm run test:offline   # opens the game, takes the connection away, and opens it
 npm run test:moments   # checks the big cards can be seen on phones, tablets and computers
 npm run test:hiscores  # the Hi Scores rules, against a real database (needs PostgreSQL)
 npm run test:scores    # the Hi Scores pages, in a real browser
+npm run test:trials    # the Eternal Trials and their week, in a real browser
 npm run test:clans     # the clan, race and world event rules, against the same kind of database
 npm run test:backups   # the rules for a hero kept online, against the same kind of database
 npm run test:vault     # one hero on two devices with a private code, in a real browser

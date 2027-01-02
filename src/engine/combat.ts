@@ -12,6 +12,7 @@ import { OMENS } from '../data/road'
 import { GIANTS } from '../data/clans'
 import { huntFoe, huntTop, huntWon } from './road'
 import { giantFoe } from './clan'
+import { climbed, hushed, SHRUG, startAt, trialFoe, twistNow } from './trials'
 import type { Boost, Move } from '../data/paths'
 import { movePower, movesKnown, moveWait, pathXp } from './paths'
 import type { Game, Ok } from './game'
@@ -86,11 +87,13 @@ export function mine(g: Game, foe?: Foe | null) {
     if (style === 'ranged' && !w?.noAmmo && s.ammo <= 0) { max *= 0.4; weak = true }
   }
   max *= (1 + dmgPct / 100) * (1 - (st.weaken?.power ?? 0) / 100)
+  const tw = twistNow(g)
+  if (tw) { max *= tw.mine * (tw.wind.style === style ? 1 + tw.wind.dmg! / 100 : 1) * (tw.shrug === style ? SHRUG : 1) }
   const up = (b: Boost) => s.fight?.boost?.[b]?.n ?? 0
   const speed = ((w?.speed ?? 2400) / (1 + (k('atkspeed') + up('haste') + (stance === 'rapid' ? 12 : 0)) / 100)) * (1 + (st.chill?.power ?? 0) / 100)
   const defLevel = g.level('defence') + (stance === 'defensive' || stance === 'longrange' || stance === 'warding' ? 3 : stance === 'balanced' ? 1 : 0)
   const defRoll = def.map((d) => (defLevel + 9) * (d + 64) * (1 + k('def.all') / 100)) as [number, number, number]
-  const crit = 4 + k('crit') + up('focus') + (w?.passive?.[0] === 'crit' ? w.passive[1] : 0)
+  const crit = 4 + k('crit') + up('focus') + (w?.passive?.[0] === 'crit' ? w.passive[1] : 0) + (tw?.wind.crit ?? 0)
   return { style, stance, acc, str, def: def as [number, number, number], roll, max: Math.max(1, Math.round(max)), speed, defRoll, crit, dr: Math.min(60, k('dr')), guard: up('guard'), evade: Math.min(40, k('evade')) + up('nimble'), spell, weak, weapon: w, accPct, dmgPct }
 }
 const IDX: Record<Style, 0 | 1 | 2> = { melee: 0, ranged: 1, magic: 2 }
@@ -98,7 +101,9 @@ const IDX: Record<Style, 0 | 1 | 2> = { melee: 0, ranged: 1, magic: 2 }
 const OMEN = Object.fromEntries(OMENS.map((x) => [x.id, x]))
 /** the foe's numbers with its enrages, statuses and your curse applied */
 export function theirs(g: Game, foe: Foe) {
-  const m = MONSTER[foe.id]
+  const was = MONSTER[foe.id], tw = twistNow(g)
+  // a reflection fights the way that you do
+  const m = foe.id === 'your_reflection' ? { ...was, style: g.style() } : was
   let dmg = 0, acc = 0, def = 0, spd = 0
   const o = foe.omen ? OMEN[foe.omen] : undefined
   for (const id of foe.enrage) { const e = m.abilities?.find((a) => a.id === id)?.enrage; if (e) { dmg += e['dmg.all'] ?? 0; spd += e.atkspeed ?? 0 } }
@@ -108,9 +113,9 @@ export function theirs(g: Game, foe: Foe) {
   acc -= foe.status.blind?.power ?? 0
   const L = foe.level
   return {
-    m, max: Math.max(1, m.hit * foe.scale * (o?.hit ?? 1) * (1 + dmg / 100)), roll: (L + 9) * (m.acc * foe.scale + 64) * (1 + acc / 100),
+    m, max: Math.max(1, m.hit * foe.scale * (o?.hit ?? 1) * (tw?.theirs ?? 1) * (1 + dmg / 100)), roll: (L + 9) * (m.acc * foe.scale + 64) * (1 + acc / 100),
     defRoll: m.def.map((d) => (L + 9) * (d * foe.scale + 64) * (o?.def ?? 1) * (1 + def / 100)) as [number, number, number],
-    speed: ((m.speed * (o?.speed ?? 1)) / (1 + spd / 100)) * (1 + (foe.status.chill?.power ?? 0) / 100),
+    speed: ((m.speed * (o?.speed ?? 1)) / (1 + spd / 100) / (tw?.speed ?? 1)) * (1 + (foe.status.chill?.power ?? 0) / 100),
   }
 }
 /** your chance to hit, and theirs, in percent */
@@ -126,19 +131,20 @@ export function ghost(id: string, fierce = false): Foe { const m = MONSTER[id], 
 export function begin(g: Game) {
   const t = g.s.task!
   const d = t.kind === 'dungeon' ? DUNGEON[t.id] : undefined
-  g.s.fight = { foe: null, wait: 600, waitTotal: 600, next: 600, n: 0, energy: 0, status: {}, kills: 0, noEat: true, wind: false, curse: 0, ward: 0, started: g.s.clock, loot: [], xp: 0, dealt: 0, taken: 0, ...(d ? (d.endless ? { dungeon: d.id, floor: d.hunt ? Math.max(1, Math.min(g.s.hunt.from, huntTop(g))) : 1 } : { dungeon: d.id, wave: 0 }) : {}) }
+  g.s.fight = { foe: null, wait: 600, waitTotal: 600, next: 600, n: 0, energy: 0, status: {}, kills: 0, noEat: true, wind: false, curse: 0, ward: 0, started: g.s.clock, loot: [], xp: 0, dealt: 0, taken: 0, ...(d ? (d.endless ? { dungeon: d.id, floor: d.trials ? startAt(g) : d.hunt ? Math.max(1, Math.min(g.s.hunt.from, huntTop(g))) : 1 } : { dungeon: d.id, wave: 0 }) : {}) }
   g.s.prayers = g.s.prayers.filter((p) => PRAYER[p].level <= g.level('prayer'))
 }
 /** whoever is next, and tougher for a hero who asked for a fierce world. The clan’s giant is already measured against whoever is fighting it */
-export function foeFor(g: Game): { id: string; scale: number; level: number; hp: number; omen?: string } {
+export function foeFor(g: Game): { id: string; scale: number; level: number; hp: number; omen?: string; shield?: number } {
   const x = nextFoe(g), d = g.s.fight!.dungeon
   return g.s.rules.fierce && !(d && DUNGEON[d].giant) ? { ...x, hp: Math.round(x.hp * FIERCE.hp), scale: x.scale * FIERCE.scale } : x
 }
-function nextFoe(g: Game): { id: string; scale: number; level: number; hp: number; omen?: string } {
+function nextFoe(g: Game): { id: string; scale: number; level: number; hp: number; omen?: string; shield?: number } {
   const f = g.s.fight!, t = g.s.task!
   if (f.floor) {
     const d = DUNGEON[t.id]
     if (d.hunt) return huntFoe(g, f.floor)
+    if (d.trials) return trialFoe(g, f.floor)
     const L = 8 + f.floor * 2
     const big = f.floor % 10 === 0
     const base = big ? BOSSES[Math.min(BOSSES.length - 1, Math.round(f.floor / 10) - 1)] : MONSTER[d.waves[Math.min(d.waves.length - 1, Math.floor((f.floor - 1) / 4) + (f.floor % 2))]]
@@ -152,8 +158,15 @@ function nextFoe(g: Game): { id: string; scale: number; level: number; hp: numbe
 function spawn(g: Game) {
   const f = g.s.fight!
   const x = foeFor(g)
-  f.foe = { id: x.id, hp: x.hp, max: x.hp, scale: x.scale, level: x.level, next: MONSTER[x.id].speed * 0.8, n: 0, used: [], shield: 0, enrage: [], status: {}, ...(x.omen && { omen: x.omen }) }
+  f.foe = { id: x.id, hp: x.hp, max: x.hp, scale: x.scale, level: x.level, next: MONSTER[x.id].speed * 0.8, n: 0, used: [], shield: x.shield ?? 0, enrage: [], status: {}, ...(x.omen && { omen: x.omen }) }
   f.next = Math.min(f.next, 500)
+  if (f.dungeon && DUNGEON[f.dungeon].trials) {
+    const steam = twistNow(g)!.steam
+    // the boiler is always on. Washing it off helps until the next floor
+    if (steam) f.status.burn = { power: Math.max(1, Math.round(g.maxHp() * steam)), left: 3_600_000, tick: 1000 }
+    else if ((f.status.burn?.left ?? 0) > 120_000) delete f.status.burn
+    g.dirty()
+  }
   f.started = g.s.clock
   g.emit({ type: 'foe', id: x.id })
   f.noEat = true
@@ -181,7 +194,7 @@ export function tick(g: Game, ms: number) {
   const s = g.s, f = s.fight!
   const max = g.maxHp()
   s.hp = Math.min(max, s.hp + (max * 0.0011 * (f.resting ? 5 : 1) * (1 + g.mod('regen') / 100) * ms) / 1000)
-  if (s.prayers.length && f.foe) {
+  if (s.prayers.length && f.foe && !hushed(g)) {
     let cost = 0
     for (const p of s.prayers) cost += PRAYER[p].cost
     s.faith -= (cost * Math.max(0.3, 1 + g.mod('prayer.cost') / 100) * ms) / 60000
@@ -271,7 +284,7 @@ function attack(g: Game) {
   }
   const sp = specialOf(a.weapon)
   const special = f.energy >= 100 && (f.special || s.auto.special)
-  if (special) { f.energy = 0; f.special = false } else f.energy = Math.min(100, f.energy + a.speed / 230)
+  if (special) { f.energy = 0; f.special = false } else f.energy = Math.min(100, f.energy + (a.speed / 230) * (1 + (twistNow(g)?.wind.energy ?? 0) / 100))
   const [pid, pw] = a.weapon?.passive ?? ['', 0]
   const weakTo = b.m.weak === a.style
   const pierce = pid === 'pierce' ? 1 - pw / 100 : 1
@@ -471,7 +484,7 @@ function hurt(g: Game, n: number, kind: 'hit' | 'dot' | 'ability'): boolean {
     const share = s.hp / g.maxHp(), food = s.food.some((x) => x && x.n > 0)
     if (share < (food ? (g.mod('autoeat') ? 0 : g.tally ? 0.3 : 0.14) : 0.28)) {
       g.stat('retreats')
-      if (f.dungeon) { endless(g); g.next('You were hurt and left the dungeon'); return true }
+      if (f.dungeon) { endless(g); g.next(DUNGEON[f.dungeon].trials ? `You were hurt, and came down from floor ${f.floor}` : 'You were hurt and left the dungeon'); return true }
       f.status = {}
       delete f.boost
       f.resting = true
@@ -486,21 +499,25 @@ function fall(g: Game) {
   endless(g)
   // nobody loses their One Life while they are not there to see it
   if (s.rules.one && g.tally) { s.hp = 1; g.stat('limped'); g.next(`${by} nearly had you. You got home with your life`); return }
-  const lost = Math.min(Math.round(s.gold * 0.05), 250 + g.total() * 60)
+  // the tower puts you out on the grass, with everything you came in with
+  const tower = s.fight!.dungeon === 'trials' ? s.fight!.floor! : 0
+  const lost = tower ? 0 : Math.min(Math.round(s.gold * 0.05), 250 + g.total() * 60)
   g.gold(-lost)
   g.stat('deaths')
   if (g.tally) g.tally.deaths++
   s.hp = Math.round(g.maxHp() * 0.5)
   g.emit({ type: 'defeat', by })
   lose(g, 'one', by)
-  g.next(`Defeated by ${by}${lost ? `, and lost ${lost.toLocaleString('en-GB')} gold` : ''}`)
+  g.next(`Defeated by ${by}${tower ? ` on floor ${tower}` : ''}${lost ? `, and lost ${lost.toLocaleString('en-GB')} gold` : ''}`)
 }
 /** remembers how far up the Endless Stair you got */
-function endless(g: Game) { const f = g.s.fight!; if (f.floor && !DUNGEON[f.dungeon!]?.hunt) g.s.stats.endless = Math.max(g.s.stats.endless ?? 0, f.floor - 1) }
+function endless(g: Game) { const f = g.s.fight!; if (f.floor && f.dungeon === 'endless') g.s.stats.endless = Math.max(g.s.stats.endless ?? 0, f.floor - 1) }
 
 // ---------------------------------------------------------------- victory
 function slain(g: Game) {
   const s = g.s, f = s.fight!, t = s.task!, foe = f.foe!, m = MONSTER[foe.id]
+  const again = twistNow(g)?.again
+  if (again && !foe.again) { foe.again = true; foe.hp = Math.max(1, Math.round(foe.max * again)); foe.status = {}; foe.wind = undefined; foe.next = theirs(g, foe).speed; g.emit({ type: 'again' }); return }
   s.kills[m.id] = (s.kills[m.id] ?? 0) + 1
   g.stat('kills')
   if (g.tally) g.tally.kills[m.id] = (g.tally.kills[m.id] ?? 0) + 1
@@ -533,6 +550,15 @@ function slain(g: Game) {
   g.count_('kill', m.id, 1)
   if (s.fight !== f || s.task !== t) return
   if (f.floor && DUNGEON[f.dungeon!].hunt) { huntWon(g, f.floor); f.floor++; s.hunt.from = f.floor; pause(f, 2600); return }
+  if (f.floor && f.dungeon === 'trials') {
+    const top = climbed(g, f.floor)
+    if (s.fight !== f || s.task !== t) return
+    if (top) { g.next('You have stood on the roof'); return }
+    f.floor++
+    f.status.burn && f.status.burn.left > 120_000 && delete f.status.burn
+    pause(f, m.boss ? 2600 : 1300)
+    return
+  }
   if (f.floor) {
     f.floor++
     s.stats.endless = Math.max(s.stats.endless ?? 0, f.floor - 1)

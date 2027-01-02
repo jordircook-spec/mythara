@@ -1,6 +1,6 @@
 /* the Journal: people, choices and the post */
-.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 10px}
-.areas button{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:4px;border-radius:9px;background:linear-gradient(#1c1830,#110e1e);color:var(--dim);font-weight:700;font-size:.94rem;line-height:1.1}
+.areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 10px}
+.areas button{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;gap:5px;min-height:46px;padding:4px;border-radius:9px;background:linear-gradient(#1c1830,#110e1e);color:var(--dim);font-weight:700;font-size:.94rem;line-height:1.1}
 .areas button.on{color:#fff0c4}
 .areas .dot{position:absolute;top:-4px;right:0}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}

@@ -18,6 +18,7 @@
     "test:phone": "vite build --mode phone-try && node tests/phone.mjs",
     "build:desktop": "tsc --noEmit && vite build --mode desktop",
     "test:desktop": "vite build --mode desktop && node tests/desktop.mjs",
+    "test:trials": "vite build && node tests/trials.mjs",
     "test:hiscores": "node tests/hiscores.mjs",
     "test:scores": "vite build && node tests/scores.mjs",
     "test:clans": "node tests/clans.mjs",
