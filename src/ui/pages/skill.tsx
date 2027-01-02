@@ -1,6 +1,7 @@
 /** A skill's own page: its level, its mastery pool, and a card for everything it lets you do. */
 import { useMemo, useState } from 'preact/hooks'
 import { ACTIVITIES, ACTIVITY, BY_SKILL, CROPS, PLOTS } from '../../data/activities'
+import { type Art as Way_, artOf, isArt, LESSONS, RAGE, SHADE } from '../../data/arts'
 import { ITEMS } from '../../data/items'
 import { BEYOND, LEGEND } from '../../data/legends'
 import { OPENABLES } from '../../data/loot'
@@ -9,6 +10,7 @@ import { BOSSES, MONSTER } from '../../data/monsters'
 import { DAWN_GIFT, DAWNS, dawnMods, LAUREL_XP } from '../../data/road'
 import { SKILL } from '../../data/skills'
 import { REGION } from '../../data/world'
+import { art, furyGives, furyLasts, shadeGives, STANCES } from '../../engine/combat'
 import { laurelPct, laurels } from '../../engine/road'
 import type { Activity, Crop, SkillId } from '../../engine/types'
 import { masteryProgress, progress, TOP_LEVEL, xpFor } from '../../engine/xp'
@@ -17,8 +19,9 @@ import { Art, Bar, Btn, Cell, Empty, Head, Icon, ModList, Need, Panel, rar, Shee
 import { act, app, bump, close, go, open, since, useGame } from '../store'
 import { ItemSheet } from '../item'
 import { PrayerBook } from './combat'
+import { SpecLine } from './builds'
 
-export const SCENE: Partial<Record<SkillId, string>> = { woodcutting: 'whisperwood', mining: 'copperfang', fishing: 'coast', foraging: 'verdant', hunter: 'frostveil', archaeology: 'sunscar', farming: 'hearthmere', thieving: 'gallowmoor', cartography: 'highlands', firemaking: 'whisperwood', cooking: 'hearthmere', smithing: 'cinderforge', fletching: 'whisperwood', crafting: 'sunscar', herblore: 'gloomdeep', runecrafting: 'skyreach', construction: 'hearthmere', attack: 'copperfang', strength: 'highlands', defence: 'shattered', hitpoints: 'verdant', ranged: 'frostveil', magic: 'skyreach', prayer: 'barrows', slayer: 'gallowmoor', beekeeping: 'verdant', ranching: 'highlands', diving: 'sunkenreach', stargazing: 'skyreach', sailing: 'coast', tailoring: 'verdant', brewing: 'copperfang', glassblowing: 'sunscar', enchanting: 'skyreach', tinkering: 'brasswork', inscription: 'gallowmoor', minstrelsy: 'whisperwood', taming: 'highlands', summoning: 'barrows' }
+export const SCENE: Partial<Record<SkillId, string>> = { woodcutting: 'whisperwood', berserking: 'highlands', assassination: 'gallowmoor', mining: 'copperfang', fishing: 'coast', foraging: 'verdant', hunter: 'frostveil', archaeology: 'sunscar', farming: 'hearthmere', thieving: 'gallowmoor', cartography: 'highlands', firemaking: 'whisperwood', cooking: 'hearthmere', smithing: 'cinderforge', fletching: 'whisperwood', crafting: 'sunscar', herblore: 'gloomdeep', runecrafting: 'skyreach', construction: 'hearthmere', attack: 'copperfang', strength: 'highlands', defence: 'shattered', hitpoints: 'verdant', ranged: 'frostveil', magic: 'skyreach', prayer: 'barrows', slayer: 'gallowmoor', beekeeping: 'verdant', ranching: 'highlands', diving: 'sunkenreach', stargazing: 'skyreach', sailing: 'coast', tailoring: 'verdant', brewing: 'copperfang', glassblowing: 'sunscar', enchanting: 'skyreach', tinkering: 'brasswork', inscription: 'gallowmoor', minstrelsy: 'whisperwood', taming: 'highlands', summoning: 'barrows' }
 const seen: Record<string, string> = {}
 const quick: Record<string, number> = {}
 
@@ -49,7 +52,7 @@ function Again({ k }: { k: SkillId }) {
 }
 export function AgainSheet({ k }: { k: SkillId }) {
   const g = useGame(), [sure, setSure] = useState(false), n = g.s.dawns[k] ?? 0, why = g.noDawn(k), name = (id: string) => SKILL[id as SkillId]?.name ?? id, ever = g.ever(k, TOP_LEVEL), first = k === 'hitpoints' ? 10 : 1
-  const fight = ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic', 'prayer'].includes(k)
+  const fight = ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic', 'prayer', 'berserking', 'assassination'].includes(k)
   return <Sheet title={<>Start {SKILL[k].name} again<small>{n} of {DAWNS} dawns</small></>} icon={`skills/${k}`}
     foot={!why && <Btn kind={sure ? 'red' : 'gold'} onClick={() => { if (!sure) { setSure(true); return } if (act(g.startAgain(k), 'level')) { setSure(false); close() } }}>{sure ? `Yes, go back to level ${first}` : 'Start again'}</Btn>}>
     <Dawns n={n} />
@@ -158,13 +161,14 @@ export function SkillPage({ id }: { id: SkillId }) {
         {def.mastery && <button type="button" class="pool" onClick={() => open(() => <PoolSheet k={id} />)}><Icon n="star" s={16} /><span>Mastery pool</span><Bar pct={g.poolPct(id)} cls="star" label="Mastery pool" /><b>{pct(g.poolPct(id))}</b></button>}
         <Btn kind="sm" onClick={() => open(() => <Milestones k={id} />)}>Milestones</Btn>
       </div>
+      <SpecLine k={id} />
       {g.ever(id) >= 99 && <Beyond k={id} />}
       {g.ever(id, TOP_LEVEL) >= TOP_LEVEL && <Laurels k={id} />}
       {g.ever(id) >= 99 && <Again k={id} />}
       {id === 'sailing' && <Way to="harbour" icon="ships/ship_3" title="The Harbour" text="Your ship, ten places to sail her, and what she brings home." />}
       {id === 'enchanting' && <Way to="table" icon="skills/enchanting" title="The Enchanter’s Table" text="Press sigils into the stone, and they work on you wherever you go." />}
       {id === 'stargazing' && <Way to="sky" icon="items/star_fragment" title="The Sky" text="Put the fallen stars back where they were." />}
-      {id === 'farming' ? <Farm /> : id === 'slayer' ? <Slayer /> : id === 'cartography' ? <Maps /> : ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic'].includes(id) ? <Train id={id} /> : <Acts id={id} />}
+      {id === 'farming' ? <Farm /> : id === 'slayer' ? <Slayer /> : id === 'cartography' ? <Maps /> : ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic', 'berserking', 'assassination'].includes(id) ? <Train id={id} /> : <Acts id={id} />}
       {id === 'prayer' && <PrayerBook />}
     </div>
   )
@@ -251,13 +255,26 @@ function Maps() {
 // ---------------------------------------------------------------- combat skills
 function Train({ id }: { id: SkillId }) {
   const g = app.g
-  const how: Partial<Record<SkillId, string>> = { attack: 'Fight with a melee weapon in the Accurate stance.', strength: 'Fight with a melee weapon in the Aggressive stance.', defence: 'Fight in any defensive stance: Defensive, Longrange or Warding.', hitpoints: 'Hitpoints grows with every point of damage you deal, whatever you fight with.', ranged: 'Fight with a bow and arrows.', magic: 'Fight with a staff. Curses and wards teach a little as well.' }
+  const how: Partial<Record<SkillId, string>> = { attack: 'Fight with a melee weapon in the Accurate stance.', strength: 'Fight with a melee weapon in the Aggressive stance.', defence: 'Fight in any defensive stance: Defensive, Longrange or Warding.', hitpoints: 'Hitpoints grows with every point of damage you deal, whatever you fight with.', ranged: 'Fight with a bow and arrows.', magic: 'Fight with a staff. Curses and wards teach a little as well.', berserking: 'Fight with a melee weapon in the Berserk stance.', assassination: 'Fight with a blade, a bow or anything else but magic, in the Shadow stance.' }
   const lv = g.combatLevel()
   const near = Object.values(MONSTER).filter((m) => !m.boss && g.s.regions[m.region] && (m.slayer ?? 0) <= g.ever('slayer') && m.level <= lv + 6).sort((a, b) => b.level - a.level).slice(0, 6)
   return <>
     <Panel title="How to train"><p>{how[id]}</p><div class="row"><Btn kind="gold" onClick={() => go('combat')}>Go to combat</Btn><Btn onClick={() => go('equipment')}>Change equipment</Btn></div></Panel>
+    {isArt(id) && <Lessons id={id} />}
     <Panel title="Good opponents for you"><div class="miles">{near.map((m) => <button type="button" class="got" key={m.id} onClick={() => go('combat', m.id)}><b>{m.level}</b><Art k={m.art} s={40} /><span>{m.name}<small>{REGION[m.region].name}</small></span></button>)}</div></Panel>
     <Panel title="The cape"><div class="contract"><Art k={`capes/${id}`} s={96} /><div><h3>{SKILL[id].name} cape</h3><p>Given at level 99. {SKILL[id].cape.text}.</p><p class="dim">{g.ever(id) >= 99 ? 'It is yours.' : `${full(Math.max(0, xpFor(99) - g.s.xp[id]))} experience to go.`}</p></div></div></Panel>
   </>
+}
+/** what Dulcie and Lull have to teach, and what it is worth to you today */
+function Lessons({ id }: { id: Way_ }) {
+  const g = app.g, lv = g.level(id), fury = furyGives(g), dark = shadeGives(g), one = (n: number) => `${Math.round(n * 10) / 10}%`
+  const on = art(g) === id, can = STANCES[g.style()].some((x) => artOf(x.id) === id)
+  return <Panel title={id === 'berserking' ? 'What it does to you' : 'How it is done'} right={on ? <small class="gold">You fight this way now</small> : undefined}>
+    <div class="facts">{id === 'berserking'
+      ? <><span>Berserk for <b>{secs(furyLasts(g))}</b></span><span>You hit <b>{one(fury.hit)}</b> harder</span><span>You strike <b>{one(fury.speed)}</b> faster</span><span>You take <b>{RAGE.open}%</b> more damage</span><span>Times so far <b>{fmt(g.s.stats.rages ?? 0)}</b></span></>
+      : <><span>First blow <b>+{one(dark.first)}</b></span><span>Critical hits <b>+{one(dark.crit)}</b></span><span>Foes are finished off under <b>{one(dark.finish)}</b> health</span><span>Other blows <b>{SHADE.light}%</b> lighter</span><span>First blows so far <b>{fmt(g.s.stats.unseen ?? 0)}</b></span></>}</div>
+    <div class="lessons">{LESSONS[id].map((x) => <div key={x.level} class={lv >= x.level ? 'got' : ''}><b>{x.level}</b><span><em>{x.name}</em>{x.text}.</span></div>)}</div>
+    {!on && <div class="row">{can ? <Btn kind="gold" onClick={() => { g.s.stance[g.style()] = id === 'berserking' ? 'berserk' : 'shadow'; g.dirty(); act({ ok: true }) }}>Fight this way</Btn> : <p class="dim">{id === 'berserking' ? 'You need a melee weapon in your hand for this one. Nobody has ever been really cross with a bow.' : 'Put the staff down first. It hums, and it glows, and everybody can see it.'}</p>}</div>}
+  </Panel>
 }
 void BOSSES, void ModList

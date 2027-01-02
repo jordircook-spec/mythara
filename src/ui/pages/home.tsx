@@ -29,6 +29,7 @@ import { ringWaits } from './arena'
 import { orderReady } from './door'
 import { Heroes } from '../heroes'
 import { pageOpen, skillOpen } from '../../engine/guide'
+import { buildDue, specsDue } from '../../engine/build'
 import { ActivitySheet, SCENE } from './skill'
 import { QuestSheet, stepNeeds, stepText } from './quests'
 import { MonsterSheet } from './combat'
@@ -74,6 +75,7 @@ export function Home() {
         </div>
         <div>
           <Section icon="nav/world" title="Around the realm" cls="ifany"><div class="list">
+            {buildDue(g) > 0 && pageOpen(g, 'builds') && <button type="button" class="rowcard on" onClick={() => go('builds', g.talentSpare() > 0 ? '' : specsDue(g).length ? 'specs' : 'callings')}><Art k="nav/builds" s={42} /><span><b>{g.talentSpare() > 0 ? `${g.talentSpare()} point${g.talentSpare() > 1 ? 's' : ''} for your Skill Tree` : specsDue(g).length ? `${SKILL[specsDue(g)[0]].name}${specsDue(g).length > 1 ? ` and ${specsDue(g).length - 1} more` : ''} can specialise` : 'There is room for a calling'}</b><small>What sort of hero are you?</small></span></button>}
             {crops.length > 0 && <button type="button" class={`rowcard goes ${ripe ? 'on' : ''}`} onClick={() => go('skill', 'farming')}><Art k="skills/farming" s={42} /><span><b>{ripe ? `${ripe} plot${ripe > 1 ? 's' : ''} ready to harvest` : 'Your crops are growing'}</b><small>{ripe ? 'They will keep' : `Next in ${dur(Math.min(...crops.filter((c) => !c!.ready).map((c) => c!.left)))}`}</small></span></button>}
             {!crops.length && skillOpen(g, 'farming') && <button type="button" class="rowcard goes" onClick={() => go('skill', 'farming')}><Art k="skills/farming" s={42} /><span><b>Your fields are empty</b><small>Crops grow while you do other things</small></span></button>}
             {s.expeditions.map((x, i) => <button type="button" class={`rowcard goes ${g.expeditionReady(i) ? 'on' : ''}`} key={i} onClick={() => go('dungeons', 'expeditions')}><Art k="items/treasure_map_1" s={42} /><span><b>{g.expeditionReady(i) ? 'A party is back' : 'A party is out'}</b><small>{g.expeditionReady(i) ? 'See what they found' : `Back in ${dur(x.ms - (s.clock - x.at))}`}</small></span></button>)}

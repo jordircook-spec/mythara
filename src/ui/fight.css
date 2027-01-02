@@ -1,0 +1,24 @@
+/* The fight: two health plates on top, the stage under them, and everything to press at the bottom. */
+.arena.acted{background:#0a0912}.arena.acted::before{display:none}
+.play{position:absolute!important;inset:0;max-width:none!important;z-index:0;pointer-events:none;overflow:hidden}.play canvas{position:absolute;left:0;top:0;width:100%;display:block}
+.arena.acted>*:not(.play):not(.entrance){position:relative;z-index:1}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;padding:3px 14px 0;align-items:start}.boards .side{justify-content:flex-start;gap:5px}
+.boards .plate{display:grid;grid-template-columns:100%;width:100%;grid-template-rows:1.25em 1.15em;min-width:0}.boards .plate b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.boards .plate b{font-size:1.06rem;text-shadow:0 1px 3px #000,0 0 8px #000}.boards .plate small{text-shadow:0 1px 3px #000,0 0 6px #000;font-size:.84rem}.boards .myside .plate{text-align:right}
+.boards .myside .bar>i{transform-origin:100% 50%}.boards .bar.hp{box-shadow:inset 0 1px 3px #000,0 0 0 1px #0009,0 0 0 2px #c9a25c88,0 3px 12px #000a}
+.bar>i.late{background:#fff3d0!important;opacity:.75;transition:transform .5s .32s cubic-bezier(.3,.8,.4,1)}
+.room{position:relative;height:clamp(170px,min(43vh,100dvh - 404px),470px);max-width:900px}.tags{position:absolute;inset:6px 14px auto;display:flex;justify-content:space-between;gap:20px;z-index:2}.tags>div{display:flex;flex-direction:column;gap:4px;max-width:46%}.tags>div+div .status{justify-content:flex-end}.tags .wardnote{text-align:left}
+.stills{position:absolute;inset:auto 0 4px;display:flex;justify-content:space-around;align-items:flex-end;height:86%;padding:0 4%}.stills .mob{height:100%;width:auto;max-width:48%;margin:0}.stills .mob.myside{height:82%}
+.arena>.warning{position:absolute!important;z-index:3!important;left:0;right:0;width:min(420px,calc(100% - 28px));margin:0 auto;bottom:auto;transform:translateY(calc(-100% - 2px))}
+/* the numbers */
+.nums{position:absolute;inset:0;overflow:hidden}.dmg{--up:-74px;position:absolute;transform:translate(-50%,-50%);font:800 1.62rem/1 var(--serif);font-variant-numeric:lining-nums;color:#fff;-webkit-text-stroke:5px #140c18;paint-order:stroke fill;letter-spacing:.01em;white-space:nowrap;animation:hitup .95s cubic-bezier(.2,.8,.3,1) forwards;will-change:transform,opacity}
+.dmg.onme{color:#ff8f7c}.dmg.miss,.dmg.block{font-size:1.12rem;color:#d9d2c4;-webkit-text-stroke-width:4px}.dmg.block{color:#bfe0ff}.dmg.crit{font-size:2.5rem;color:#ffd84a;animation-name:hitbig}.dmg.special{font-size:2.35rem;color:#ffab4a;animation-name:hitbig}.dmg.ability{font-size:2.3rem;color:#ff5a42;animation-name:hitbig}.dmg.heal{color:#a8f07a}.dmg.dot{font-size:1.16rem;color:#d79bff;-webkit-text-stroke-width:4px}.dmg.ally{font-size:1.4rem;color:#8fe4ff}.dmg.purse{font-size:1.3rem;color:#ffd84a}
+.dmg.name{font-size:1.5rem;color:#ffe9b0;animation:namein 1.35s cubic-bezier(.2,.8,.3,1) forwards}.dmg.name.onfoe{color:#ffb09c}
+@keyframes hitup{0%{transform:translate(-50%,-50%) scale(.5)}14%{transform:translate(calc(-50% + var(--d)*.3),calc(-50% - 14px)) scale(1.28)}26%{transform:translate(calc(-50% + var(--d)*.5),calc(-50% - 26px)) scale(1)}70%{opacity:1}100%{transform:translate(calc(-50% + var(--d)),calc(-50% + var(--up))) scale(.92);opacity:0}}
+@keyframes hitbig{0%{transform:translate(-50%,-50%) scale(2.3) rotate(-9deg);opacity:0}13%{transform:translate(-50%,-50%) scale(.92) rotate(3deg);opacity:1}22%{transform:translate(-50%,-54%) scale(1.1) rotate(-1deg)}32%{transform:translate(-50%,-58%) scale(1)}74%{opacity:1}100%{transform:translate(calc(-50% + var(--d)),calc(-50% - 92px)) scale(.94);opacity:0}}
+@keyframes namein{0%{transform:translate(-50%,10%) scaleX(.6);opacity:0;letter-spacing:.3em}18%{transform:translate(-50%,-50%);opacity:1;letter-spacing:.03em}76%{opacity:1}100%{transform:translate(-50%,-90%);opacity:0}}
+@media(min-width:700px){.dmg{font-size:2rem}.dmg.crit{font-size:3.2rem}.dmg.special,.dmg.ability{font-size:3rem}.dmg.name{font-size:1.9rem}.dmg.miss,.dmg.block{font-size:1.35rem}.dmg.dot{font-size:1.4rem}.boards{gap:4px 60px}}
+/* a phone held sideways, or a very small one: what there is to press matters more than what page this is */
+@media(max-height:700px){main:has(.arena) .kin{display:none}}
+@media(max-height:480px){.room{height:150px}.arena .line{display:none}.arena>.warning{width:auto;max-width:max-content;padding:4px 16px;margin-inline:auto}.arena>.warning small{display:none}.boards .plate{grid-template-rows:1.25em}.boards .plate small{display:none}.arena .controls{padding-block:5px}.arena .ctl{min-height:50px}}
+/* the name of a move is kept on one line, and as wide as it is */
+.nums .name{width:max-content;white-space:nowrap}@media(max-width:360px){.nums .name{font-size:1.02rem}}

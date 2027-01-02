@@ -16,12 +16,15 @@ CACHE = os.environ.get('FORGE_CACHE', os.path.join(HERE, '.cache'))
 
 def registry(kind):
     from forge import registry as R
+    if kind == 'battle':
+        from forge import stances
+        return {**stances.heroes(), **stances.foes()}
     return R.icons() if kind == 'icons' else R.scenes()
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('kind', choices=['icons', 'scenes', 'sheet', 'list'])
+    ap.add_argument('kind', choices=['icons', 'scenes', 'battle', 'sheet', 'list'])
     ap.add_argument('--only', default='.')
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--out', default='sheet.png')

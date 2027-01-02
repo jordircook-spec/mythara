@@ -86,7 +86,7 @@ async function wearing() {
 async function older() {
   const s = load('mid.txt'); delete s.path; delete s.outfits; delete s.auto.moves; s.look.skin = 5
   const p = await open(s, 'home'); check('a save from before there were paths opens', /\S/.test(await text(p)))
-  check('and is told what is new, the newest first', /the Eternal Trials/i.test(await text(p, '.shares')), await text(p)); await p.click('.shares >> text=Got it'); await p.waitForTimeout(300); check('and then the thing before that', /a whole new look/i.test(await text(p, '.shares')), await text(p)); await shot(p, 'news')
+  check('and is told what is new, the newest first', /fights worth watching/i.test(await text(p, '.shares')), await text(p)); await p.click('.shares >> text=Got it'); await p.waitForTimeout(300); check('and then the thing before that', /the Eternal Trials/i.test(await text(p, '.shares')), await text(p)); await shot(p, 'news')
   const t = await saved(p); check('with the same hero in it', t.look.skin === 5 && t.path.id === null && t.name === s.name && t.gold >= s.gold)
 }
 await Promise.all([choosing(), fighting(), wearing(), older()])

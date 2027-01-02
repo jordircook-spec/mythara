@@ -3,7 +3,7 @@ import type { Mods, StatusId } from '../engine/types'
 
 export type PathId = 'knight' | 'ranger' | 'mage' | 'bearer' | 'magpie' | 'keeper'
 export type Role = 'guard' | 'striker' | 'mender' | 'helper'
-export type Boost = 'guard' | 'focus' | 'nimble' | 'haste' | 'warmth'
+export type Boost = 'guard' | 'focus' | 'nimble' | 'haste' | 'warmth' | 'full'
 
 export interface Move {
   id: string

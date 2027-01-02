@@ -8,7 +8,7 @@ export type SkillId =
   | 'beekeeping' | 'ranching' | 'diving' | 'stargazing' | 'sailing'
   | 'tailoring' | 'brewing' | 'glassblowing' | 'enchanting' | 'tinkering' | 'inscription' | 'minstrelsy' | 'taming' | 'summoning'
   | 'firemaking' | 'cooking' | 'smithing' | 'fletching' | 'crafting' | 'herblore' | 'runecrafting' | 'construction'
-  | 'attack' | 'strength' | 'defence' | 'hitpoints' | 'ranged' | 'magic' | 'prayer' | 'slayer'
+  | 'attack' | 'strength' | 'defence' | 'hitpoints' | 'ranged' | 'magic' | 'prayer' | 'slayer' | 'berserking' | 'assassination'
 
 /** Every bonus in the game is a number under one of these keys; see engine/modifiers.ts for what each one does. */
 export type Mods = Record<string, number>
@@ -389,7 +389,7 @@ export interface Room {
 export interface Talent {
   id: string
   name: string
-  path: 'warden' | 'artisan' | 'warlord'
+  path: 'warden' | 'artisan' | 'warlord' | 'wanderer'
   text: string
   max: number
   mods: Mods

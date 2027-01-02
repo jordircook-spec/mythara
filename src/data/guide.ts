@@ -34,17 +34,17 @@ export const GUIDE: GuideStep[] = [
 /** what she gives them at the end */
 export const GUIDE_GIFT = { gold: 250, items: [['casket_1', 1], ['shrimp', 25]] as [string, number][] }
 
-/** the total level each page opens at. A new hero begins at 48. Anything not here is there from the start. */
+/** the total level each page opens at. A new hero begins at 50. Anything not here is there from the start. */
 export const PAGES_AT: Record<string, number> = {
-  shops: 52, world: 54, season: 60, achievements: 64, sky: 68, door: 72, collections: 76, pets: 82, bestiary: 88, path: 90, scores: 94, dungeons: 100, almanac: 108, clan: 114, fair: 120,
-  guilds: 130, arena: 140, raids: 145, races: 148, event: 148, hunt: 156, harbour: 170, trials: 210, table: 185, kingdoms: 200,
+  shops: 54, world: 56, season: 62, achievements: 66, sky: 70, door: 74, collections: 78, pets: 84, bestiary: 90, path: 92, scores: 96, builds: 99, dungeons: 102, almanac: 110, clan: 116, fair: 122,
+  guilds: 132, arena: 142, raids: 147, races: 150, event: 150, hunt: 158, harbour: 172, trials: 212, table: 187, kingdoms: 202,
 }
 /** or sooner, for somebody who has already met what is in it */
 export const SOONER: Record<string, (g: Game) => boolean> = {
   shops: (g) => !!g.s.questsDone.main_1, world: (g) => !!g.s.questsDone.main_1, sky: (g) => g.s.sky.found > 0 || g.s.sky.lit > 0, door: (g) => !!g.s.door.here || !!g.s.door.last, pets: (g) => Object.keys(g.s.pets).length > 0,
-  dungeons: (g) => g.s.expeditions.length > 0, scores: (g) => !!g.s.scores, clan: (g) => !!g.s.clan, path: (g) => !!g.s.path.id || g.combatLevel() >= 12, harbour: (g) => (g.s.harbour.ship.hull ?? 0) > 0, kingdoms: (g) => Object.keys(g.s.road.works).length > 0,
+  builds: (g) => g.s.stars > 0 || g.talentSpent() > 0, dungeons: (g) => g.s.expeditions.length > 0, scores: (g) => !!g.s.scores, clan: (g) => !!g.s.clan, path: (g) => !!g.s.path.id || g.combatLevel() >= 12, harbour: (g) => (g.s.harbour.ship.hull ?? 0) > 0, kingdoms: (g) => Object.keys(g.s.road.works).length > 0,
 }
 export const SKILLS_AT: [number, SkillId[]][] = [
-  [54, ['smithing', 'fletching', 'ranged']], [62, ['crafting', 'farming', 'magic']], [72, ['hunter', 'herblore', 'prayer']], [82, ['thieving', 'runecrafting', 'slayer']], [94, ['construction', 'cartography']],
-  [106, ['beekeeping', 'ranching', 'tailoring']], [120, ['archaeology', 'diving', 'brewing']], [136, ['stargazing', 'glassblowing', 'sailing']], [152, ['enchanting', 'tinkering']], [170, ['inscription', 'minstrelsy']], [190, ['taming', 'summoning']],
+  [56, ['smithing', 'fletching', 'ranged']], [64, ['crafting', 'farming', 'magic']], [74, ['hunter', 'herblore', 'prayer']], [84, ['thieving', 'runecrafting', 'slayer']], [90, ['berserking', 'assassination']], [96, ['construction', 'cartography']],
+  [108, ['beekeeping', 'ranching', 'tailoring']], [122, ['archaeology', 'diving', 'brewing']], [138, ['stargazing', 'glassblowing', 'sailing']], [154, ['enchanting', 'tinkering']], [172, ['inscription', 'minstrelsy']], [192, ['taming', 'summoning']],
 ]

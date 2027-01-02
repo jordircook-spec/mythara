@@ -1,4 +1,4 @@
-/** The 39 playable skills: what they are for, what mastery gives, and what the cape does. */
+/** The 41 playable skills: what they are for, what mastery gives, and what the cape does. */
 import type { Mods, SkillDef, SkillId } from '../engine/types'
 
 const gather = (id: SkillId, thing: string, step50: [Mods, string]): Pick<SkillDef, 'mastery' | 'pool'> => ({
@@ -82,10 +82,12 @@ export const SKILLS: SkillDef[] = [
   { id: 'magic', name: 'Magic', kind: 'combat', verb: 'Fighting', colour: '#5a68c8', desc: 'Four elements, curses, wards, and an older book nobody should have opened.', cape: { mods: { 'dmg.magic': 6 }, text: '+6% magic damage' } },
   { id: 'prayer', name: 'Prayer', kind: 'combat', verb: 'Praying', colour: '#d9c98a', desc: 'Lay bones to rest for faith, then spend it on blessings in battle.', mastery: undefined, cape: { mods: { 'prayer.cost': -15 }, text: 'Prayers cost 15% less faith' } },
   { id: 'slayer', name: 'Slayer', kind: 'combat', verb: 'Hunting', colour: '#8c3a5a', desc: 'Take contracts from the Lantern Order. Only contracts teach you to fight the worst things in the realm.', cape: { mods: { 'dmg.slayer': 8, 'slayer.marks': 15 }, text: '+8% damage on contracts and +15% Slayer Marks' } },
+  { id: 'berserking', name: 'Berserking', kind: 'combat', verb: 'Seeing red', colour: '#c8401c', desc: 'Losing your temper, on purpose. Every blow makes you crosser, and when you are cross enough you stop being careful.', cape: { mods: { 'fury.dmg': 8, 'fury.time': 15 }, text: 'You hit 8% harder while you are berserk, and it lasts 15% longer' } },
+  { id: 'assassination', name: 'Assassination', kind: 'combat', verb: 'Out of sight', colour: '#3c4a6a', desc: 'The first blow, from somewhere they were not looking, and the last one, before they can tell anybody.', cape: { mods: { unseen: 25, crit: 2 }, text: 'Your first blow does a further 25% damage, and +2% critical chance' } },
 ]
 export const SKILL = Object.fromEntries(SKILLS.map((s) => [s.id, s])) as Record<SkillId, SkillDef>
 export const SKILL_IDS = SKILLS.map((s) => s.id)
-export const COMBAT_IDS: SkillId[] = ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic', 'prayer']
+export const COMBAT_IDS: SkillId[] = ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic', 'prayer', 'berserking', 'assassination']
 export const GATHERING: SkillId[] = ['woodcutting', 'mining', 'fishing', 'foraging', 'hunter', 'archaeology', 'farming', 'beekeeping', 'ranching', 'diving', 'stargazing', 'sailing', 'taming', 'thieving', 'cartography']
 export const ARTISAN: SkillId[] = ['firemaking', 'cooking', 'smithing', 'fletching', 'crafting', 'herblore', 'runecrafting', 'construction', 'tailoring', 'brewing', 'glassblowing', 'enchanting', 'tinkering', 'inscription', 'minstrelsy', 'summoning']
 

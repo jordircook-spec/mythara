@@ -30,11 +30,14 @@ import { credit, serverTime } from '../engine/time'
 import type { Rarity } from '../engine/types'
 import { fmt, setShort } from './format'
 import { type Buzz, shell } from './shell'
+import { inbox } from './stage/inbox'
 
 export interface Toast { id: number; tone: 'good' | 'bad' | 'plain' | 'gold'; text: string; icon?: string; sub?: string; rarity?: Rarity; big?: boolean; n?: number; key?: string }
 export interface Floater { id: number; on: 'foe' | 'me'; n: number; kind: string; x: number; text?: string }
 /** numbers take turns across four lanes, so two blows landing together can both be read */
 const LANES = [24, 66, 42, 82]
+/** said over somebody's head when nobody is acting the fight out */
+const ART_WORDS: Record<string, string> = { fury: 'Berserk!', calm: '', spared: 'Too cross to die', unseen: 'From the shadows', finish: 'Finished off' }
 export interface Feed { id: number; icon: string; text: string; tone?: string; at: number }
 
 export const app = {
@@ -51,6 +54,8 @@ export const app = {
   sheet: null as (() => VNode) | null,
   toasts: [] as Toast[],
   floaters: [] as Floater[],
+  /** goes up when the fight has to be drawn on a fresh canvas */
+  stageAge: 0,
   feed: [] as Feed[],
   gains: [] as { id: number; activity: string; text: string }[],
   shake: 0,
@@ -91,6 +96,8 @@ export function go(page: string, arg = '') {
   route(page, arg)
 }
 export function route(page: string, arg: string) {
+  // the talents have a page of their own now
+  if (page === 'character' && arg === 'talents') { page = 'builds'; arg = '' }
   setMood(moodOf(page, arg))
   const moved = app.page !== page || app.arg !== arg
   if (moved) app.sheet = null
@@ -173,6 +180,7 @@ function hear(e: GameEvent) {
     }
     case 'hit': {
       if (app.page !== 'combat') break
+      if (inbox.live) { inbox.list.push(e); break }
       play(e.kind === 'miss' ? 'miss' : e.kind === 'block' ? 'block' : e.kind === 'heal' ? 'eat' : e.kind === 'special' ? 'special' : e.kind === 'crit' ? 'crit' : e.kind === 'dot' ? '' : e.on === 'foe' ? 'hit' : 'hurt', 70)
       const f = { id: uid++, on: e.on, n: e.n, kind: e.kind, x: LANES[uid % 4] + Math.random() * 6 - 3 }
       app.floaters = [...app.floaters.slice(-9), f]
@@ -182,6 +190,7 @@ function hear(e: GameEvent) {
     }
     case 'move': case 'purse': {
       if (app.page !== 'combat') break
+      if (inbox.live) { inbox.list.push(e); break }
       if (e.type === 'move') play('special', 70)
       else play('coins', 70)
       const f = { id: uid++, on: 'me' as const, n: 0, kind: e.type, x: e.type === 'move' ? 4 : 30, text: e.type === 'move' ? MOVE[e.id].name : `+${fmt(e.n)} gold` }
@@ -189,7 +198,9 @@ function hear(e: GameEvent) {
       setTimeout(() => { app.floaters = app.floaters.filter((x) => x !== f) }, 1300)
       break
     }
-    case 'again': { if (app.page !== 'combat') break; const f: Floater = { id: uid++, on: 'foe', n: 0, kind: 'special', x: 46, text: 'Again!' }; play('special'); app.floaters = [...app.floaters.slice(-9), f]; setTimeout(() => { app.floaters = app.floaters.filter((x) => x !== f) }, 1300); break }
+    case 'trick': if (inbox.live) inbox.list.push(e); break
+    case 'art': { if (app.page !== 'combat') break; if (inbox.live) { inbox.list.push(e); break } const text = ART_WORDS[e.id]; if (!text) break; const f: Floater = { id: uid++, on: e.id === 'finish' ? 'foe' : 'me', n: 0, kind: 'special', x: 46, text }; play('special'); app.floaters = [...app.floaters.slice(-9), f]; setTimeout(() => { app.floaters = app.floaters.filter((x) => x !== f) }, 1300); break }
+    case 'again': { if (app.page !== 'combat') break; if (inbox.live) { inbox.list.push(e); break } const f: Floater = { id: uid++, on: 'foe', n: 0, kind: 'special', x: 46, text: 'Again!' }; play('special'); app.floaters = [...app.floaters.slice(-9), f]; setTimeout(() => { app.floaters = app.floaters.filter((x) => x !== f) }, 1300); break }
     case 'path': {
       const p = PATH[e.id], m = p.moves.find((x) => x.level === e.level), st = p.steps.find((x) => x.level === e.level)
       play(m || st ? 'mastery' : 'level')

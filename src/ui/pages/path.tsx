@@ -78,7 +78,7 @@ function Mine({ p }: { p: PathDef }) {
 }
 
 // ---------------------------------------------------------------- in the fight
-const BOOST: Record<Boost, [string, string]> = { guard: ['Holding', '#6fa0e0'], focus: ['Steady', '#8fc46a'], nimble: ['Not there', '#b9c2e4'], haste: ['Quick', '#f0d060'], warmth: ['Warm', '#f0a860'] }
+const BOOST: Record<Boost, [string, string]> = { guard: ['Holding', '#6fa0e0'], focus: ['Steady', '#8fc46a'], nimble: ['Not there', '#b9c2e4'], haste: ['Quick', '#f0d060'], warmth: ['Warm', '#f0a860'], full: ['Well fed', '#f0c070'] }
 /** what your moves are doing for you just now, beside anything else that is the matter with you */
 export function Boosts() {
   const f = app.g.s.fight

@@ -283,9 +283,17 @@ def ghost():
     s_ = mat('#f0f2fa', 0, .85, '#dde2f2', 3, bump=[('weave', 44, .12), ('noise', 3, .5, (4, 4, .5))], sheen=.5)
     c = Clay((-1.1, -.9, -.05), (1.1, .9, 2.25), 120, .1)
     c.ball((0, 0, 1.78), (.27, .28, .31)).limb((0, 0, 1.5), (0, .02, .1), .27, .5)
-    c.limb((-.2, 0, 1.45), (-.78, -.26, 1.5), .16, .11).limb((.2, 0, 1.45), (.78, -.26, 1.5), .16, .11)
+    # there is nobody in particular under here, so in a fight the sheet is told where its hands are
+    from .stances import now
+    arms, hands = now.get('arms'), []
     for s in (-1, 1):
-        c.limb((s * .5, -.12, 1.38), (s * .66, -.18, .82), .12, .05, k=.16)
+        e, h = (Vector((s * .49, -.13, 1.47)), Vector((s * .78, -.26, 1.5))) if not arms else (Vector((s * .24, 0, 1.45)) + Vector(v) * 1.12 for v in arms[(s + 1) // 2])
+        hands.append(h)
+        c.limb((s * .2, 0, 1.45), tuple(e), .16, .14).limb(tuple(e), tuple(h), .14, .11)
+        m = e.lerp(h, .3) if arms else Vector((s * .5, -.12, 1.38))
+        c.limb(tuple(m), (m.x + s * .1, m.y - .02, max(.5, m.z - .56)), .12, .05, k=.16)
+    if arms:
+        now['A'] = {'hand': hands, 'top': Vector((0, 0, 1.95)), 'chest': Vector((0, -.2, 1.35)), 'foot': [Vector((-.19, -.2, .07)), Vector((.19, -.2, .07))], 'sh': [Vector((-.24, 0, 1.45)), Vector((.24, 0, 1.45))]}
     a = np.arctan2(c.Y, c.X)
     c.d = c.d + .035 * np.sin(a * 11 + .8 * np.sin(c.Z * 3)) * np.clip(1.35 - c.Z, 0, 1)
     c.d = np.maximum(c.d, .1 + .07 * np.sin(a * 9) - c.Z)
@@ -294,7 +302,8 @@ def ghost():
         ball(.075, mat('#0a0810', 0, .95), loc=(s * .11, -.262, 1.8), scale=(1, .35, 1.35)), ball(.018, glow('#c0d8ff', 7), loc=(s * .11, -.3, 1.8))
         ball(.12, leather('#5a3018'), loc=(s * .19, -.2, .07), scale=(1, 1.5, .6))
     plate([(-.11, -.1), (.1, -.12), (.12, .1), (-.09, .11)], .015, cloth('#8ab0e0', '#5a80b8'), .004, 1, loc=(.27, -.38, .86), rot=(.25, .2, 0)), [tube([(.16 + q * .06, -.42 + .012 * q, .97), (.17 + q * .06, -.41 + .012 * q, 1.02)], .008, dark(), 5) for q in range(4)]
-    put(lambda: Q.charm('#a0c8ff', '#80b0ff', 'lantern'), (.86, -.36, 1.2), (0, 0, 0), .26)
+    if not arms:
+        put(lambda: Q.charm('#a0c8ff', '#80b0ff', 'lantern'), (.86, -.36, 1.2), (0, 0, 0), .26)
 
 
 def nightshift():

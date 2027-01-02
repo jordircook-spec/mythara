@@ -6,6 +6,7 @@
 import { isOutfit, mendSkin } from './outfits'
 import { mendPath } from './paths'
 import { mendMuster } from './muster'
+import { mendBuild } from './build'
 import { ACTIVITY, PLOTS, CROP } from '../data/activities'
 import { GAME } from '../data/fair'
 import { GUILD } from '../data/guilds'
@@ -140,6 +141,7 @@ export function repair(raw: unknown): Save {
   for (const id in s.rooms) s.rooms[id] = Math.min(ROOM[id].tiers.length, Math.floor(s.rooms[id]))
   s.talents = counts(r.talents, (id) => id in TALENT)
   for (const id in s.talents) s.talents[id] = Math.min(TALENT[id].max, Math.floor(s.talents[id]))
+  Object.assign(s, mendBuild(r, obj))
   s.pets = counts(r.pets, (id) => id in PET)
   const sc = obj(r.scores)
   if (typeof sc.key === 'string' && typeof sc.name === 'string') s.scores = { key: sc.key.slice(0, 80), name: sc.name.slice(0, 16), friends: (Array.isArray(sc.friends) ? sc.friends : []).filter((x): x is string => typeof x === 'string').map((x) => x.slice(0, 16)).slice(0, 49), rank: num(sc.rank, 1, 1e9, 0) || undefined, all: num(sc.all, 1, 1e9, 0) || undefined }

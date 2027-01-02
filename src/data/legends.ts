@@ -9,7 +9,7 @@ import { SKILL, SKILLS } from './skills'
 /** what each level past 99 adds, on top of 1.5% experience in the skill */
 const EACH: Partial<Record<SkillId, [string, number]>> = {
   farming: ['farm.yield', 0.3], attack: ['acc.melee', 0.3], strength: ['dmg.melee', 0.2], defence: ['def.all', 0.3], hitpoints: ['hp.pct', 0.2],
-  ranged: ['dmg.ranged', 0.2], magic: ['dmg.magic', 0.2], prayer: ['faith.max', 1], slayer: ['dmg.slayer', 0.25],
+  ranged: ['dmg.ranged', 0.2], magic: ['dmg.magic', 0.2], prayer: ['faith.max', 1], slayer: ['dmg.slayer', 0.25], berserking: ['fury.dmg', 0.15], assassination: ['unseen', 0.5],
 }
 export const BEYOND = Object.fromEntries(SKILLS.map(({ id }) => { const [k, n] = EACH[id] ?? [`speed.${id}`, 0.15]; return [id, { [`xp.${id}`]: 1.5, [k]: n } as Mods] })) as Record<SkillId, Mods>
 
@@ -54,6 +54,8 @@ const L: Record<SkillId, [id: string, def: Def]> = {
   magic: ['unwritten', { name: 'The Unwritten', desc: 'There is a word in it that nobody has said yet. It is getting impatient.', text: 'Every third spell strikes for double damage. +15% magic damage, 20% chance to keep your runes', style: 'magic', kind: 'staff', speed: 2600, twoHand: true, acc: 240, str: 62, passive: ['rupture', 3], mods: { 'dmg.magic': 15, 'rune.save': 20 }, special: { name: 'First Draft', text: '340% spell damage', mult: 3.4 } }],
   prayer: ['vesper', { name: 'Vesper', desc: 'Rung once at dusk. Whatever is still standing is asked to leave.', text: 'Heals 10% of the damage it deals. Prayers cost 30% less, +40 maximum faith', style: 'melee', kind: 'warhammer', speed: 3000, acc: 216, str: 308, passive: ['leech', 10], mods: { 'prayer.cost': -30, 'faith.max': 40 }, special: { name: 'Evensong', text: '270% damage, heals 30%; the foe takes 20% more for 8 seconds', mult: 2.7, heal: 30, status: ['curse', 20, 8] } }],
   slayer: ['final_contract', { name: 'The Final Contract', desc: 'Signed at the bottom by everything it has met.', text: 'Foes below 25% health take double damage. +30% damage on contracts, +25% Slayer Marks', style: 'melee', kind: 'greatsword', speed: 3200, twoHand: true, acc: 226, str: 366, passive: ['execute', 25], mods: { 'dmg.slayer': 30, 'slayer.marks': 25 }, special: { name: 'Paid In Full', text: '340% damage and a deep bleed', mult: 3.4, status: ['bleed', 70, 8] } }],
+  berserking: ['last_straw', { name: 'The Last Straw', desc: 'It looks heavy. It is not heavy. That is what everybody was so worried about.', text: 'Foes above half health take 35% more damage. Rage builds 30% faster, and you hit 15% harder while you are berserk', style: 'melee', kind: 'battleaxe', speed: 2800, twoHand: true, acc: 222, str: 358, passive: ['cleave', 35], mods: { rage: 30, 'fury.dmg': 15 }, special: { name: 'And Another Thing', text: 'Four blows at 95% damage', mult: 0.95, hits: 4 } }],
+  assassination: ['foregone_conclusion', { name: 'Foregone Conclusion', desc: 'It had already happened when you came in.', text: '35% chance to strike twice. Your first blow does a further 60% damage, and you finish foes off from further away', style: 'melee', kind: 'dagger', speed: 1600, acc: 236, str: 166, passive: ['twin', 35], mods: { unseen: 60, finish: 4 }, special: { name: 'You Were Saying?', text: '400% damage that cannot miss', mult: 4, sure: true } }],
 }
 export const LEGEND = {} as Record<SkillId, string>
 for (const skill in L) {

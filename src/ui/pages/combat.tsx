@@ -1,13 +1,15 @@
 /** Battle: choose an opponent, watch it, help when it matters. */
 import type { ComponentChildren } from 'preact'
-import { useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { artOf } from '../../data/arts'
 import { PATH } from '../../data/paths'
 import { ITEMS } from '../../data/items'
 import { BOOKS, PRAYER, PRAYERS, SPELL, SPELLS } from '../../data/magic'
 import { BOSSES, FAMILIES, MONSTER, MONSTERS } from '../../data/monsters'
 import { REGION, REGIONS } from '../../data/world'
 import { DUNGEON } from '../../data/world'
-import { brace, castable, affordable, ghost, mine, odds as chances, special, specialOf, STANCES, STATUS, togglePrayer } from '../../engine/combat'
+import { art, brace, castable, affordable, furyLasts, ghost, mine, odds as chances, special, specialOf, raging, STANCES, STATUS, togglePrayer } from '../../engine/combat'
+import { artOpen } from '../../engine/guide'
 import { galleryAt } from '../../data/trials'
 import { rulesText, shrugAt } from '../../engine/trials'
 import { giantNow } from '../../engine/clan'
@@ -21,6 +23,7 @@ import { FoodSheet } from './bank'
 import { Portrait } from './character'
 import { Boosts, MoveRow } from './path'
 import { Notes } from './bestiary'
+import { Acting, canAct } from '../stage/fight'
 
 let where = ''
 export function Combat() {
@@ -91,12 +94,19 @@ function Ready() {
   </div>
 }
 function Stances() {
-  const g = app.g, st = g.style()
-  return <div class="stances">{STANCES[st].map((x) => <button type="button" key={x.id} title={x.text} class={g.s.stance[st] === x.id ? 'on' : ''} onClick={() => { g.s.stance[st] = x.id; g.dirty(); bump() }}><b>{x.name}</b><small>{x.text}</small></button>)}</div>
+  const g = app.g, st = g.style(), can = STANCES[st].filter((x) => { const a = artOf(x.id); return !a || artOpen(g, a) })
+  return <div class={`stances ${can.length > 4 ? 'many' : ''}`}>{can.map((x) => <button type="button" key={x.id} title={x.text} class={`${artOf(x.id) ? x.id : ''} ${g.s.stance[st] === x.id ? 'on' : ''}`} onClick={() => { g.s.stance[st] = x.id; g.dirty(); bump() }}><b>{x.name}</b><small>{x.text}</small></button>)}</div>
 }
 const Status = ({ st, more }: { st: StatusMap; more?: ComponentChildren }) => <div class="status">{more}{Object.entries(st).map(([k, x]) => <span key={k} style={{ '--c': STATUS[k as StatusId].colour }} title={STATUS[k as StatusId].text(x!.power)}>{STATUS[k as StatusId].name} {Math.ceil(x!.left / 1000)}s</span>)}</div>
 const Floats = ({ on }: { on: 'foe' | 'me' }) => <>{app.floaters.filter((f) => f.on === on).map((f) => <span key={f.id} class={`float ${f.kind}`} style={{ left: `${f.x}%` }}>{f.kind === 'miss' ? 'Miss' : f.kind === 'block' ? 'Blocked' : f.kind === 'heal' ? `+${fmt(f.n)}` : f.text ?? fmt(f.n)}</span>)}</>
 
+/** how cross you are, or whether anybody knows that you are there */
+function Temper() {
+  const g = app.g, f = g.s.fight!, way = art(g)
+  if (way === 'berserking' && raging(g)) return <span style={{ '--c': '#ff5a2c' }} title="You hit harder and faster, and you forget to duck">Berserk {Math.ceil(f.fury! / 1000)}s</span>
+  if (way === 'assassination' && f.foe && !f.foe.seen) return <span style={{ '--c': '#9aa8d8' }} title="Your next blow cannot miss, and it lands hard">Unseen</span>
+  return null
+}
 /** a boss gets to be announced */
 function Entrance() {
   const e = app.entrance
@@ -115,6 +125,20 @@ function HouseRules({ floor }: { floor: number }) {
   const shrug = shrugAt(floor)
   return <div class="houserules">{rulesText(floor).filter((r) => r.id !== 'none').map((r) => <span key={r.id} title={r.text}><b>{r.name}</b>{r.id === 'mirror' && shrug ? `This floor shrugs off ${shrug}` : r.id === 'mirror' ? 'It fights the way you do' : r.text}</span>)}</div>
 }
+/** the stage is as tall as leaves everything there is to press on the screen, whatever the phone and however it is held */
+function useRoom(at: { current: HTMLDivElement | null }) {
+  useLayoutEffect(() => {
+    const room = at.current!, arena = room.parentElement!, main = document.getElementById('main')
+    if (!main) return
+    const fit = () => {
+      const last = arena.querySelector('.movesrow') ?? arena.querySelector('.controls')!, top = arena.getBoundingClientRect().top, h = room.offsetHeight
+      const rest = last.getBoundingClientRect().bottom - top - h, above = top - main.getBoundingClientRect().top + main.scrollTop
+      const want = Math.round(Math.max(innerHeight > 480 ? 150 : 128, Math.min(innerHeight * 0.43, 470, main.clientHeight - above - rest - 10)))
+      if (Math.abs(want - h) > 1) room.style.height = `${want}px`
+    }
+    fit(); const o = new ResizeObserver(fit); o.observe(main); o.observe(arena); return () => o.disconnect()
+  }, [])
+}
 function Arena() {
   const g = app.g, s = g.s, f = s.fight!, t = s.task!, foe = f.foe, m = foe ? MONSTER[foe.id] : null
   const a = mine(g, foe), hp = Math.max(0, Math.ceil(s.hp)), max = g.maxHp()
@@ -125,27 +149,34 @@ function Arena() {
   const tower = f.dungeon === 'trials' ? galleryAt(f.floor!) : null
   const bg = tower ? `trials/${tower.id}` : f.floor ? 'dungeons/endless' : d ? d.giant ? `regions/${giantNow(g).region}` : `dungeons/${d.id}` : `regions/${MONSTER[t.id]?.region ?? 'hearthmere'}`
   const shaking = performance.now() - app.shake < 260
-  const maxFaith = g.maxFaith(), pal = g.spirit()
+  const maxFaith = g.maxFaith(), way = art(g), pal = g.spirit(), room = useRef<HTMLDivElement>(null), acting = canAct(foe?.id)
+  useRoom(room)
+  const foeBar = (x: { hp: number; max: number }) => (x.hp / x.max) * 100
   return (
-    <section class={`arena ${shaking ? 'shake' : ''} ${m?.boss ? 'isboss' : ''}`} style={{ backgroundImage: artUrl(bg) }}>
+    <section class={`arena ${acting ? 'acted' : 'still'} ${shaking && !acting ? 'shake' : ''} ${m?.boss ? 'isboss' : ''}`} style={acting ? undefined : { backgroundImage: artUrl(bg) }}>
+      {acting && <Acting bg={bg} box={room} />}
       <div class="line"><b>{tower ? tower.name : d ? d.name : REGION[MONSTER[t.id].region].name}</b><span>{f.floor ? `Floor ${f.floor}` : d && !d.giant ? `${f.wave! + 1} of ${d.waves.length}` : `${fmt(f.kills)} defeated`}{t.goal ? ` of ${t.goal}` : ''}</span></div>
-      <div class="field">
+      <div class="boards">
         <div class="side foeside">
           {m && foe ? <><div class="plate"><b>{m.name}</b><small>Level {foe.level}</small></div>
-            <Bar cls="hp red" pct={(foe.hp / foe.max) * 100} label="Enemy health">{fmt(Math.max(0, foe.hp))} / {fmt(foe.max)}</Bar>
-            {foe.shield > 0 && <Bar cls="mini shield" pct={(foe.shield / foe.max) * 400} label="Shield" />}
+            <Bar cls="hp red" late={foeBar(foe)} pct={foeBar(foe)} label="Enemy health">{fmt(Math.max(0, foe.hp))} / {fmt(foe.max)}</Bar>
             <Bar cls="mini swing" f={() => { const x = app.g.s.fight?.foe; if (!x) return 0; if (x.wind) return 1 - (x.wind.left - since()) / x.wind.total; return 1 - (x.next - since()) / chances(app.g, x).b.speed }} label="Enemy attack" />
-            <div class="mob">{foe.id === 'your_reflection' ? <span class={`inglass ${foe.hp <= 0 ? 'dead' : ''}`}><Portrait s="100%" plain /></span> : <Art k={m.art} s="100%" cls={`big ${foe.hp <= 0 ? 'dead' : ''}`} />}<Floats on="foe" /></div><Status st={foe.status} />
-            {foe.ward && <span class="wardnote">Immune to {foe.ward} for now</span>}</>
-            : <div class="waiting">{f.resting ? <><b>Catching your breath</b><Bar cls="hp green" pct={(s.hp / (max * 0.9)) * 100} label="Resting" /></> : <><b>{d?.giant ? 'It is getting up again' : d ? 'Moving on' : 'Looking for another'}</b><Bar cls="mini gold" f={() => { const x = app.g.s.fight; return x ? 1 - (x.wait - since()) / Math.max(1, x.waitTotal) : 0 }} label="Next opponent" /></>}</div>}
+            {foe.shield > 0 && <Bar cls="mini shield" pct={(foe.shield / foe.max) * 400} label="Shield" />}</>
+            : f.resting ? <><div class="plate"><b>Resting</b><small>Catching your breath</small></div><Bar cls="hp green" pct={(s.hp / (max * 0.9)) * 100} label="Resting" /></>
+            : <><div class="plate"><b>{d?.giant ? 'Not finished' : d ? 'Moving on' : 'Searching'}</b><small>{d?.giant ? 'It is getting up again' : d ? 'To whatever is next' : 'Looking for another'}</small></div><Bar cls="mini gold" f={() => { const x = app.g.s.fight; return x ? 1 - (x.wait - since()) / Math.max(1, x.waitTotal) : 0 }} label="Next opponent" /></>}
         </div>
         <div class="side myside">
-          <div class="mob"><Portrait s="100%" plain />{pal && <span class="pal" title={`${pal.name} strikes every ${pal.ally!.every} seconds`}><Art k={pal.icon} s="100%" /></span>}<Floats on="me" /></div><Status st={f.status} more={<Boosts />} />
           <div class="plate"><b>{s.name}</b><small>{o ? `You hit ${o.me}%, it hits ${o.foe}%` : ''}</small></div>
-          <Bar cls={`hp green ${hp / max < 0.3 ? 'low' : ''}`} pct={(hp / max) * 100} label="Your health">{fmt(hp)} / {fmt(max)}</Bar>
+          <Bar cls={`hp green ${hp / max < 0.3 ? 'low' : ''}`} late={(hp / max) * 100} pct={(hp / max) * 100} label="Your health">{fmt(hp)} / {fmt(max)}</Bar>
           <Bar cls="mini swing" f={() => { const x = app.g.s.fight; return x?.foe ? 1 - (x.next - since()) / a.speed : 0 }} label="Your attack" />
+          {way === 'berserking' && <Bar cls={`mini rage ${raging(g) ? 'full' : ''}`} f={() => { const x = app.g.s.fight; return !x ? 0 : raging(app.g) ? Math.max(0, x.fury! - (x.foe ? since() : 0)) / furyLasts(app.g) : (x.rage ?? 0) / 100 }} label="Rage" />}
           {(s.prayers.length > 0 || s.faith < maxFaith) && <Bar cls="mini faith" pct={(s.faith / maxFaith) * 100} label="Faith" />}
         </div>
+      </div>
+      <div class="room" ref={room}>
+        <div class="tags"><div>{m && foe && <><Status st={foe.status} />{foe.ward && <span class="wardnote">Immune to {foe.ward} for now</span>}</>}</div><div><Status st={f.status} more={<><Temper /><Boosts /></>} /></div></div>
+        {!acting && <div class="stills"><div class="mob foeside">{m && foe && (foe.id === 'your_reflection' ? <span class={`inglass ${foe.hp <= 0 ? 'dead' : ''}`}><Portrait s="100%" plain /></span> : <Art k={m.art} s="100%" cls={`big ${foe.hp <= 0 ? 'dead' : ''}`} />)}<Floats on="foe" /></div>
+          <div class="mob myside"><Portrait s="100%" plain />{pal && <span class="pal" title={`${pal.name} strikes every ${pal.ally!.every} seconds`}><Art k={pal.icon} s="100%" /></span>}<Floats on="me" /></div></div>}
       </div>
       <Entrance />
       {tower && <HouseRules floor={f.floor!} />}

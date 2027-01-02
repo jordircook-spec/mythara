@@ -10,6 +10,8 @@ export const pageOpen = (g: Game, id: string) => !!g.s.guide.all || !(id in PAGE
 export const skillOpen = (g: Game, k: SkillId) => !!g.s.guide.all || !(k in SKILL_AT) || !!g.s.guide.open[key(k)] || g.s.xp[k] > 0
 /** the next few to come, soonest first */
 export const pagesToCome = (g: Game) => Object.entries(PAGES_AT).filter(([id]) => !pageOpen(g, id)).sort((a, b) => a[1] - b[1])
+/** a way of fighting opens with its skill, or as soon as somebody has begun to teach it to you */
+export const artOpen = (g: Game, k: 'berserking' | 'assassination') => skillOpen(g, k) || !!g.s.quests[k === 'berserking' ? 'rage_1' : 'hush_1']
 export const skillsToCome = (g: Game) => SKILLS_AT.map(([n, l]) => [n, l.filter((k) => !skillOpen(g, k))] as const).filter(([, l]) => l.length)
 
 /** moves on past whatever has been done, and opens what is due. Returns what has just opened */

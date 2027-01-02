@@ -74,16 +74,18 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 ## The game
 
 - **Pick something and let it run.** Every activity repeats by itself, up to 12 hours with the game closed and longer as you unlock more. Being away earns exactly what watching would.
-- **39 skills to 99, then on to 200.** Mining, smithing, beekeeping, sailing, taming, summoning. They feed each other: ore becomes bars, bars become blades, blades open the next valley. Reach 99 and the skill's cape is yours. Every level past it is a permanent bonus. Or start the skill again, and be better at it for good.
-- **39 weapons at level 200.** One for each skill, with its own look, power and special attack. An axe that grew. A ship's anchor. A quill.
+- **41 skills to 99, then on to 200.** Mining, smithing, beekeeping, sailing, taming, summoning. They feed each other: ore becomes bars, bars become blades, blades open the next valley. Reach 99 and the skill's cape is yours. Every level past it is a permanent bonus. Or start the skill again, and be better at it for good.
+- **41 weapons at level 200.** One for each skill, with its own look, power and special attack. An axe that grew. A ship's anchor. A quill.
 
-  <img src="docs/readme/legends.jpg" width="100%" alt="The 39 weapons, one for each skill at level 200">
+  <img src="docs/readme/legends.jpg" width="100%" alt="The 41 weapons, one for each skill at level 200">
 
-- **188 quests.** Every one written by hand, and everybody has something to say. Some of it is even useful.
+- **196 quests.** Every one written by hand, and everybody has something to say. Some of it is even useful.
 - **People who remember.** Quests ask what you think, and what you say changes what happens next. Weeks later somebody will bring it up, or there will be a letter with something folded into it. No answer is the wrong one.
 - **Down the Old Well.** Everybody has thrown a penny in and made a wish. This is where they land: a town where it has rained pennies for two hundred years, and under it a stair that nobody has been to the bottom of.
 - **Raise nine kingdoms.** They were forgotten, not destroyed. Put each one back a piece at a time, 81 great works in all, and each finished kingdom gives you something for good.
-- **Real fights.** 99 creatures, 23 bosses and ten Keepers with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself.
+- **Build your own hero.** A skill tree with four branches and 28 talents, twelve callings that change how you play, and three ways to go for every skill at level 50. Keep up to five builds and change between them with a tap. Changing your mind is free.
+- **Berserking and Assassination.** Get crosser with every blow until you stop being careful, or land the first one before anybody has seen you. Both are skills of their own, with a teacher, quests and weapons.
+- **Real fights.** 99 creatures, 23 bosses and ten Keepers with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself. Everybody acts it out: swords swing, arrows fly, dragons breathe, and a boss makes an entrance.
 - **The Great Hunt.** A new beast every week, and every rank you beat makes the next one stronger. It has no top.
 - **The Eternal Trials.** A tower of a hundred floors, every one harder than the last. Ten galleries, each with a house rule of its own: food that heals half, prayers nobody hears, mirrors that have seen it before. A Keeper waits on every tenth floor with a prize there is no other way to get. Every Monday the whole world starts again from the bottom, and whoever gets highest gets a name for it. Falling costs you nothing.
 - **The Fairground.** Eight games to play with your own hands, from Hook a Duck to Hens on the Roof, and a stall to spend the tickets at.
@@ -102,7 +104,7 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 - **Easy to start.** Elder Ottoline shows you round for the first ten minutes, and the rest of the game opens a little at a time.
 - **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look, your scores and what you do for your clan are sent, and leaving deletes them.
 - **Mastery beyond the skill.** All 720 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
-- **Rare drops, logged.** 934 things to find: 855 in the item log, 40 capes and the 39 weapons above. There is also a boss log, relic sets, a bestiary and 53 pets. The odds are always shown.
+- **Rare drops, logged.** 946 things to find: 863 in the item log, 42 capes and the 41 weapons above. There is also a boss log, relic sets, a bestiary and 53 pets. The odds are always shown.
 - **A world to open.** 20 regions, 60 hidden places, 14 dungeons, an endless stair and a tower.
 - **Mend the sky.** Stars fall while your hero works. Put them back, one at a time, and finish twelve constellations. Each one is a lasting bonus.
 - **Want it? Plan it.** Choose anything you can make and the game works out every step, from the ore in the ground, then does them all.

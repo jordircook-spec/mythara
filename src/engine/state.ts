@@ -9,12 +9,13 @@ import { newMuster, type Muster } from './muster'
 import { newDoor, type Door } from './door'
 import { newPath, type PathState } from './paths'
 import type { Boost } from '../data/paths'
+import type { Build } from './build'
 
 /** lamp oil, in the phone app: what it gives, how long each pour lasts and how much the lamp holds */
 export const OIL_PCT = 10, OIL_EACH = 2 * 3_600_000, OIL_MAX = 4 * OIL_EACH
 export const SAVE_VERSION = 1
 
-export type Stance = 'accurate' | 'aggressive' | 'defensive' | 'balanced' | 'rapid' | 'longrange' | 'standard' | 'warding'
+export type Stance = 'accurate' | 'aggressive' | 'defensive' | 'balanced' | 'rapid' | 'longrange' | 'standard' | 'warding' | 'berserk' | 'shadow'
 export interface Stack { id: string; n: number }
 export interface Task {
   kind: 'skill' | 'fight' | 'dungeon'
@@ -52,9 +53,14 @@ export interface Foe {
   omen?: string
   /** has been hit at least once */
   struck?: boolean
+  /** how long you have been at each other, in milliseconds */
+  age?: number
   /** its purse has been taken already */
   robbed?: boolean
   wind?: { ability: string; left: number; total: number; braced?: boolean }
+  /** it knows that you are there; and how long until you have slipped away again */
+  seen?: boolean
+  slip?: number
 }
 export interface Fight {
   foe: Foe | null
@@ -84,6 +90,10 @@ export interface Fight {
   barrier?: number
   /** time until the spirit beside you strikes */
   ally?: number
+  /** how cross you are, out of 100; how long you will go on being berserk, and whether that has saved you once already */
+  rage?: number
+  fury?: number
+  spared?: boolean
   started: number
   loot: Stack[]
   xp: number
@@ -146,6 +156,10 @@ export interface Save {
   rooms: Record<string, number>
   trophies: string[]
   talents: Record<string, number>
+  /** a specialisation for each skill, the callings you follow, and builds you have put by */
+  specs: Partial<Record<SkillId, string>>
+  calls: string[]
+  builds: Build[]
   stars: number
   pets: Record<string, number>
   petOut: string[]
@@ -229,7 +243,7 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
     bank: { shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 }, order: ['shrimp', 'bronze_arrow', 'wisp_rune', 'gale_rune'], locked: {}, tabs: [],
     equip: { cape: 'travellers_cloak' }, ammo: 0, food: [null, null], foodAt: 0, loadouts: [], hp: 100, faith: 20, stance: { melee: 'accurate', ranged: 'accurate', magic: 'standard' }, spell: '', prayers: [],
     auto: { special: true, retreat: true, repeat: true, potion: false, meal: false, contract: false, moves: true }, buffs: [], hearth: { pct: 0, left: 0 }, task: null, queue: [], fight: null, plots: {}, expeditions: [], survey: {}, secrets: {}, flags: {}, regions: { hearthmere: 1 },
-    upgrades: {}, rooms: {}, trophies: [], talents: {}, stars: 0, pets: {}, petOut: [], quests: {}, questsDone: {}, contract: null, contractsRow: 0, log: { travellers_cloak: 1, meridian_shard: 1, shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 },
+    upgrades: {}, rooms: {}, trophies: [], talents: {}, specs: {}, calls: [], builds: [], stars: 0, pets: {}, petOut: [], quests: {}, questsDone: {}, contract: null, contractsRow: 0, log: { travellers_cloak: 1, meridian_shard: 1, shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 },
     kills: {}, best: {}, achieved: {}, stats: {}, daily: { day: '', tasks: [], week: '', weekly: [] }, season: { id: 'embers', xp: 0, claimed: [], tokens: 0, frames: ['plain'], banners: ['hearthmere'], titles: [] }, shop: { day: '', bought: {} }, trades: [],
     settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false, visitors: true }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, post: { next: 0, got: {}, read: {} }, page: '', plan: null, guide: { at: -1, all: 1, open: {}, fresh: [] },
     table: { sockets: {}, ranks: {} }, harbour: { name: 'Unsinkable II', ship: {}, out: null, been: {}, curios: {}, log: [] }, fair: { goes: {}, best: {}, medals: {} }, guilds: { rep: {}, done: {}, jobs: {} },

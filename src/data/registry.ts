@@ -8,6 +8,8 @@ import { LEGEND } from './legends'
 import { COLLARS, CUPS, FIGHTING, fightingOf, LENT, NATURES } from './arena'
 import { BADGES, EVENTS, GIANTS, HALL } from './clans'
 import { GALLERIES, HOUSE_RULES, KEEPERS, LOST } from './trials'
+import { CALLINGS } from './calls'
+import { SPECS } from './specs'
 import { ITEMS } from './items'
 import { PARTS, VOYAGES } from './harbour'
 import { ALMANAC, HUNT_LIFE, KINGDOMS, PAGES } from './road'
@@ -91,7 +93,7 @@ add(USES, 'brass_peg', { text: 'Lost Property, in the Eternal Trials', icon: 'na
 add(SOURCES, 'slayer_mark', { text: 'Finishing slayer contracts', icon: 'skills/slayer', go: ['skill', 'slayer'] })
 for (const s of ['compost', 'rich_compost']) add(USES, s, { text: 'Spread on a plot', icon: ITEMS[s].icon, go: ['skill', 'farming'] })
 
-export const MOD_KEYS = new Set(`xp.all xp.combat xp.gathering xp.artisan speed.all speed.gathering speed.artisan double.all save.all mastery.all acc.melee acc.ranged acc.magic acc.all acc.slayer dmg.melee dmg.ranged dmg.magic dmg.all dmg.slayer dmg.boss def.all dr hp.pct crit lifesteal regen atkspeed evade thorns gold.all gold.monster gold.thieving gold.minstrelsy star.find voyage.speed drink.time scroll.time spirit.time spirit.power sigil.power fair.tickets guild.rep rare food.heal farm.yield slayer.marks prayer.cost faith.max rune.save ammo.save potion.time house.discount expedition.speed hearth nest gems seeds maps immune.poison immune.chill ward.ember bank.slots offline.hours queue.slots food.slots loadouts autoeat pet.xp pet.chance pet.slots trophy.slots second.wind`.split(' '))
+export const MOD_KEYS = new Set(`xp.all xp.combat xp.gathering xp.artisan speed.all speed.gathering speed.artisan double.all save.all mastery.all acc.melee acc.ranged acc.magic acc.all acc.slayer dmg.melee dmg.ranged dmg.magic dmg.all dmg.slayer dmg.boss rage fury.time fury.dmg unseen finish def.all dr hp.pct crit lifesteal regen atkspeed evade thorns gold.all gold.monster gold.thieving gold.minstrelsy star.find voyage.speed drink.time scroll.time spirit.time spirit.power sigil.power fair.tickets guild.rep rare food.heal farm.yield slayer.marks prayer.cost faith.max rune.save ammo.save potion.time house.discount expedition.speed hearth nest gems seeds maps immune.poison immune.chill ward.ember bank.slots offline.hours queue.slots food.slots loadouts autoeat pet.xp pet.chance pet.slots trophy.slots second.wind`.split(' '))
 for (const k of SKILL_IDS) for (const p of ['xp', 'speed', 'double', 'save', 'success', 'mastery']) MOD_KEYS.add(`${p}.${k}`)
 
 /** every broken reference in the databases, in words; an empty list means the data is sound */
@@ -212,6 +214,9 @@ export function artKeys(): string[] {
   for (const p of PETS) k.add(p.icon)
   for (const r of ROOMS) k.add(r.icon)
   for (const t of TALENTS) k.add(t.icon)
+  for (const c of CALLINGS) k.add(c.icon)
+  for (const x of SPECS) k.add(x.icon)
+  k.add('nav/builds')
   for (const a of ACHIEVEMENTS) k.add(a.icon)
   for (const t of TRACK) k.add(t.icon)
   for (const s of SKILL_IDS) k.add(`skills/${s}`)

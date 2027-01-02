@@ -9,9 +9,11 @@ export function keep() {
         if (e.data !== 'ready' || localStorage.getItem('starmend.offline')) return
         localStorage.setItem('starmend.offline', '1'); toast({ tone: 'plain', icon: 'items/last_lantern', text: 'Saved to this device', sub: 'Starmend now opens without a signal' })
       })
-      await navigator.serviceWorker.register('./sw.js'); const r = await navigator.serviceWorker.ready
       // on a metered connection only what is looked at is kept
-      if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) r.active?.postMessage('fill')
+      const fill = (w?: ServiceWorker | null) => { if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) w?.postMessage('fill') }
+      // an update has just taken over: it fetches what has changed straight away, so that the next time it opens it is all there
+      navigator.serviceWorker.addEventListener('controllerchange', () => fill(navigator.serviceWorker.controller))
+      await navigator.serviceWorker.register('./sw.js'); fill((await navigator.serviceWorker.ready).active)
     } catch { /* private windows and embedded pages may refuse, and the game is fine without it */ }
   }
   setTimeout(go, 6000)

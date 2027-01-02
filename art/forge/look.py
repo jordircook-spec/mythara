@@ -1,4 +1,4 @@
-"""The look of the game itself: one set of gold emblems for every page, and the big painted pictures the pages stand in."""
+"""The look of the game itself: an emblem for every page, each in colours of its own, and the big painted pictures the pages stand in."""
 from .core import *
 from . import gear as G
 from . import goods as Q
@@ -9,10 +9,32 @@ from .legends import dark
 
 R_ = random.Random
 DIAG = (0, math.radians(45), 0)
-# three materials and no more: that is what makes them one set
-AU = lambda: mat('#e8ae3c', 1, .24, '#c07a1c', 2.2, wear='#fff2b8', bump=[('noise', 12, .07)])
-AU2 = lambda: mat('#b06e1c', 1, .32, '#7c4610', 2.2, wear='#ffd880', bump=[('noise', 12, .07)])
-VI = lambda e=.35: mat('#5a28b8', .1, .18, '#3c1690', 2, coat=1, emit='#7a38ff', emit_s=e, wear='#c8a0ff')
+# the painted pictures are gold and violet; an emblem is whatever colour the thing it is a picture of would be, so that no two look alike in a row
+_own = []
+_or = lambda i, f: lambda *a: _own[i](*a) if len(_own) > i else f(*a)
+GOLD = lambda *_: mat('#e8ae3c', 1, .24, '#c07a1c', 2.2, wear='#fff2b8', bump=[('noise', 12, .07)])
+AU = _or(0, GOLD)
+AU2 = _or(1, lambda: mat('#b06e1c', 1, .32, '#7c4610', 2.2, wear='#ffd880', bump=[('noise', 12, .07)]))
+VI = _or(2, lambda e=.35: mat('#5a28b8', .1, .18, '#3c1690', 2, coat=1, emit='#7a38ff', emit_s=e, wear='#c8a0ff'))
+C4, C5 = _or(3, GOLD), _or(4, GOLD)
+
+
+def shade(c, k):
+    """a colour a step darker (below nothing) or nearer white (above it)"""
+    v = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join(f'{round(x * (1 + k) if k < 0 else x + (255 - x) * k):02x}' for x in v)
+
+
+def paint(c, e=.12):
+    """smooth and bright, like a toy"""
+    return lambda *_: mat(c, 0, .3, shade(c, -.1 if min(int(c[i:i + 2], 16) for i in (1, 3, 5)) > 150 else -.28), 2, coat=.8, wear=shade(c, .45), emit=c, emit_s=e, bump=[('noise', 10, .04)])
+
+
+def steel(c='#b4c4d8'):
+    return lambda *_: mat(c, 1, .24, shade(c, -.3), 2.2, wear=shade(c, .7), bump=[('noise', 12, .06)])
+
+
+lit = lambda c, e=2.5: lambda *_: glow(c, e)
 STAR = lambda R=.62, r=.26, n=4: [(math.cos(a) * (R if i % 2 == 0 else r), math.sin(a) * (R if i % 2 == 0 else r)) for i, a in enumerate(np.linspace(HALF, HALF + TAU, n * 2, endpoint=False))]
 pl = lambda o, t=.16, m=None, b=.04, **k: plate(o, t, m or AU(), b, 2, **k)
 arc = lambda r, a, b, n=20, cx=0, cz=0: [(cx + r * math.cos(t), cz + r * math.sin(t)) for t in np.linspace(a, b, n)]
@@ -20,8 +42,8 @@ arc = lambda r, a, b, n=20, cx=0, cz=0: [(cx + r * math.cos(t), cz + r * math.si
 
 def home():
     pl([(-.66, -.8), (.66, -.8), (.66, .12), (-.66, .12)], .3)
-    pl([(-1.0, .02), (0, .98), (1.0, .02), (.8, -.1), (0, .66), (-.8, -.1)], .44)
-    pl([(.4, .5), (.66, .5), (.66, .95), (.4, .95)], .26)
+    pl([(-1.0, .02), (0, .98), (1.0, .02), (.8, -.1), (0, .66), (-.8, -.1)], .44, AU2())
+    pl([(.4, .5), (.66, .5), (.66, .95), (.4, .95)], .26, C4())
     pl([(-.2, -.8), (.2, -.8), (.2, -.28)] + arc(.2, 0, math.pi, 12, 0, -.28) + [(-.2, -.28)], .36, VI())
 
 
@@ -33,17 +55,17 @@ def skills():
                 box((.84, .34, .42), AU(), .07, loc=(0, 0, .72)), box((.16, .38, .5), AU2(), .04, loc=(0, 0, .72))
             else:
                 o = [(-.9, .36), (-.4, .74), (0, .84), (.4, .74), (.9, .36), (.42, .5), (0, .58), (-.42, .5)]
-                pl(o, .26)
+                pl(o, .26, C4())
         put(one, (0, .2 * s, 0), (0, s * .72, 0), 1.0)
 
 
 def combat():
-    put(lambda: (G.blade(G.edge_rows(1.75, .2, 'taper', tip=.3), AU(), .07, .45), tube([(-.42, 0, 0), (.42, 0, 0)], .085, AU2(), 10), tube([(0, 0, 0), (0, 0, -.42)], .085, VI(.2), 10), ball(.14, AU(), loc=(0, 0, -.5))), (-.42, 0, -.42), (0, .78, 0), 1.0)
+    put(lambda: (G.blade(G.edge_rows(1.75, .2, 'taper', tip=.3), AU(), .07, .45), tube([(-.42, 0, 0), (.42, 0, 0)], .085, AU2(), 10), tube([(0, 0, 0), (0, 0, -.42)], .085, VI(.2), 10), ball(.14, AU2(), loc=(0, 0, -.5))), (-.42, 0, -.42), (0, .78, 0), 1.0)
 
 
 def crossed():
     for s in (-1, 1):
-        put(lambda: (G.blade(G.edge_rows(1.75, .17, 'taper', tip=.3), AU(), .06, .45), tube([(-.36, 0, 0), (.36, 0, 0)], .08, AU2(), 10), tube([(0, 0, 0), (0, 0, -.36)], .075, VI(.2), 10), ball(.12, AU(), loc=(0, 0, -.44))), (s * -.62, .1 * s, -.62), (0, s * .78, 0), .98)
+        put(lambda: (G.blade(G.edge_rows(1.75, .17, 'taper', tip=.3), AU(), .06, .45), tube([(-.36, 0, 0), (.36, 0, 0)], .08, AU2(), 10), tube([(0, 0, 0), (0, 0, -.36)], .075, VI(.2), 10), ball(.12, AU2(), loc=(0, 0, -.44))), (s * -.62, .1 * s, -.62), (0, s * .78, 0), .98)
 
 
 def bank():
@@ -56,8 +78,8 @@ def bank():
 
 
 def more():
-    for x in (-.72, 0, .72):
-        ball(.25, AU(), loc=(x, 0, 0))
+    for x, m in ((-.72, AU), (0, AU2), (.72, VI)):
+        ball(.25, m(), loc=(x, 0, 0))
 
 
 def satchel():
@@ -73,7 +95,7 @@ def helm():
     k.box((0, 0, -.98), (1.5, 1.5, .18), sub=True)
     k.box((0, -.8, .06), (.52, .5, .075), .02, sub=True).box((0, -.8, -.4), (.055, .5, .5), .02, sub=True)
     k.mesh(AU(), 60)
-    ball(.5, mat('#1a0c38', 0, .6, emit='#7a38ff', emit_s=.6), loc=(0, -.02, -.1))
+    ball(.5, mat('#0c0e1c', 0, .6, emit='#60b0ff', emit_s=.5), loc=(0, -.02, -.1))
     tube(spline([(0, -.74, .2), (0, -.7, .7), (0, 0, 1.02), (0, .7, .7), (0, .78, 0)], 30), lambda t: .09 + .05 * math.sin(math.pi * t), VI(.3), 12, flat=.8)
 
 
@@ -96,7 +118,7 @@ def coins():
 def scroll():
     pl([(-.52, -.7), (.52, -.7), (.52, .7), (-.52, .7)], .12)
     for s in (-1, 1):
-        lathe([(0, -.72), (.19, -.72), (.19, .72), (0, .72)], AU(), 26, 'X', loc=(0, 0, s * .76), smooth=30), [ball(.13, AU2(), loc=(x, 0, s * .76)) for x in (-.8, .8)]
+        lathe([(0, -.72), (.19, -.72), (.19, .72), (0, .72)], C4(), 26, 'X', loc=(0, 0, s * .76), smooth=30), [ball(.13, AU2(), loc=(x, 0, s * .76)) for x in (-.8, .8)]
     for q in range(3):
         box((.66 - .2 * (q == 2), .1, .09), VI(.3), .02, loc=(-.1 * (q == 2), -.1, .34 - q * .26))
     pl(STAR(.16, .07), .06, AU2(), .01, loc=(.34, -.08, -.4))
@@ -104,10 +126,10 @@ def scroll():
 
 def daily():
     pl([(-.8, -.82), (.8, -.82), (.8, .7), (-.8, .7)], .26)
-    pl([(-.68, -.7), (.68, -.7), (.68, .26), (-.68, .26)], .1, mat('#1c1038', .2, .4), .02, loc=(0, -.14, 0))
+    pl([(-.68, -.7), (.68, -.7), (.68, .26), (-.68, .26)], .1, C4(), .02, loc=(0, -.14, 0))
     for x in (-.4, .4):
         tube([(x, -.06, .5), (x, -.06, .98)], .08, AU2(), 10)
-    tube([(-.38, -.24, -.24), (-.1, -.24, -.52), (.42, -.24, .08)], .1, AU(), 10)
+    tube([(-.38, -.24, -.24), (-.1, -.24, -.52), (.42, -.24, .08)], .1, VI(.3), 10)
 
 
 def trophy():
@@ -139,7 +161,7 @@ def globe():
     ball(.68, VI(.25), loc=(0, 0, .1))
     for o in ([(-.4, .5), (-.05, .58), (.05, .25), (-.2, .0), (-.45, .2)], [(.1, .0), (.5, .1), (.5, -.3), (.15, -.45)], [(-.45, -.15), (-.12, -.2), (-.25, -.5)]):
         put(lambda: pl(spline([(x, z) for x, z in o], 30, True), .1, AU(), .03), (0, -.56, .1), (0, 0, 0), 1.0)
-    ring(.86, .07, AU(), 60, 10, loc=(0, 0, .1), rot=(0, .4, 0)), tube([(-.34, 0, .9), (-.42, 0, 1.06)], .08, AU2(), 8), tube([(.34, 0, -.7), (.42, 0, -.88)], .08, AU2(), 8)
+    ring(.86, .07, C4(), 60, 10, loc=(0, 0, .1), rot=(0, .4, 0)), tube([(-.34, 0, .9), (-.42, 0, 1.06)], .08, AU2(), 8), tube([(.34, 0, -.7), (.42, 0, -.88)], .08, AU2(), 8)
     lathe([(0, -1.0), (.5, -1.0), (.46, -.9), (0, -.84)], AU2(), 40)
 
 
@@ -155,7 +177,7 @@ def castle():
 def ship():
     pl(spline([(-.95, -.3), (-.66, -.72), (.6, -.72), (1.0, -.18), (.3, -.34), (-.5, -.34)], 50, True), .4)
     tube([(-.05, 0, -.4), (-.05, 0, 1.0)], .06, AU2(), 8)
-    pl(spline([(.04, .88), (.5, .4), (.66, -.12), (.04, -.12)], 40, True), .07, loc=(0, -.04, 0)), pl(spline([(-.16, .7), (-.5, .3), (-.68, -.12), (-.16, -.12)], 40, True), .07, VI(.25), loc=(0, -.04, 0))
+    pl(spline([(.04, .88), (.5, .4), (.66, -.12), (.04, -.12)], 40, True), .07, C4(), loc=(0, -.04, 0)), pl(spline([(-.16, .7), (-.5, .3), (-.68, -.12), (-.16, -.12)], 40, True), .07, C5(), loc=(0, -.04, 0))
     for q in range(3):
         tube(spline([(-1.0 + q * .7, -.1, -.86), (-.82 + q * .7, -.1, -.78), (-.64 + q * .7, -.1, -.86), (-.46 + q * .7, -.1, -.78), (-.3 + q * .7, -.1, -.86)], 14), .05, VI(.5), 8)
 
@@ -164,7 +186,7 @@ def banner(o=None, m=None):
     tube([(-.8, 0, .86), (.8, 0, .86)], .07, AU2(), 10), [ball(.12, AU(), loc=(s * .84, 0, .86)) for s in (-1, 1)]
     pl([(-.62, .82), (.62, .82), (.62, -.66), (0, -.96), (-.62, -.66)], .12, VI(.25), .03)
     tube([(-.56, -.08, .74), (-.56, -.08, -.6), (0, -.08, -.86), (.56, -.08, -.6), (.56, -.08, .74)], .05, AU(), 8)
-    (o or (lambda: pl(STAR(.38, .14), .12, AU(), .03)))() if o is None else put(o, (0, -.12, .06), (0, 0, 0), .5)
+    (o or (lambda: pl(STAR(.38, .14), .12, C4(), .03)))() if o is None else put(o, (0, -.12, .06), (0, 0, 0), .5)
 
 
 def tent():
@@ -176,7 +198,7 @@ def tent():
         pl([(x0, .04), (x1, .04), (x1 * .1, .78), (x0 * .1, .78)], .3, VI(.3) if q % 2 == 0 else AU(), .02, loc=(0, -.06, 0))
     for q in range(5):
         pl(spline([(-.95 + q * .38, .08), (-.57 + q * .38, .08), (-.62 + q * .38, -.1), (-.76 + q * .38, -.16), (-.9 + q * .38, -.1)], 20, True), .36, AU2(), .02, loc=(0, -.08, 0))
-    tube([(0, 0, .7), (0, 0, 1.12)], .04, AU2(), 8), pl([(0, 1.1), (.4, .98), (0, .86)], .05, AU(), .01)
+    tube([(0, 0, .7), (0, 0, 1.12)], .04, AU2(), 8), pl([(0, 1.1), (.4, .98), (0, .86)], .05, C4(), .01)
 
 
 def star():
@@ -192,21 +214,24 @@ def sunmoon():
     for q in range(12):
         a = TAU * q / 12
         pl([(-.09, .6), (.09, .6), (0, .98 if q % 2 == 0 else .84)], .1, AU(), .02, rot=(0, a, 0))
-    lathe([(0, -.1), (.56, -.1), (.6, 0), (.56, .1), (0, .1)], AU(), 50, 'Y')
+    lathe([(0, -.1), (.56, -.1), (.6, 0), (.56, .1), (0, .1)], AU2(), 50, 'Y')
     pl(arc(.44, HALF + .5, HALF + .5 + TAU * .62, 34) + arc(.34, HALF + .3 + TAU * .6, HALF + .75, 30, .16, .1), .14, VI(.5), .02, loc=(0, -.1, 0))
 
 
 def bust():
-    k = Clay((-1.1, -.8, -1.1), (1.1, .8, 1.1), 110, .08)
-    k.ball((0, 0, .42), (.38, .38, .46)).limb((0, 0, 0), (0, 0, -.3), .18, .2).ball((0, 0, -.8), (.86, .44, .5))
+    h = Clay((-.6, -.6, -.7), (.6, .6, 1.1), 90, .08)
+    h.ball((0, 0, .42), (.38, .38, .46)).limb((0, 0, 0), (0, 0, -.4), .18, .2)
+    h.mesh(AU2(), 60)
+    k = Clay((-1.1, -.8, -1.1), (1.1, .8, .1), 110, .08)
+    k.ball((0, 0, -.8), (.86, .44, .5))
     k.box((0, 0, -1.1), (2, 2, .18), sub=True)
     k.mesh(AU(), 60)
     pl(STAR(.24, .1), .1, VI(.6), .02, loc=(0, -.44, -.58))
 
 
 def compass():
-    ring(.84, .1, AU(), 60, 12), lathe([(0, -.03), (.8, -.03), (.8, .03), (0, .03)], mat('#1c1038', .2, .4), 50, 'Y', loc=(0, .06, 0))
-    for a, L, m in ((0, .7, AU), (HALF, .46, AU2), (math.pi, .7, VI), (-HALF, .46, AU2)):
+    ring(.84, .1, AU(), 60, 12), lathe([(0, -.03), (.8, -.03), (.8, .03), (0, .03)], C4(), 50, 'Y', loc=(0, .06, 0))
+    for a, L, m in ((0, .7, VI), (HALF, .46, AU2), (math.pi, .7, C5), (-HALF, .46, AU2)):
         pl([(-.15, 0), (0, L), (.15, 0)], .12, m(), .02, rot=(0, a + .5, 0))
     ball(.11, AU(), loc=(0, -.1, 0))
 
@@ -217,7 +242,7 @@ def rosette(n='1'):
     for q in range(14):
         a = TAU * q / 14
         ball(.17, AU(), loc=(.56 * math.cos(a), 0, .28 + .56 * math.sin(a)), scale=(1, .5, 1))
-    lathe([(0, -.1), (.46, -.1), (.52, 0), (.46, .1), (0, .1)], AU2(), 44, 'Y', loc=(0, -.06, .28)), pl(STAR(.3, .13, 5), .1, AU(), .03, loc=(0, -.18, .28))
+    lathe([(0, -.1), (.46, -.1), (.52, 0), (.46, .1), (0, .1)], AU2(), 44, 'Y', loc=(0, -.06, .28)), pl(STAR(.3, .13, 5), .1, C4(), .03, loc=(0, -.18, .28))
 
 
 def door():
@@ -241,14 +266,14 @@ def flags():
             for i in range(4):
                 for j in range(3):
                     x = .04 + i * .21
-                    pl([(s * x, .22 + j * .22), (s * (x + .21), .22 + j * .22), (s * (x + .21), .44 + j * .22), (s * x, .44 + j * .22)][::s], .07, AU() if (i + j) % 2 else VI(.25), .005)
+                    pl([(s * x, .22 + j * .22), (s * (x + .21), .22 + j * .22), (s * (x + .21), .44 + j * .22), (s * x, .44 + j * .22)][::s], .07, C4() if (i + j) % 2 else VI(.25), .005)
         put(f, (s * .05, .1 * s, 0), (0, s * .36, 0), .95)
 
 
 def podium():
     for x, h in ((-.64, -.16), (0, .22), (.64, -.36)):
-        pl([(x - .31, -.86), (x + .31, -.86), (x + .31, h), (x - .31, h)], .5, AU() if x == 0 else AU2())
-    pl(STAR(.42, .18, 5), .18, AU(), .05, loc=(0, 0, .72)), ball(.1, VI(.9), loc=(0, -.12, .72), scale=(1, .5, 1))
+        pl([(x - .31, -.86), (x + .31, -.86), (x + .31, h), (x - .31, h)], .5, AU() if x == 0 else C4() if x < 0 else AU2())
+    pl(STAR(.42, .18, 5), .18, C5(), .05, loc=(0, 0, .72)), ball(.1, VI(.9), loc=(0, -.12, .72), scale=(1, .5, 1))
     pl(STAR(.16, .07), .06, VI(.5), .01, loc=(0, -.28, -.2))
 
 
@@ -262,7 +287,7 @@ def horn():
 
 def gate():
     pl([(-.84, -.9), (.84, -.9), (.84, .2)] + arc(.84, 0, math.pi, 26, 0, .2) + [(-.84, .2)], .24, AU())
-    pl([(-.58, -.9), (.58, -.9), (.58, .2)] + arc(.58, 0, math.pi, 26, 0, .2) + [(-.58, .2)], .28, mat('#1a0c38', 0, .7, emit='#6a30e0', emit_s=.35), .02, loc=(0, -.02, 0))
+    pl([(-.58, -.9), (.58, -.9), (.58, .2)] + arc(.58, 0, math.pi, 26, 0, .2) + [(-.58, .2)], .28, C4(), .02, loc=(0, -.02, 0))
     for x in (-.38, -.13, .13, .38):
         tube([(x, -.22, -.72), (x, -.22, .2 + math.sqrt(max(0, .33 - x * x)))], .055, AU2(), 8), cone(.075, 0, .2, AU2(), 8, loc=(x, -.22, -.8), rot=(math.pi, 0, 0))
     for z in (-.3, .2):
@@ -305,20 +330,21 @@ def query():
 def tower():
     for q in range(5):
         r = .62 - q * .095
-        lathe([(0, 0), (r, 0), (r * .94, .3), (0, .3)], AU() if q % 2 == 0 else AU2(), 8, loc=(0, 0, -.96 + q * .33), smooth=20), lathe([(r * 1.02, 0), (r * 1.1, .03), (r * 1.02, .07)], AU(), 8, loc=(0, 0, -.68 + q * .33), smooth=20)
+        lathe([(0, 0), (r, 0), (r * .94, .3), (0, .3)], AU() if q % 2 == 0 else AU2(), 8, loc=(0, 0, -.96 + q * .33), smooth=20), lathe([(r * 1.02, 0), (r * 1.1, .03), (r * 1.02, .07)], C4(), 8, loc=(0, 0, -.68 + q * .33), smooth=20)
         box((.11, .1, .17), VI(1.2), .02, loc=(0, -r * .93, -.81 + q * .33))
-    lathe([(.24, 0), (0, .4)], AU(), 8, loc=(0, 0, .68), smooth=20), put(lambda: pl(STAR(.2, .07), .06, glow('#e0c0ff', 2.5), .01), (0, 0, 1.2))
+    lathe([(.24, 0), (0, .4)], C4(), 8, loc=(0, 0, .68), smooth=20), put(lambda: pl(STAR(.2, .07), .06, glow('#e0c0ff', 2.5), .01), (0, 0, 1.2))
 
 
 def friends():
-    for x, s, y in ((-.56, .72, .2), (.56, .72, .2), (0, 1.0, -.1)):
+    for x, s, y, m in ((-.56, .72, .2, AU2), (.56, .72, .2, VI), (0, 1.0, -.1, AU)):
         def f():
-            k = Clay((-.8, -.6, -1.0), (.8, .6, 1.0), 80, .06)
-            k.ball((0, 0, .36), (.3, .3, .34)).ball((0, 0, -.58), (.58, .34, .42))
+            ball(1, C4(), loc=(0, 0, .36), scale=(.3, .3, .34))
+            k = Clay((-.8, -.6, -1.0), (.8, .6, .2), 80, .06)
+            k.ball((0, 0, -.58), (.58, .34, .42))
             k.box((0, 0, -.9), (2, 2, .22), sub=True)
-            k.mesh(AU() if x == 0 else AU2(), 60)
+            k.mesh(m(), 60)
         put(f, (x, y, -.1 * (x != 0)), (0, 0, 0), s)
-    pl(STAR(.2, .08), .08, VI(.6), .02, loc=(0, -.46, -.42))
+    pl(STAR(.2, .08), .08, C5(), .02, loc=(0, -.46, -.42))
 
 
 def orb_(c='#60c8ff'):
@@ -329,16 +355,16 @@ def orb_(c='#60c8ff'):
 def wheel():
     for q in range(8):
         a0, a1 = TAU * q / 8, TAU * (q + 1) / 8
-        pl([(0, 0)] + arc(.76, a0, a1, 8), .14, AU2() if q % 2 else VI(.3), .01)
+        pl([(0, 0)] + arc(.76, a0, a1, 8), .14, paint(('#e8403a', '#f59a2c', '#f6d83c', '#58c444', '#2cb8b0', '#3a86e8', '#8a50e0', '#ea5aa8')[q])(), .01)
     ring(.8, .1, AU(), 60, 12), ball(.18, AU(), loc=(0, -.12, 0))
-    pl([(-.15, 1.06), (.15, 1.06), (0, .68)], .16, AU(), .03, loc=(0, -.12, 0))
+    pl([(-.15, 1.06), (.15, 1.06), (0, .68)], .16, VI(), .03, loc=(0, -.12, 0))
 
 
 def tree():
     for a, b in (((0, -.9), (0, -.1)), ((0, -.1), (-.6, .3)), ((0, -.1), (.6, .3)), ((0, -.1), (0, .6)), ((-.6, .3), (-.72, .8)), ((.6, .3), (.72, .8))):
         tube([(a[0], 0, a[1]), (b[0], 0, b[1])], .06, AU2(), 8)
     for q, (x, z) in enumerate(((0, -.9), (0, -.1), (-.6, .3), (.6, .3), (0, .66), (-.72, .86), (.72, .86))):
-        ball(.2, AU() if q % 2 == 0 else VI(.7), loc=(x, -.04, z), scale=(1, .7, 1))
+        ball(.2, (AU, VI, C4)[q % 3](), loc=(x, -.04, z), scale=(1, .7, 1))
 
 
 NAV = {'home': (home, {}), 'skills': (skills, {}), 'combat': (combat, {}), 'bank': (bank, dict(rot=(0, 0, .35), tilt=.25)), 'more': (more, {}), 'inventory': (satchel, {}), 'equipment': (helm, dict(rot=(0, 0, .4), tilt=.08)), 'table': (sigil, {}), 'shops': (coins, dict(tilt=.3)),
@@ -348,6 +374,27 @@ NAV = {'home': (home, {}), 'skills': (skills, {}), 'combat': (combat, {}), 'bank
        'friends': (friends, {}), 'boss': (crossed, {}), 'spin': (wheel, {}), 'builds': (tree, {}), 'ascend': (orb_, {})}
 
 
+# what colour each is: the main part, the second, the small bright bit, and up to two more
+WOOD, IVORY, INK, SKIN = paint('#8a5226', .04), paint('#f6ecd0', .1), paint('#2a2c48', .1), paint('#f2b48a', .1)
+HUES = {
+    'home': (paint('#f4dcae'), paint('#e2432f'), paint('#3a9ae0'), paint('#a8553a')), 'skills': (steel('#f08a3a'), WOOD, GOLD, steel('#62b8e8')), 'combat': (steel('#d4e4f6'), GOLD, paint('#e03a36')), 'bank': (paint('#b06a2c'), GOLD, paint('#e23a3a', .5)),
+    'more': (paint('#f0524a'), paint('#f6bc34'), paint('#3ca8f0')), 'inventory': (paint('#4e9a50'), paint('#c88a4a'), GOLD), 'equipment': (steel('#4c86e4'), GOLD, paint('#f6c83a', .3)), 'table': (steel('#a070f0'), steel('#6a48c0'), paint('#ff4cc4', .9)),
+    'shops': (GOLD, steel('#f0a428'), paint('#22b468', .5)), 'quests': (paint('#f4e2b4'), paint('#d83a34'), paint('#7a5230', .05), WOOD), 'season': (paint('#e4483c'), steel('#c0ccdc'), paint('#2eb858', .4), paint('#fbf7ec')), 'achievements': (GOLD, paint('#7c3a22'), paint('#3a78f0', .5)),
+    'collections': (IVORY, paint('#1f9a80'), paint('#1a6a5c')), 'bestiary': (paint('#5cb83c'), None, IVORY), 'world': (paint('#58c04c'), WOOD, paint('#2f8af0', .25), steel('#e8a848')), 'kingdoms': (paint('#c8ccd8'), paint('#5a6cc8'), paint('#ffb040', 1.2)),
+    'harbour': (paint('#a85a2a'), WOOD, paint('#30b4e8', .5), paint('#fbf7ec'), paint('#f0584a')), 'guilds': (GOLD, WOOD, paint('#12a09a'), paint('#fff0c0', .3)), 'fair': (paint('#fbf7ec'), paint('#f6bc34'), paint('#e83c50'), paint('#3ca8f0')), 'sky': (paint('#a8e4ff', .5), None, paint('#fff2b0', 1.2)),
+    'event': (paint('#ff7a2c', .35), None, paint('#ffe070', 1)), 'almanac': (paint('#ffa028', .35), paint('#ffd23c', .35), paint('#2c56c8', .3)), 'character': (paint('#16a8b8'), SKIN, GOLD), 'path': (steel('#e08a4c'), paint('#a08a68'), paint('#e8322e', .3), IVORY, INK),
+    'pets': (paint('#ff86b0', .2),), 'arena': (paint('#5ab0ff', .15), paint('#1d4fb0'), paint('#2a6ae0'), GOLD), 'door': (steel('#c8d0dc'), paint('#687084'), paint('#e07c28')), 'clan': (GOLD, None, paint('#cc2436')), 'races': (GOLD, paint('#e8702a'), paint('#1e2030', .02), paint('#fbf7ec')),
+    'scores': (GOLD, paint('#b8683a'), paint('#fff2b0', .6), steel('#c8d2e0'), paint('#ffd23c', .5)), 'raids': (paint('#d8283c'), GOLD, GOLD), 'dungeons': (paint('#98a0b0'), steel('#4a5060'), None, lit('#ff7020', 1.6)), 'hunt': (IVORY, paint('#a4683a'), paint('#e8201c', .6)),
+    'options': (steel('#9ab0c4'), steel('#5c7088'), paint('#ff9a30', .5)), 'lamp': (steel('#3aa890'), steel('#287868')), 'help': (paint('#3c9cf4', .25),), 'trials': (paint('#7a4ae0'), paint('#5a30b8'), lit('#ffe080', 2), paint('#d8c8ff')),
+    'friends': (paint('#f0b02c'), paint('#e0483c'), paint('#3c8cf0'), SKIN, paint('#fbf7ec')), 'boss': (steel('#a8b0c8'), paint('#a81c2c'), paint('#e83040', .5)), 'spin': (GOLD, None, paint('#e8322e', .3)), 'builds': (paint('#5cc84c', .25), WOOD, paint('#f6c83a', .35), paint('#34a8e0', .3)), 'ascend': (GOLD,)}
+
+
 def icons(I):
     for k, (f, kw) in NAV.items():
-        I('nav/' + k, f, **{'bloom': .35, **kw})
+        def one(f=f, k=k):
+            _own[:] = [m or GOLD for m in HUES[k]]
+            try:
+                return f()
+            finally:
+                _own.clear()
+        I('nav/' + k, one, **{'bloom': .35, **kw})

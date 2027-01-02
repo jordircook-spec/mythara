@@ -103,7 +103,7 @@ export const ROOMS: Room[] = [
 ]
 export const ROOM = Object.fromEntries(ROOMS.map((r) => [r.id, r])) as Record<string, Room>
 
-// ---------------------------------------------------------------- talents: one point every 10 combat+skill milestones, see engine
+// ---------------------------------------------------------------- talents: one point every 25 total levels, see engine/build
 const t = (id: string, name: string, path: Talent['path'], at: [number, number], max: number, mods: Mods, text: string, needs?: string, keystone = false): Talent => ({ id, name, path, at, max, mods, text, needs, keystone, icon: `talents/${id}` })
 export const TALENTS: Talent[] = [
   t('steady', 'Steady Hands', 'artisan', [1, 0], 5, { 'speed.artisan': 1 }, 'Artisan skills are 1% faster', undefined),
@@ -127,6 +127,13 @@ export const TALENTS: Talent[] = [
   t('fortune', 'Fortune', 'warden', [3, 1], 5, { rare: 1.2, 'gold.all': 1 }, '+1.2% rare find, +1% gold', 'mend'),
   t('faithful', 'Faithful', 'warden', [4, 0], 5, { 'prayer.cost': -3, 'faith.max': 10 }, 'Prayers cost 3% less, +10 faith', 'stalwart'),
   t('unbroken', 'Unbroken', 'warden', [5, 0], 1, { 'second.wind': 1, dr: 3 }, 'Once per battle, a killing blow leaves you at 30% health instead. 3% damage reduction', 'faithful', true),
+  t('legs', 'Long Legs', 'wanderer', [1, 0], 5, { 'expedition.speed': 2, 'voyage.speed': 2 }, 'Expeditions and voyages are 2% faster', undefined),
+  t('nose', 'A Good Nose', 'wanderer', [2, -1], 5, { gems: 4, seeds: 4, maps: 4 }, 'Gems, seeds and treasure maps turn up 4% more often', 'legs'),
+  t('strays', 'Takes In Strays', 'wanderer', [2, 1], 5, { 'pet.xp': 6, 'pet.chance': 2 }, 'Pets learn 6% faster, and +2% chance to find them', 'legs'),
+  t('haggler', 'Haggler', 'wanderer', [3, -1], 5, { 'gold.all': 1, 'guild.rep': 2 }, '+1% gold, +2% guild standing', 'nose'),
+  t('early', 'Up with the Larks', 'wanderer', [3, 1], 5, { 'offline.hours': 0.6 }, 'You carry on for 36 minutes longer while the game is closed', 'strays'),
+  t('stars', 'Looks Up', 'wanderer', [4, 0], 5, { 'star.find': 3, 'spirit.power': 1.5 }, 'Stars are found 3% faster, and spirits hit 1.5% harder', 'haggler'),
+  t('everyone', 'Room for One More', 'wanderer', [5, 0], 1, { 'pet.slots': 1, 'queue.slots': 1 }, 'Walk one more pet at once, and line up one more thing to do', 'stars', true),
 ]
 export const TALENT = Object.fromEntries(TALENTS.map((x) => [x.id, x])) as Record<string, Talent>
 
@@ -135,7 +142,7 @@ export const ACHIEVEMENTS: Achievement[] = []
 type G = Achievement['group']
 const a = (id: string, name: string, text: string, group: G, icon: string, stat: string, goal: number, points: number, title?: string, hidden = false) => ACHIEVEMENTS.push({ id, name, text, group, icon, stat, goal, points, title, hidden })
 const ladder = (id: string, stat: string, group: G, icon: string, text: (n: string) => string, rungs: [number, string, number, string?][]) => rungs.forEach(([goal, name, pts, title], i) => a(`${id}_${i + 1}`, name, text(goal.toLocaleString('en-GB')), group, icon, stat, goal, pts, title))
-ladder('total', 'total', 'Skilling', 'items/tome_of_wards', (n) => `Reach total level ${n}`, [[50, 'Finding Your Feet', 5], [150, 'Local Hero', 10], [400, 'Journeyman', 15, 'the Journeyman'], [800, 'Adept', 25, 'the Adept'], [1300, 'Expert', 40, 'the Expert'], [1900, 'Master of Many', 60, 'the Many-Skilled'], [SKILLS.length * 99, 'Eternal', 150, 'the Eternal'], [5400, 'Past the Horizon', 200], [7400, 'There Is No More Map', 500, 'the Unending']])
+ladder('total', 'total', 'Skilling', 'items/tome_of_wards', (n) => `Reach total level ${n}`, [[60, 'Finding Your Feet', 5], [150, 'Local Hero', 10], [400, 'Journeyman', 15, 'the Journeyman'], [800, 'Adept', 25, 'the Adept'], [1300, 'Expert', 40, 'the Expert'], [1900, 'Master of Many', 60, 'the Many-Skilled'], [SKILLS.length * 99, 'Eternal', 150, 'the Eternal'], [5400, 'Past the Horizon', 200], [7400, 'There Is No More Map', 500, 'the Unending']])
 ladder('max99', 'nines', 'Skilling', 'items/talent_star', (n) => `Reach level 99 in ${n} skill${n === '1' ? '' : 's'}`, [[1, 'Ninety-Nine', 40, 'the Accomplished'], [5, 'Five Capes', 80], [15, 'Wardrobe Problem', 120, 'the Renowned'], [25, 'A Cape for Every Occasion', 180], [SKILLS.length, 'Everything, Mastered', 300, 'of Eternity']])
 ladder('max200', 'peaks', 'Skilling', 'items/firstlight', (n) => `Reach level 200 in ${n} skill${n === '1' ? '' : 's'}`, [[1, 'Two Hundred', 100, 'the Legendary'], [5, 'Armed for Every Occasion', 200], [SKILLS.length, 'Nothing Left to Prove', 1000, 'the Last Word']])
 ladder('sky', 'lit', 'Exploration', 'items/star_fragment', (n) => `Put ${n} star${n === '1' ? '' : 's'} back in the sky`, [[1, 'First Light', 5], [18, 'Three Shapes You Know', 15], [50, 'Navigator', 40, 'the Navigator'], [SKY_STARS, 'The Sky, Mended', 150, 'the Skymender']])
@@ -164,6 +171,8 @@ ladder('rank', 'guildranks', 'Legacy', 'items/guild_seal', (n) => `Earn ${n} pro
 ladder('work', 'works', 'Legacy', 'items/nails', (n) => `Finish ${n} work${n === '1' ? '' : 's'} in the nine kingdoms`, [[1, 'One Good Nail', 5], [9, 'Handy', 20], [27, 'Scaffolding', 60, 'the Builder'], [54, 'It Is Starting to Look Like Something', 150], [81, 'Four Hundred Years of Tidying', 600, 'of the Nine Kingdoms']])
 ladder('realm', 'kingdoms', 'Legacy', 'items/crown_of_scrap', (n) => `Restore ${n} kingdom${n === '1' ? '' : 's'}`, [[1, 'The Lights Are On', 30], [3, 'Good Neighbours', 80], [6, 'A Map Worth Folding', 180], [9, 'Nine for Nine', 500]])
 ladder('page', 'pages', 'Legacy', 'items/sea_chart', (n) => `Fill ${n} page${n === '1' ? '' : 's'} of the almanac`, [[1, 'A Date to Remember', 15], [4, 'Four Seasons', 50], [12, 'Every Month There Is', 150], [24, 'Twice Round the Sun', 300], [60, 'You Are Still Here. So Am I', 800, 'Five Years Running']])
+ladder('spec', 'specs', 'Skilling', 'talents/mastermind', (n) => `Choose a specialisation in ${n} skill${n === '1' ? '' : 's'}`, [[1, 'I Know What I Am Doing', 10], [10, 'Ten Strings to Your Bow', 40, 'the Specialist'], [25, 'Opinions on Everything', 120], [SKILLS.length, 'Particular About All of It', 300, 'the Particular']])
+ladder('calling', 'calls', 'Legacy', 'talents/ruin', (n) => `Follow ${n === '1' ? 'a calling' : 'three callings at once'}`, [[1, 'Called to It', 10], [3, 'One of a Kind', 60, 'the One and Only']])
 ladder('climb', 'climb', 'Combat', 'nav/trials', (n) => `Clear floor ${n} of the Eternal Trials`, [[1, 'Mind the Step', 5], [10, 'You May Take Your Coat Off', 20], [30, 'Good-Looking Fellow in the Glass', 50], [50, 'Do Not Look Down', 120], [70, 'May I Have This Dance', 200], [90, 'Your House from Here', 350], [100, 'Look at That View', 600, 'Who Sat Down for a Bit']])
 ladder('steps', 'steps', 'Combat', 'items/brass_peg', (n) => `Clear ${n} floors of the Eternal Trials, all told`, [[250, 'Good for the Calves', 40], [2500, 'There Is No Lift', 150]])
 ladder('beast', 'huntbest', 'Combat', 'items/slayers_ring', (n) => `Win the Great Hunt at rank ${n}`, [[1, 'The Size of the Footprint', 10], [10, 'It Has Started Avoiding You', 40], [25, 'Bring a Bigger Wall', 100], [50, 'Something Older', 250], [100, 'There Is Always Another One', 800]])
@@ -185,6 +194,8 @@ ladder('boss', 'bossKinds', 'Combat', 'monsters/scrap_king', (n) => `Defeat ${n}
 for (const b of BOSSES) a(`b_${b.id}`, b.boss!.secret ? 'A Secret Meeting' : `${b.name} Defeated`, `Defeat ${b.name}, ${b.boss!.title}`, 'Combat', `monsters/${b.id}`, `kill:${b.id}`, 1, 10 + Math.round(b.level / 4), undefined, b.boss!.secret)
 for (const b of BOSSES) a(`bm_${b.id}`, `${b.name}, Again`, `Defeat ${b.name} 50 times`, 'Combat', `monsters/${b.id}`, `kill:${b.id}`, 50, 25, undefined, b.boss!.secret)
 ladder('slay', 'contracts', 'Combat', 'items/slayers_ring', (n) => `Finish ${n} slayer contract${n === '1' ? '' : 's'}`, [[1, 'Under Contract', 5], [25, 'Reliable', 15], [150, 'The Order’s Best', 50, 'of the Lantern']])
+ladder('rage', 'rages', 'Combat', 'items/grievance', (n) => `Go berserk ${n === '1' ? 'once' : `${n} times`}`, [[1, 'Oh Dear', 5], [250, 'Everybody Has Left the Room', 25], [5000, 'Somebody Fetch Dulcie', 80, 'the Cross']])
+ladder('hush', 'unseen', 'Combat', 'items/rumour', (n) => `Land ${n} first blows out of the shadows`, [[10, 'Behind You', 5], [1000, 'What Was That?', 25], [20000, 'It Was Probably the Wind', 80, 'the Unseen']])
 ladder('dun', 'dungeons', 'Combat', 'dungeons/warrens', (n) => `Clear ${n} dungeon${n === '1' ? '' : 's'}`, [[1, 'Going Down', 10], [25, 'Delver', 25], [100, 'Deep Delver', 60, 'the Delver']])
 ladder('stair', 'endless', 'Combat', 'dungeons/endless', (n) => `Reach floor ${n} of the Endless Stair`, [[10, 'Out of Breath', 10], [25, 'Head for Heights', 25], [50, 'Thin Air', 60], [100, 'No Last Step', 150, 'the Ascendant']])
 a('deathless', 'Deathless', 'Defeat a boss without eating', 'Combat', 'items/aegis_of_dawn', 'noeat', 1, 40, 'the Unfed', true)

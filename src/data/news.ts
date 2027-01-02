@@ -1,6 +1,14 @@
 /** What has been added lately, told once on the home page to somebody who was playing before it was there. Newest first. */
 export interface News { id: string; title: string; /** only once there is a clan database */ together?: true; /** only once it has raids and wars in it */ rooms?: true; things: { icon: string; name: string; text: string; go: [string, string?] }[] }
 export const NEWS: News[] = [
+  { id: 'fights', title: 'New: fights worth watching', things: [
+    { icon: 'items/dragon_greatsword', name: 'Everybody fights', text: 'Your hero swings what they are really holding, and everything you meet fights back in its own way', go: ['combat'] },
+    { icon: 'skills/berserking', name: 'Berserking', text: 'Every blow makes you crosser, until you stop being careful. Dulcie, who knits on the green, will show you how', go: ['skill', 'berserking'] },
+    { icon: 'skills/assassination', name: 'Assassination', text: 'The first blow, before they have seen you, and the last. Ask for Lull. They are probably behind you', go: ['skill', 'assassination'] },
+    { icon: 'nav/builds', name: 'The Skill Tree', text: 'Four branches, twenty-eight talents, and callings that change how you play. Changing your mind is free', go: ['builds'] },
+    { icon: 'skills/mining', name: 'Specialise', text: 'At level 50 every skill has three ways to go. Mining has Deep Mining, Gem Prospecting and Crystal Extraction', go: ['builds', 'specs'] },
+    { icon: 'nav/almanac', name: 'Builds', text: 'Keep up to five, one for bosses and one for the mine, and change between them with a tap', go: ['builds', 'saved'] },
+  ] },
   { id: 'trials', title: 'New: the Eternal Trials', things: [
     { icon: 'nav/trials', name: 'A hundred floors', text: 'Every one harder than the last, and a Keeper on every tenth. It opens at combat level 45', go: ['trials'] },
     { icon: 'items/breakage', name: 'Ten prizes', text: 'One from each Keeper, and there is nowhere else to get them', go: ['trials'] },

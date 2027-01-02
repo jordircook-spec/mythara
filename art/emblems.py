@@ -68,7 +68,7 @@ def put(dst, src, alpha):
 
 
 def load(key):
-    return Image.open(os.path.join(CACHE, 'items', key + '.png')).convert('RGBA')
+    return Image.open(os.path.join(CACHE, *(('items', key) if '/' not in key else key.split('/')))  + '.png').convert('RGBA')
 
 
 def place(key, size, at=(0, 0), rot=0, flip=False):
@@ -175,6 +175,8 @@ SKILLS = {
     'minstrelsy': ('#a0344a', [('maple_lute', .92, dict(at=(0, 0)))]),
     'taming': ('#5f8a4a', [('horn_whistle', .84, dict(at=(-.08, .1))), ('soft_tuft', .5, dict(at=(.26, -.24)))]),
     'summoning': ('#4a3a98', [('singing_stone', .9, dict(at=(0, 0)))]),
+    'berserking': ('#7a2030', [('vendetta', .96, dict(at=(0, 0)))]),
+    'assassination': ('#34466e', [('dark_secret', .96, dict(at=(0, 0)))]),
     'attack': ('#a03a28', [('runic_sword', .94, dict(at=(0, 0)))]),
     'strength': ('#34704a', [('runic_warhammer', .94, dict(at=(0, 0)))]),
     'defence': ('#3f63a0', [('runic_shield', .82, dict(at=(0, 0)))]),
@@ -299,10 +301,15 @@ def prayer(name):
 TALENTS = {
     'steady': ('a', 'bronze_warhammer'), 'thrift': ('a', 'oak_plank'), 'green': ('a', 'canopy_cloak'), 'abundance': ('a', 'berries'), 'scholar': ('a', 'tome_of_storms'), 'mastermind': ('a', 'talent_star'), 'perpetual': ('a', 'ancient_cog'),
     'edge': ('w', 'steel_sword'), 'focus': ('w', 'steel_arrow'), 'savage': ('w', 'beast_fang'), 'tempo': ('w', 'steel_scimitar'), 'hunter': ('w', 'slayer_mark'), 'giant': ('w', 'cragmaw_maul'), 'ruin': ('w', 'worldender'),
+    'legs': ('n', 'boarhide_boots'), 'nose': ('n', 'treasure_map_2'), 'strays': ('n', 'pets/pet_doorcat'), 'haggler': ('n', 'gold'), 'early': ('n', 'last_lantern'), 'stars': ('n', 'long_telescope'), 'everyone': ('n', 'horn_whistle'),
     'hide': ('d', 'boarhide_body'), 'vigour': ('d', 'troll_heart'), 'mend': ('d', 'healing_draught'), 'stalwart': ('d', 'steel_platebody'), 'fortune': ('d', 'ring_of_fortune'), 'faithful': ('d', 'last_lantern'), 'unbroken': ('d', 'aegis_of_dawn'),
 }
-KEYSTONE = ('perpetual', 'ruin', 'unbroken')
-VEIN = {'a': '#8ee05a', 'w': '#ff7a55', 'd': '#6fb6ff'}
+TALENTS.update({'call_' + k: v for k, v in {
+    'allin': ('w', 'dragon_greatsword'), 'anvil': ('w', 'dragon_warhammer'), 'cuts': ('w', 'dragon_claws'), 'brambles': ('d', 'sigil_thorn'), 'warming': ('d', 'ember_core'), 'feast': ('d', 'heroes_feast'),
+    'groove': ('a', 'clockwork'), 'jack': ('a', 'punch_card'), 'fussy': ('a', 'lens'), 'pack': ('n', 'pets/pet_ember_fox'), 'magpie': ('n', 'birds_nest'), 'sleeper': ('n', 'moonwool'),
+}.items()})
+KEYSTONE = ('perpetual', 'ruin', 'unbroken', 'everyone', *(k for k in TALENTS if k.startswith('call_')))
+VEIN = {'a': '#8ee05a', 'w': '#ff7a55', 'd': '#6fb6ff', 'n': '#d79bff'}
 
 
 def talent(name):
@@ -323,6 +330,45 @@ def talent(name):
         q = np.clip(1 - ((hexa - .9) / .05) ** 2, 0, 1) ** .5 * .07
         put(d, metal(q, 'gold', s), step(0, .012, q))
     shadowed(d, place(key, .64 if not big else .58), .8)
+    return done(d)
+
+
+# ------------------------------------------------------------------ specialisations: a cut plate in the colour of the skill, with one thing set in it
+SPECS = {
+    'woodcutting': ('ancientwood_logs', 'birds_nest', 'mithril_axe'), 'mining': ('mithril_ore', 'rough_ruby', 'void_crystal'), 'fishing': ('yew_rod', 'pearl', 'raw_trout'),
+    'foraging': ('berries', 'silverthyme', 'oak_sapling'), 'hunter': ('pelt_wolfhide', 'wire_snare', 'demon_horn'), 'archaeology': ('relic_4', 'treasure_map_1', 'steel_pickaxe'),
+    'farming': ('carrot', 'wheat_seed', 'pumpkin'), 'thieving': ('spare_key', 'boarhide_boots', 'loophole'), 'cartography': ('travellers_cloak', 'sea_chart', 'parchment'),
+    'beekeeping': ('honeycomb', 'royal_jelly', 'bee_smoker'), 'ranching': ('iron_shears', 'truffle', 'reed_whistle'), 'diving': ('diving_bell', 'black_pearl', 'drowned_compass'),
+    'stargazing': ('lens', 'comet_ice', 'night_plume'), 'sailing': ('patched_sail', 'sea_glass', 'driftwood'), 'taming': ('horn_whistle', 'honey_cake', 'otter_pebble'),
+    'firemaking': ('oak_logs', 'charcoal', 'ember_core'), 'cooking': ('bread', 'honey_cake', 'vegetable_soup'), 'smithing': ('coal', 'steel_warhammer', 'steel_bar'),
+    'fletching': ('steel_dagger', 'feather', 'oak_longbow'), 'crafting': ('sapphire_ring', 'pelt_leather', 'bowstring'), 'herblore': ('healing_draught', 'vial', 'dawnleaf'),
+    'runecrafting': ('astral_rune', 'pure_essence', 'crimson_rune'), 'construction': ('maple_plank', 'nails', 'parchment'), 'tailoring': ('iron_shears', 'silk', 'linen'),
+    'brewing': ('small_beer', 'hops', 'bottle'), 'glassblowing': ('glass_orb', 'sea_glass', 'prism'), 'enchanting': ('wishbone', 'glimmer', 'stardust'),
+    'tinkering': ('gears', 'springs', 'clockwork'), 'inscription': ('scroll_gathering', 'lens', 'ink'), 'minstrelsy': ('maple_lute', 'minstrels_hat', 'music_box'),
+    'summoning': ('pets/spirit_cat', 'calling_stone', 'pets/spirit_ninth'),
+    'berserking': ('ember_core', 'grudge', 'grievance'), 'assassination': ('capes/assassination', 'rumour', 'drawer_key'),
+    'attack': ('steel_sword', 'steel_dagger', 'steel_helm'), 'strength': ('steel_battleaxe', 'cragmaw_maul', 'troll_heart'), 'defence': ('steel_shield', 'sigil_thorn', 'griffin_feather'),
+    'hitpoints': ('mountainheart', 'slime_gel', 'hunters_pie'), 'ranged': ('steel_arbalest', 'steel_arrow', 'glass_rose'), 'magic': ('storm_core', 'wisp_rune', 'soulvine'),
+    'prayer': ('moon_candle', 'candle', 'big_bones'), 'slayer': ('slayer_mark', 'slayers_ring', 'casket_1'),
+}
+
+
+def spec(skill, i):
+    key, d = SPECS[skill][i], blank()
+    q = np.maximum(np.maximum(np.abs(U), np.abs(V)), (np.abs(U) + np.abs(V)) / 1.42)
+    s = sum(map(ord, skill)) + i
+    rim = np.clip(1 - ((q - .84) / .085) ** 2, 0, 1) ** .5 * .085
+    lip = np.clip(1 - ((q - .735) / .022) ** 2, 0, 1) ** .5 * .03
+    m = metal(rim + lip, 'gold', s)
+    m *= (1 - .55 * step(.03, 0, np.abs(q - .758)))[..., None]
+    put(d, m, step(.935, .915, q))
+    c = rgb(SKILLS[skill][0])
+    cut = np.abs(((A + math.pi / 8) % (math.pi / 4)) - math.pi / 8)
+    l, sp, _, _ = light(-(q ** 2) * .1 + cut * .05 * step(.06, .4, R) + noise(s, 16, 4) * .01, 60)
+    e = c * (.2 + .8 * l[..., None]) + sp[..., None] * .18 + (c * .6 + .1) * np.exp(-(R / .42) ** 2)[..., None]
+    e *= (1 - .5 * step(.5, .74, q))[..., None]
+    put(d, e, step(.735, .72, q))
+    shadowed(d, place(key, .98), .85)
     return done(d)
 
 
@@ -381,6 +427,9 @@ def jobs():
         J[f'prayers/{k}'] = lambda k=k: prayer(k)
     for k in TALENTS:
         J[f'talents/{k}'] = lambda k=k: talent(k)
+    for k in SPECS:
+        for i in range(3):
+            J[f'specs/{k}_{i + 1}'] = lambda k=k, i=i: spec(k, i)
     for k in [*(f'frame_{f}' for f in FRAMES), 'title', 'banner_hearth']:
         J[f'season/{k}'] = lambda k=k: season(k)
     return J

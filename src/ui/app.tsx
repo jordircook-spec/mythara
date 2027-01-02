@@ -49,6 +49,8 @@ import { pageOpen, skillOpen, visited } from '../engine/guide'
 import { book, Guide, guideBeat, ToCome } from './guide'
 import { WorldEvent } from './pages/event'
 import { Trials } from './pages/trials'
+import { Builds } from './pages/builds'
+import { buildDue } from '../engine/build'
 import { chestsOf, invites, probe, togetherOn } from './together'
 import { probeRooms } from './raidroom'
 import { jobReady } from '../engine/places'
@@ -62,7 +64,7 @@ const KIN: [string, string, string[]][] = [
   ['go', 'Playing', ['home', 'skills']],
   ['hunt', 'Fighting', ['combat', 'dungeons', 'trials', 'raids', 'hunt', 'bestiary']],
   ['bag', 'What you own', ['inventory', 'equipment', 'bank', 'table', 'shops']],
-  ['hero', 'Your hero', ['character', 'path', 'pets', 'arena', 'door']],
+  ['hero', 'Your hero', ['character', 'builds', 'path', 'pets', 'arena', 'door']],
   ['book', 'Journal', ['quests', 'season', 'achievements', 'collections', 'almanac']],
   ['world', 'The world', ['world', 'kingdoms', 'harbour', 'guilds', 'fair', 'sky']],
   ['friends', 'With other people', ['clan', 'races', 'event', 'scores']],
@@ -80,6 +82,7 @@ export const NAV: { id: string; name: string; /** when there is only room for a 
   { id: 'table', name: 'Enchanter’s Table', short: 'Table', icon: 'nav/table', page: () => <Table /> },
   { id: 'pets', name: 'Pets', icon: 'nav/pets', page: () => <Pets /> },
   { id: 'character', name: 'Character', short: 'Hero', icon: 'nav/character', page: () => <Character key={app.arg} /> },
+  { id: 'builds', name: 'Skill Tree', short: 'Tree', icon: 'nav/builds', page: () => <Builds key={app.arg} /> },
   { id: 'path', name: 'Hero Path', short: 'Path', icon: 'nav/path', page: () => <HeroPath key={app.arg} /> },
   { id: 'door', name: 'Front Door', short: 'Door', icon: 'nav/door', page: () => <Door /> },
   { id: 'clan', name: 'Clan', icon: 'nav/clan', page: () => <Clan key={app.arg} />, on: togetherOn },
@@ -124,7 +127,8 @@ function badge(id: string): number {
   if (id === 'season') return [...g.s.daily.tasks, ...g.s.daily.weekly].filter((t) => !t.claimed && g.taskDone(t) >= t.goal).length + Array.from({ length: g.seasonTier() }, (_, i) => i + 1).filter((t) => !g.s.season.claimed.includes(t)).length
   if (id === 'quests') return Object.keys(g.s.quests).filter((q) => g.questReady(q)).length + postBadge()
   if (id === 'dungeons') return g.s.expeditions.filter((_, i) => g.expeditionReady(i)).length
-  if (id === 'character') return g.talentSpare() + outfitsNew(g)
+  if (id === 'character') return outfitsNew(g)
+  if (id === 'builds') return buildDue(g)
   if (id === 'sky') return skyBadge()
   if (id === 'harbour') return harbourBadge()
   if (id === 'guilds') return jobReady(g)

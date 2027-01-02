@@ -35,15 +35,16 @@ const G: Record<string, string> = {
 }
 export const Icon = ({ n, s = 20 }: { n: string; s?: number }) => <svg class="ic" width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d={G[n]} fill="currentColor" /></svg>
 
-/** a bar; give `f` instead of `pct` for one that moves every frame */
-export function Bar({ pct, f, cls = '', children, label }: { pct?: number; f?: () => number; cls?: string; children?: ComponentChildren; label?: string }) {
+/** a bar; give `f` instead of `pct` for one that moves every frame, and `late` for a paler one behind it that is slower to follow */
+export function Bar({ pct, f, late, cls = '', children, label }: { pct?: number; f?: () => number; late?: number; cls?: string; children?: ComponentChildren; label?: string }) {
   const ref = useRef<HTMLElement>(null)
   const fn = useRef(f)
   fn.current = f
   useEffect(() => (f && ref.current ? live(ref.current, () => fn.current?.() ?? 0) : undefined), [!!f])
   return (
     <div class={`bar ${cls}`} role="progressbar" aria-label={label} aria-valuenow={pct === undefined ? undefined : Math.round(pct)}>
-      <i ref={ref} style={f ? undefined : { transform: `scaleX(${Math.max(0, Math.min(1, (pct ?? 0) / 100))})` }} />
+      {late !== undefined && <i key="late" class="late" style={{ transform: `scaleX(${Math.max(0, Math.min(1, late / 100))})` }} />}
+      <i key={f ? 'live' : 'set'} ref={ref} style={f ? undefined : { transform: `scaleX(${Math.max(0, Math.min(1, (pct ?? 0) / 100))})` }} />
       {children && <span>{children}</span>}
     </div>
   )

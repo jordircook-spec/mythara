@@ -1,6 +1,6 @@
 # Hi Scores, clans, races, world events and private codes
 
-Every player who picks a name gets a place on every board: overall, this week, each of the 39 skills, ten boards for deeds such as bosses beaten and quests finished, and a board for each of the hard ways to play. The Eternal Trials have a board of their own that starts again every Monday, and keeps last week's so that places can be paid for. Friends can follow each other.
+Every player who picks a name gets a place on every board: overall, this week, each of the 41 skills, ten boards for deeds such as bosses beaten and quests finished, and a board for each of the hard ways to play. The Eternal Trials have a board of their own that starts again every Monday, and keeps last week's so that places can be paid for. Friends can follow each other.
 
 With the second file in place there is also:
 

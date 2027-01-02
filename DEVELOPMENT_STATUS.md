@@ -4,12 +4,12 @@ Release 1. Counts come from `npm run validate`.
 
 | | In the game | The full plan |
 | --- | --- | --- |
-| Skills | 39, each to level 200 | 42 |
+| Skills | 41, each to level 200 | 42 |
 | Activities | 737 | |
-| Items | 934 | |
+| Items | 946 | |
 | Monsters | 99 | 150 |
 | Bosses | 23, 4 clan giants and 10 Keepers | 20 |
-| Quests | 188, 19 of them down the well | 100 |
+| Quests | 196, 19 of them down the well | 100 |
 | Spells | 38 | 60 |
 | Prayers | 15 | |
 | Regions | 20, two of them under the ground | 15 |
@@ -20,8 +20,8 @@ Release 1. Counts come from `npm run validate`.
 | Voyages | 10 | |
 | Guilds | 4 | |
 | Festivals | 12, one a month | |
-| Shops | 28 | |
-| Achievements | 335 | several hundred |
+| Shops | 30 | |
+| Achievements | 349 | several hundred |
 | Pets | 53, and 3 lent by the ring | |
 | Visitors | 12, each with a keepsake | |
 | Pet Ring | 24 rivals, 6 cups, 8 collars | |
@@ -41,12 +41,15 @@ Release 1. Counts come from `npm run validate`.
 - **Skills.** Timers, queue, goals, mastery and mastery pools, milestones, capes at 99. Levels go on to 200: each one past 99 adds a permanent bonus, and 200 gives that skill's own weapon.
 - **Time away.** The same rules as watching, a limit that can be raised, a report on return, and a clock that cannot be wound forward for profit.
 - **Bank and gear.** Tabs, search, sort, locks, bulk selling, loadouts, 14 tiers of equipment, dismantling, sources and uses for every item.
+- **Fights.** Acted out on a stage of their own (`src/ui/stage/`): 39 heroes with eight poses each and every monster with four, the weapon really being held, a look of its own for every sort of blow, spell and special ability, and still pictures for anybody who asks for less movement or has no signal.
+- **Berserking and Assassination.** Two ways of fighting that are skills of their own, with six lessons each, a teacher, four quests, four weapons, a cape and a level 200 weapon.
+- **The Skill Tree.** Four branches with 28 talents, twelve callings of which three can be followed, a specialisation with three ways to go for every skill at level 50, and five builds to keep and change between.
 - **Fighting.** Three styles with stances, special attacks, status effects, bracing against wind-ups, automatic food, potions, spells, prayers, Slayer contracts, loot, boss times.
 - **Making.** Smithing, cooking, crafting, fletching, herblore, runecrafting, firemaking, construction, tailoring, brewing, glassblowing, enchanting, tinkering, inscription.
 - **The twelve newest skills.** Beekeeping, Ranching, Diving, Stargazing, Sailing, Tailoring, Brewing, Glassblowing, Enchanting, Tinkering, Inscription and Minstrelsy, each with its own things to find and make, mastery, cape, pet and level 200 weapon.
 - **Taming and Summoning.** Beasts to befriend, who bring things home, and spirits who fight at your side. Both have their own cape, pet and level 200 weapon.
 - **Starting again.** A skill at 99 can be begun again, up to five times, for a bonus that stays. Nothing it opened is taken away except harder work in that skill until it is relearned.
-- **World.** Regions with surveys and hidden places, 188 quests with dialogue, choices and puzzles, shops with history, dungeons, expeditions, farming in real time, treasure maps.
+- **World.** Regions with surveys and hidden places, 196 quests with dialogue, choices and puzzles, shops with history, dungeons, expeditions, farming in real time, treasure maps.
 - **Long term.** Collection log, rare drop log, boss log, relics, bestiary, achievements and titles, pets that grow, house, talents, daily and weekly tasks, seasons that reset nothing else.
 - **Kingdoms.** Nine to raise, nine great works each. Each work asks for things from all over the game, and each kingdom finished gives a lasting bonus, a title and a view.
 - **The Great Hunt.** One beast a week, with quirks of its own, and a rank that climbs for as long as you keep beating it. Trophies add up for good.

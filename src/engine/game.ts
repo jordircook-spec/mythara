@@ -5,6 +5,8 @@ import '../data/capes'
 import { BEYOND, LEGEND } from '../data/legends'
 import { KEEPER_AT } from '../data/trials'
 import { hushed, twistNow } from './trials'
+import { SPEC_AT } from '../data/specs'
+import { buildMods, callXp, follows, grooveOf, petsCount, specFind, specHere, trimCalls } from './build'
 import { ROOM, TALENT, TALENTS, PET, PETS, PET_MAX, petScale, ACHIEVEMENTS, ACHIEVEMENT, TRACK, SEASON, COSMETICS, DUNGEONS_META } from '../data/meta'
 import { PRAYER, SPELL } from '../data/magic'
 import { ARTISAN, COMBAT_IDS, GATHERING, SKILL, SKILL_IDS } from '../data/skills'
@@ -54,6 +56,8 @@ export type GameEvent =
   | { type: 'work'; id: string; n: number }
   | { type: 'opened'; what: string; gold: number; items: { item: string; n: number; rare?: boolean }[] }
   | { type: 'hit'; on: 'foe' | 'me'; n: number; kind: 'hit' | 'crit' | 'miss' | 'heal' | 'dot' | 'block' | 'special' | 'ability' | 'ally' }
+  /** your opponent does one of the things it is known for; what comes of it follows */
+  | { type: 'trick'; id: string }
   | { type: 'done'; activity: string; ok: boolean; items: { item: string; n: number }[]; xp: number }
   | { type: 'defeat'; by: string }
   | { type: 'stop'; reason: string }
@@ -69,6 +73,8 @@ export type GameEvent =
   | { type: 'purse'; n: number }
   | { type: 'path'; id: PathId; level: number }
   | { type: 'again' }
+  /** something out of Berserking or Assassination; the blow it belongs to follows */
+  | { type: 'art'; id: 'fury' | 'calm' | 'spared' | 'unseen' | 'finish' }
   | { type: 'outfit'; ids: string[] }
 
 /** what happened while you were away */
@@ -168,7 +174,7 @@ export class Game {
     if (base <= 0) return 0
     const m = this.mods()
     const group = COMBAT_IDS.includes(skill) || skill === 'slayer' ? 'xp.combat' : GATHERING.includes(skill) ? 'xp.gathering' : 'xp.artisan'
-    let pct = (m['xp.all'] ?? 0) + (m[group] ?? 0) + (m[`xp.${skill}`] ?? 0) + this.hearthPct() + this.oilPct()
+    let pct = (m['xp.all'] ?? 0) + (m[group] ?? 0) + (m[`xp.${skill}`] ?? 0) + this.hearthPct() + this.oilPct() + callXp(this, skill)
     for (const k of bonusKeys) pct += m[k] ?? 0
     const n = base * (1 + pct / 100)
     const before = this.shown(skill), was = this.ever(skill, TOP_LEVEL), had = was >= TOP_LEVEL ? laurels(this, skill) : 0
@@ -179,6 +185,7 @@ export class Game {
     if (now > was) {
       if (now >= 99 && was < 99) { this.give(`cape_${skill}`, 1); if (SKILL_IDS.every((k) => this.ever(k) >= 99)) this.give('cape_eternity', 1) }
       if (now >= TOP_LEVEL) this.give(LEGEND[skill], 1)
+      if (now >= SPEC_AT && was < SPEC_AT && !this.s.specs[skill]) this.toast(`${SKILL[skill].name} ${SPEC_AT}: choose your specialisation`, 'gold', `skills/${skill}`)
       if (now > after && now > MAX_LEVEL) this.toast(`${SKILL[skill].name}: ${now} all told`, 'gold', `skills/${skill}`)
       this.dirty()
     }
@@ -239,7 +246,7 @@ export class Game {
     for (const [id, lv] of Object.entries(s.rooms)) for (let i = 0; i < 1; i++) add(ROOM[id]?.tiers[lv - 1]?.mods)
     for (const [id, n] of Object.entries(s.talents)) add(TALENT[id]?.mods, n)
     for (const [id, n] of Object.entries(s.upgrades)) add(UPGRADE[id]?.mods, n)
-    for (const id of s.petOut) if (id in s.pets) add(PET[id]?.mods, petScale(this.petLevel(id)))
+    for (const id of s.petOut) if (id in s.pets) add(PET[id]?.mods, petScale(this.petLevel(id)) * petsCount(this))
     for (const k of SKILL_IDS) { const pct = this.poolPct(k); if (pct >= 10) for (const p of SKILL[k].pool ?? []) if (pct >= p.pct) add(p.mods) }
     for (const k of SKILL_IDS) { const n = this.ever(k, TOP_LEVEL) - MAX_LEVEL; if (n > 0) add(BEYOND[k], n); const d = s.dawns[k]; if (d) add(dawnMods(k), d) }
     for (const r of REGIONS) for (const x of r.secrets) if (s.secrets[x.id]) add(x.reward?.mods)
@@ -259,6 +266,7 @@ export class Game {
     pathMods(this, add)
     choiceMods(this, add)
     tableMods(this, add, m['sigil.power'] ?? 0)
+    buildMods(this, add)
     return (this.bag = m)
   }
   mod(...keys: string[]) { const m = this.mods(); let t = 0; for (const k of keys) t += m[k] ?? 0; return t }
@@ -277,6 +285,7 @@ export class Game {
   masteryMods(a: Activity): Mods {
     const def = SKILL[a.skill].mastery
     const m: Mods = {}
+    specHere(this, a.skill, m)
     if (!def) return m
     const lv = this.masteryLevel(a.id)
     for (const k in def.per) m[k] = def.per[k] * lv
@@ -295,13 +304,13 @@ export class Game {
     const g = (k: string) => this.mod(k) + (mm[k] ?? 0)
     const group = GATHERING.includes(a.skill) ? 'speed.gathering' : 'speed.artisan'
     const tool = this.tool(a.skill)
-    const speed = g('speed.all') + g(group) + g(`speed.${a.skill}`) + (tool ? ITEMS[tool].tool!.speed : 0)
+    const speed = g('speed.all') + g(group) + g(`speed.${a.skill}`) + grooveOf(this, a.id) + (tool ? ITEMS[tool].tool!.speed : 0)
     const ms = Math.max(500, a.ms / (1 + speed / 100))
     const over = Math.max(0, this.level(a.skill) - a.level)
     const success = a.success ? Math.min(a.skill === 'thieving' ? 97 : 100, a.success[0] + a.success[1] * over + g(`success.${a.skill}`)) : 100
     const double = Math.min(80, g('double.all') + g(`double.${a.skill}`))
     const save = a.inputs ? Math.min(60, g('save.all') + g(`save.${a.skill}`)) : 0
-    const xpPct = g('xp.all') + g(GATHERING.includes(a.skill) ? 'xp.gathering' : COMBAT_IDS.includes(a.skill) ? 'xp.combat' : 'xp.artisan') + g(`xp.${a.skill}`) + this.hearthPct() + this.oilPct()
+    const xpPct = g('xp.all') + g(GATHERING.includes(a.skill) ? 'xp.gathering' : COMBAT_IDS.includes(a.skill) ? 'xp.combat' : 'xp.artisan') + g(`xp.${a.skill}`) + this.hearthPct() + this.oilPct() + callXp(this, a.skill)
     const xp = a.xp * (1 + xpPct / 100)
     return { ms, speed, success, double, save, xp, tool, xpHour: (xp * (success / 100) * HOUR) / (ms + (1 - success / 100) * (a.fail?.stunMs ?? 0)), rare: g('rare') }
   }
@@ -571,7 +580,8 @@ export class Game {
     this.emit({ type: 'hit', on: 'me', n: heal, kind: 'heal' })
     if (this.tally) this.tally.used[f.id] = (this.tally.used[f.id] ?? 0) + 1
     if (--f.n <= 0) this.s.food[slot] = null
-    if (this.s.fight) this.s.fight.noEat = false
+    const fi = this.s.fight
+    if (fi) { fi.noEat = false; if (follows(this, 'feast')) (fi.boost ??= {}).full = { n: 18, left: 10_000 } }
     this.stat('eaten')
     this.touch()
     return true
@@ -854,6 +864,8 @@ export class Game {
     if (a.gold) { if (a.gold[0] < 0) this.gold(a.gold[0]); else this.earn(this.rng.int(...a.gold) * (a.skill === 'thieving' || !a.outputs ? times : 1), `gold.${a.skill}`) }
     const mm = this.masteryMods(a)
     this.rollDrops(a.drops, mm.rare ?? 0, got)
+    const f = specFind(this, a.skill, a.level)
+    if (f && this.rng.next() < r.ms / f.every) { this.gain(f.item, f.n); got.push({ item: f.item, n: f.n }); this.stat('specfinds') }
     if (a.special?.startsWith('hearth:')) {
       const pct = +a.special.slice(7)
       s.hearth.pct = s.hearth.left <= 0 ? pct : Math.max(pct, s.hearth.pct)
@@ -1131,7 +1143,8 @@ export class Game {
     this.dirty()
     return yes
   }
-  resetTalents(): Ok { const c = this.talentSpent() * 500; if (this.s.gold < c) return no(`Costs ${c} gold`); this.gold(-c); this.s.talents = {}; this.dirty(); return yes }
+  /** it costs nothing to think again, except in the middle of a fight */
+  resetTalents(): Ok { if (this.s.fight) return no('Finish the fight first'); this.s.talents = {}; trimCalls(this); this.dirty(); return yes }
 
   // ------------------------------------------------------------ slayer contracts
   newContract(free = false): Ok {
@@ -1346,6 +1359,8 @@ export class Game {
       case 'laurels': return laurelsTotal(this)
       case 'huntbest': return s.hunt.best
       case 'climb': return s.trials.best
+      case 'specs': return Object.keys(s.specs).length
+      case 'calls': return s.calls.length
       case 'keepers': return Math.floor(s.trials.best / 10)
       case 'medalsNow': return medalsOf(this)
       case 'cupsNow': return cupsWon(this)
@@ -1409,9 +1424,9 @@ export class Game {
   /** the timing of the current action, remembered until a bonus or mastery level changes */
   rateNow() {
     const t = this.s.task!
-    const a = ACTIVITY[t.id]
-    const key = `${t.id}|${this.masteryLevel(t.id)}|${this.bag ? 1 : 0}|${this.level(a.skill)}|${this.s.buffs.length}`
-    if (key !== this.rateKey || !this.bag) { this.rateMemo = this.rate(a); this.rateKey = `${t.id}|${this.masteryLevel(t.id)}|1|${this.level(a.skill)}|${this.s.buffs.length}` }
+    const a = ACTIVITY[t.id], groove = grooveOf(this, t.id)
+    const key = `${t.id}|${this.masteryLevel(t.id)}|${this.bag ? 1 : 0}|${this.level(a.skill)}|${this.s.buffs.length}|${groove}`
+    if (key !== this.rateKey || !this.bag) { this.rateMemo = this.rate(a); this.rateKey = `${t.id}|${this.masteryLevel(t.id)}|1|${this.level(a.skill)}|${this.s.buffs.length}|${groove}` }
     return this.rateMemo
   }
   private tick(ms: number) {

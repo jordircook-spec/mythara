@@ -8,6 +8,7 @@ import hashlib
 import io
 import json, math, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
+import battlepack
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,7 +17,7 @@ OUT = os.path.join(HERE, '..', 'public', 'art')
 TILE, GRID = 192, 8
 # added later: these go after everything else, so that the older sheets stay as they are and nobody has to load them again
 LATE = ('arena', 'collars', 'keep', 'rules', 'paths', 'raids', 'wars', 'nav')
-SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'season', 'curios', 'almanac', *LATE)
+SHEETED = ('items', 'skills', 'capes', 'spells', 'prayers', 'talents', 'specs', 'season', 'curios', 'almanac', *LATE)
 # the same goes for these items
 LATE_ITEMS = set('''muster_coin stook_hat harvest_coat harvest_breeches last_resort crowscarer lantern_stick figurehead barnacle_coat sea_legs kedge used_harpoon bottled_storm
 dustveil wednesday_best motheaten minute_hand second_hand hour_hand half_crown good_side plinth_greaves last_chisel negative_space other_face'''.split())
@@ -25,6 +26,11 @@ WELL_ITEMS = set('''bear_tea bottled_dawn bucket_helm coinfish cold_star cress_s
 old_penny penny_string quill_of_appeal raw_coinfish raw_lampfish red_tape ring_of_enough scroll_wishes seal_of_refusal stair_slippers the_wick unposted_wish want_not well_cress wishbone wishpenny'''.split())
 # what the Trials give: one more shelf, at the very end
 TOWER_ITEMS = set('''spare_key long_scarf looking_glass library_card breakage tea_cosy ballroom_fan springheels long_view climbers_coat brass_peg frame_peg frame_pane frame_gilt'''.split())
+# the skill tree's fourth branch, its callings, and a badge for every specialisation
+BUILD_TALENTS = {'legs', 'nose', 'strays', 'haggler', 'early', 'stars', 'everyone', *('call_' + c for c in 'allin anvil cuts brambles warming feast groove jack fussy pack magpie sleeper'.split())}
+# losing your temper, and not being noticed: everything for the two newest skills, pictures and all, on one shelf of its own
+ART_ITEMS = set('nuisance grievance grudge vendetta last_straw hint rumour dark_secret scandal foregone_conclusion'.split())
+ARTS = re.compile(r'(skills|capes|specs)/(berserking|assassination)')
 # the pieces the fair's games are played with: they must all be there the moment a game starts
 PIECE = re.compile(r'fair/[sc]_')
 METAL = 'bronze iron steel mithril adamantite runic dragon ancient celestial abyssal eternal'.split()
@@ -34,10 +40,14 @@ WOOD = 'pine oak willow maple yew magic ancientwood corrupted world'.split()
 def shelf(key):
     """things that are looked at together sit on the same sheet"""
     kind, name = key.split('/', 1)
+    if name in ART_ITEMS or ARTS.match(key):
+        return (13, kind, name)
     if kind in LATE:
         return (10 if kind == 'nav' else 9, kind, name)
     if name in TOWER_ITEMS:
         return (11, 'tower', name)
+    if kind == 'specs' or name in BUILD_TALENTS:
+        return (12, 'builds', name)
     if name in LATE_ITEMS:
         return (9, 'raids', name)
     if name in WELL_ITEMS:
@@ -109,12 +119,14 @@ def main():
         for f in fs:
             if f.endswith('.png'):
                 keys.append(os.path.relpath(os.path.join(d, f), CACHE)[:-4])
+    # the fighting poses are fetched one at a time, by the fight that needs them
+    keys = [k for k in keys if not k.startswith('battle/')]
     os.makedirs(OUT, exist_ok=True)
     is_small = lambda k: k.split('/')[0] in SHEETED or bool(PIECE.match(k))
     small = sorted((k for k in keys if is_small(k)), key=shelf)
     big = sorted(k for k in keys if not is_small(k))
     man = {'grid': GRID, 'sheets': [], 'at': {}, 'big': {}}
-    made = set()
+    made = battlepack.pack([CACHE])
     per = GRID * GRID
     # the emblems of the pages are on every screen from the first moment: a sheet of their own, so that nothing else comes with them
     nav = [k for k in small if k.startswith('nav/')]

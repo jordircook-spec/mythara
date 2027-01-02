@@ -1862,6 +1862,8 @@ def npcs():
     D.update(callers(person, animal, mask))
     from .below import npcs as down_there
     D.update(down_there(person, animal, mask))
+    from .temper import npcs as on_the_green
+    D.update(on_the_green(person, animal, mask))
     return D
 
 
