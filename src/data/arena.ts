@@ -95,6 +95,8 @@ export const FIGHTING: Record<string, Fighting> = {
   second_prize: f('craft', 'stout', 'rally', 'Roll Up, Roll Up', 'smash', 'Off the Top Shelf'),
   noctua: f('star', 'fierce', 'daze', 'Turn Her Head', 'smash', 'Night Falls'),
   sol: f('ember', 'steady', 'burn', 'Sunrise', 'mend', 'Rise Again'),
+  clause: f('craft', 'quick', 'weaken', 'In Very Small Letters', 'dodge', 'Loophole'),
+  some: f('shade', 'stout', 'leech', 'Mine', 'mend', 'Go Halves'),
   latch: f('ember', 'quick', 'leech', 'Second Breakfast', 'dodge', 'Was Never There'),
   thunder: f('craft', 'stout', 'shell', 'Home', 'thorns', 'Mind the Steps'),
 }

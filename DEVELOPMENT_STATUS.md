@@ -5,24 +5,24 @@ Release 1. Counts come from `npm run validate`.
 | | In the game | The full plan |
 | --- | --- | --- |
 | Skills | 39, each to level 200 | 42 |
-| Activities | 720 | |
-| Items | 892 | |
-| Monsters | 91 | 150 |
-| Bosses | 21, and 4 clan giants | 20 |
-| Quests | 169 | 100 |
+| Activities | 736 | |
+| Items | 923 | |
+| Monsters | 99 | 150 |
+| Bosses | 23, and 4 clan giants | 20 |
+| Quests | 188, 19 of them down the well | 100 |
 | Spells | 38 | 60 |
 | Prayers | 15 | |
-| Regions | 18 | 15 |
-| Dungeons | 12, and the Endless Stair | |
-| Expeditions | 13 | |
+| Regions | 20, two of them under the ground | 15 |
+| Dungeons | 14, and the Endless Stair | |
+| Expeditions | 15 | |
 | Kingdoms to raise | 9, with 81 great works | |
 | Fairground games | 8 | |
 | Voyages | 10 | |
 | Guilds | 4 | |
 | Festivals | 12, one a month | |
-| Shops | 26 | |
-| Achievements | 313 | several hundred |
-| Pets | 50, and 3 lent by the ring | |
+| Shops | 28 | |
+| Achievements | 326 | several hundred |
+| Pets | 52, and 3 lent by the ring | |
 | Visitors | 12, each with a keepsake | |
 | Pet Ring | 24 rivals, 6 cups, 8 collars | |
 | Hard rules | 3, to mix as you like | |
@@ -31,7 +31,8 @@ Release 1. Counts come from `npm run validate`.
 | Raids | 4, with 24 pieces of gear and five stars of difficulty | |
 | House rooms | 10 | |
 | Constellations | 12, with 110 stars | |
-| Letters | 8 | |
+| Letters | 8 to find, and 49 that come by post | |
+| Choices people remember | 33, with 71 ways to go | |
 | World events | 10, one a week | |
 | Clan hall rooms | 8, five levels each | |
 
@@ -45,7 +46,7 @@ Release 1. Counts come from `npm run validate`.
 - **The twelve newest skills.** Beekeeping, Ranching, Diving, Stargazing, Sailing, Tailoring, Brewing, Glassblowing, Enchanting, Tinkering, Inscription and Minstrelsy, each with its own things to find and make, mastery, cape, pet and level 200 weapon.
 - **Taming and Summoning.** Beasts to befriend, who bring things home, and spirits who fight at your side. Both have their own cape, pet and level 200 weapon.
 - **Starting again.** A skill at 99 can be begun again, up to five times, for a bonus that stays. Nothing it opened is taken away except harder work in that skill until it is relearned.
-- **World.** Regions with surveys and hidden places, 169 quests with dialogue, choices and puzzles, shops with history, dungeons, expeditions, farming in real time, treasure maps.
+- **World.** Regions with surveys and hidden places, 188 quests with dialogue, choices and puzzles, shops with history, dungeons, expeditions, farming in real time, treasure maps.
 - **Long term.** Collection log, rare drop log, boss log, relics, bestiary, achievements and titles, pets that grow, house, talents, daily and weekly tasks, seasons that reset nothing else.
 - **Kingdoms.** Nine to raise, nine great works each. Each work asks for things from all over the game, and each kingdom finished gives a lasting bonus, a title and a view.
 - **The Great Hunt.** One beast a week, with quirks of its own, and a rank that climbs for as long as you keep beating it. Trophies add up for good.
@@ -64,6 +65,8 @@ Release 1. Counts come from `npm run validate`.
 - **Raids.** Four heroes, one giant, and rounds in which everybody chooses at once. The boss shows what is coming, and every blow has an answer that somebody in the four can give. Alone, three of eight villagers come along and choose for themselves. With friends, a room in the database has a code of four letters and keeps every choice; the fight itself is worked out by each phone from the same choices, so all of them see the same thing. A hero whose player has gone carries on by itself after 35 seconds, and any fight can be left to play itself.
 - **Clan wars.** Two clans for seven days on three fronts. Points come from the work the database already counts for the clan's tasks, are averaged over the members who turned up, and count for a quarter past a thousand a day on one front, so neither size nor staying up all night decides it. A clan can be asked by name, or found by looking. After half a day of nobody, a house clan stands in, and says that it is one. There is a chest for everybody who did half an hour or more of work, whichever way it went.
 - **A guide for somebody new.** Elder Ottoline walks a new hero through the first ten minutes: ten small steps, each lighting up the thing to press, ending with the first quest done, a sword on, and work to come back to. Pages and skills then appear on the menus a few at a time, by total level. Nothing is locked: every link still works, and one button opens everything. Heroes from before this keep every page.
+- **Down the Old Well.** Two lands under the ground, Pennyfall and the Low Dark, with their own town, shops, creatures, two bosses, two dungeons and 31 things to bring back. Nine quests go to the bottom of it, and ten wishes off the pile can be done in any order. The last one ends in one of four ways.
+- **People remember.** Thirty-three quests ask what should be done. What is chosen gives a small lasting bonus, changes what happens next in later quests, and everybody it touched talks about it afterwards. The Journal keeps the people met, the choices made, and letters that come by post some hours later with something folded into them. No choice is a wrong one, and every one is balanced against the others.
 - **The Sky.** A star falls for every half hour of work, watched or not. Stars finish constellations, and each constellation is a lasting bonus. Some fall across the screen and can be caught.
 - **Letters.** One hidden in each of eight regions, found by surveying. They tell the story of the eight who came before.
 - **Plans.** Any item that can be made has *Plan it*: the steps from raw materials, what must be bought, how long it takes, and one button that does them all.
@@ -77,7 +80,7 @@ Release 1. Counts come from `npm run validate`.
 
 ## How it is checked
 
-- `npm test`: 162 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
+- `npm test`: 183 tests of the rules. They run every activity, make every item that can be planned, clear every dungeon and finish every quest in order, using only what the quest page offers a player.
 - `npm run test:buttons`: presses the buttons on every page and fails if one does nothing, breaks, or a page scrolls sideways. Long lists of the same thing are sampled.
 - `npm run test:devices`: 13 checks of one account on two devices.
 - `npm run test:offline`: the game opens again, hero and pictures included, with the connection gone.
@@ -89,6 +92,7 @@ Release 1. Counts come from `npm run validate`.
 - `npm run test:guide`: a new hero, on a phone and a tablet, presses only what Elder Ottoline lights up, and finishes her quest.
 - `npm run test:callers`: all twelve visits played through, bouts fought to the end, and heroes started, swapped, lost and deleted, on a phone and a tablet.
 - `npm run test:path`: choosing a path, its moves in a real fight, wearing an outfit, and a save from before either existed, on a phone and a tablet.
+- `npm run test:journal`: a quest that asks a question, what people say afterwards, a letter opened, the two lands down the well, and the last ending, on a phone and a tablet.
 - `npm run test:raids`: a raid chosen, fought and looted, on a phone and a tablet. `npm run test:raidrooms`: the rules for raiding with friends in a database on this machine, cheats and late answers included. `npm run test:raidfriends`: two and three real browsers in one raid, one losing its signal, one leaving.
 - `npm run test:wars`: clan wars in a database whose clock can be moved: a week at a time, ties, quarters, house clans, people changing sides. `npm run test:warpage`: the same from the players' side.
 - `npm run test:phone`: 33 checks of the iPhone version with a pretend App Store: saves, lamp oil, adverts closed early, purchases cancelled, approved by a parent and refunded, and moving a hero across from the browser.

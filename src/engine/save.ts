@@ -18,6 +18,7 @@ import '../data/legends'
 import { BADGES, COLOURS, HALL_COST, HALL_ROOM } from '../data/clans'
 import { ACHIEVEMENT, PET, ROOM, TALENT } from '../data/meta'
 import { LETTER } from '../data/letters'
+import { POST } from '../data/post'
 import { MONSTER } from '../data/monsters'
 import { PRAYER, SPELL } from '../data/magic'
 import { QUEST } from '../data/quests'
@@ -196,6 +197,8 @@ export function repair(raw: unknown): Save {
   s.dry = counts(r.dry, item, 1e6)
   s.junk = counts(r.junk, item) as Save['junk']
   s.letters = counts(r.letters, (id) => id in LETTER)
+  const po = obj(r.post), got = Object.fromEntries(Object.entries(obj(po.got)).filter(([id]) => id in POST).map(([id, t]) => [id, num(t, 0, 1e14, 0)]))
+  s.post = { next: num(po.next, 0, 1e14, 0), got, read: Object.fromEntries(Object.keys(obj(po.read)).filter((id) => id in got).map((id) => [id, 1])) }
   s.page = typeof r.page === 'string' ? r.page.slice(0, 600) : ''
   const tb = obj(r.table), hb = obj(r.harbour), fr = obj(r.fair), gu = obj(r.guilds)
   const ranks = counts(tb.ranks, (id) => !!ITEMS[id]?.sigil, RANK_COST.length)

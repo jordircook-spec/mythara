@@ -1,4 +1,6 @@
 /** Joins the databases together: works out where every item comes from and what it is for, and checks that nothing points at something missing. */
+import { choiceTrouble } from '../engine/choices'
+import { CHOICES } from './choices'
 import { COIN, COMPANIONS, KINDS as TURN_KINDS, PIECES, RAIDS } from './raids'
 import { ACTIVITIES, ACTIVITY, CROPS, PLOTS } from './activities'
 import { CAPES } from './capes'
@@ -53,6 +55,10 @@ for (const s of SHOPS) {
 }
 for (const [id, o] of Object.entries(OPENABLES)) { const total = o.table.reduce((t, p) => t + p.w, 0); for (const p of o.table) add(SOURCES, p.item, { text: `Inside a ${ITEMS[id]?.name ?? id}`, icon: ITEMS[id]?.icon, go: ['item', id], odds: total / p.w / o.rolls, rare: p.rare }) }
 for (const q of QUESTS) for (const [i] of q.reward.items ?? []) add(SOURCES, i, { text: `Quest: ${q.name}`, icon: `people/${q.giver}`, go: ['quests', q.id] })
+for (const q of QUESTS) {
+  for (const e of q.ends ?? []) for (const [i] of e.items ?? []) add(SOURCES, i, { text: `One way ${q.name} can end`, icon: `people/${q.giver}`, go: ['quests', q.id] })
+  for (const o of q.steps) if (o.do === 'choice') for (const c of o.options) for (const [i] of c.gives ?? []) add(SOURCES, i, { text: `Quest: ${q.name}`, icon: `people/${q.giver}`, go: ['quests', q.id] })
+}
 for (const r of REGIONS) for (const x of r.secrets) for (const [i] of x.reward?.items ?? []) add(SOURCES, i, { text: `Hidden in ${r.name}`, icon: `regions/${r.id}`, go: ['region', r.id] })
 for (const t of TRACK) for (const [i] of t.items ?? []) add(SOURCES, i, { text: `Season tier ${t.tier}`, icon: 'items/season_token', go: ['season'] })
 for (const k in LEGEND) add(SOURCES, LEGEND[k as SkillId], { text: `Reach level 200 in ${SKILL[k as SkillId].name}`, icon: `skills/${k}`, go: ['skill', k] })
@@ -85,7 +91,8 @@ for (const k of SKILL_IDS) for (const p of ['xp', 'speed', 'double', 'save', 'su
 
 /** every broken reference in the databases, in words; an empty list means the data is sound */
 export function validate(): string[] {
-  const bad: string[] = []
+  const bad: string[] = choiceTrouble()
+  for (const c of CHOICES) for (const p of c.picks) for (const m in p.mods) if (!MOD_KEYS.has(m)) bad.push(`${p.flag}: no bonus called ${m}`)
   for (const v of VISITORS) { if (v.hello.length < 1 || !v.well || !v.badly || !v.away || !v.wrote) bad.push(`visitor ${v.id}: something left unsaid`); for (const m in v.gift.mods) if (!MOD_KEYS.has(m)) bad.push(`visitor ${v.id}: no bonus called ${m}`) }
   for (const s of SONGS) for (const m in s.mods) if (!MOD_KEYS.has(m)) bad.push(`song ${s.id}: no bonus called ${m}`)
   for (const h in HOMES) if (!REGION[h]) bad.push(`Posy cannot live in ${h}`)
@@ -107,6 +114,7 @@ export function validate(): string[] {
   const req = (r: Requirement | undefined, at: string) => {
     if (!r) return
     r.any?.forEach((x) => req(x, at))
+    r.all?.forEach((x) => req(x, at))
     for (const k in r.skills) if (!SKILL[k as SkillId]) bad.push(`${at}: no skill "${k}"`)
     if (r.quest && !QUEST[r.quest]) bad.push(`${at}: no quest "${r.quest}"`)
     if (r.region && !REGION[r.region]) bad.push(`${at}: no region "${r.region}"`)
@@ -147,6 +155,7 @@ export function validate(): string[] {
     if (q.reward.mods && !q.reward.modText) bad.push(`${q.id}: a bonus with no description`)
     if (q.reward.pet && !PET[q.reward.pet]) bad.push(`${q.id}: no pet "${q.reward.pet}"`)
     for (const [i] of q.reward.items ?? []) item(i, q.id)
+    for (const e of q.ends ?? []) for (const [i] of e.items ?? []) item(i, q.id)
     for (const s of q.steps) {
       if ('npc' in s && s.npc && !NPC[s.npc]) bad.push(`${q.id}: no person "${s.npc}"`)
       if (s.do === 'bring') item(s.item, q.id)
@@ -188,6 +197,7 @@ export function artKeys(): string[] {
   for (const m of MONSTERS) k.add(m.art)
   for (const r of REGIONS) k.add(`regions/${r.id}`)
   for (const d of DUNGEONS) k.add(`dungeons/${d.id}`)
+  k.add('world/below')
   for (const n of Object.values(NPC)) k.add(n.art)
   for (const s of SPELLS) k.add(s.icon)
   for (const p of PRAYERS) k.add(p.icon)

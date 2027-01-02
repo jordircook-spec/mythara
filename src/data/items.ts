@@ -151,10 +151,12 @@ const FISH: [string, string, Rarity, number, number, string][] = [
   ['salmon', 'Salmon', 'common', 34, 115, 'It swam uphill for this.'],
   ['lobster', 'Lobster', 'uncommon', 68, 165, 'Bring something to crack it with.'],
   ['swordfish', 'Swordfish', 'uncommon', 120, 215, 'Disarmed, then dinner.'],
+  ['coinfish', 'Coinfish', 'uncommon', 92, 190, 'Heads on one side, tails on the other.'],
   ['shark', 'Shark', 'rare', 230, 290, 'It would have eaten you.'],
   ['anglerfish', 'Anglerfish', 'rare', 390, 365, 'Leave the lantern on the side of the plate.'],
   ['elderfin', 'Elderfin', 'epic', 640, 450, 'Older than most kingdoms. Tastes of rain.'],
   ['abyssmaw', 'Abyssmaw', 'legendary', 1100, 560, 'Cook it with the lights on.'],
+  ['lampfish', 'Lampfish', 'legendary', 1450, 640, 'It lights your way to the table.'],
 ]
 for (const [id, name, rarity, value, heal, desc] of FISH) {
   add(`raw_${id}`, `Raw ${name}`, 'resource', rarity, value, 'It would be better cooked.')
@@ -168,6 +170,7 @@ const FOOD: [string, string, Rarity, number, number, string, ItemDef['buff']?][]
   ['mushroom_stew', 'Mushroom Stew', 'common', 95, 140, 'Thick enough to stand a spoon in.', { mods: { 'xp.artisan': 3 }, minutes: 20, text: '+3% artisan experience' }],
   ['vegetable_soup', 'Garden Soup', 'uncommon', 150, 190, 'A whole allotment in a bowl.', { mods: { regen: 30 }, minutes: 25, text: '+30% regeneration' }],
   ['hunters_pie', "Hunter's Pie", 'uncommon', 260, 240, 'Boar, stag and no questions.', { mods: { 'dmg.ranged': 4, 'dmg.melee': 4 }, minutes: 25, text: '+4% melee and ranged damage' }],
+  ['cress_sandwich', 'Cress Sandwich', 'uncommon', 230, 225, 'The crusts are off. Somebody was thinking about you.', { mods: { 'xp.gathering': 4 }, minutes: 25, text: '+4% gathering experience' }],
   ['fish_stew', "Fisher's Stew", 'uncommon', 380, 290, "Tilda's recipe. She will know if you change it.", { mods: { 'speed.gathering': 3 }, minutes: 30, text: 'Gathering is 3% faster' }],
   ['honey_cake', 'Honey Cake', 'rare', 520, 330, 'Baked for the bees as much as for you.', { mods: { 'xp.all': 3 }, minutes: 30, text: '+3% experience in everything' }],
   ['sunfruit_tart', 'Sunfruit Tart', 'rare', 820, 390, 'It is brighter than the plate.', { mods: { 'acc.all': 6 }, minutes: 30, text: '+6% accuracy' }],
@@ -240,12 +243,18 @@ const plain: [string, string, ItemType, Rarity, number, string][] = [
   ['ancient_cog', 'Ancient Cog', 'resource', 'rare', 520, 'Still turning, very slowly, without you.'],
   ['void_shard', 'Void Shard', 'resource', 'epic', 900, 'A piece of nowhere.'],
   ['star_fragment', 'Star Fragment', 'resource', 'epic', 800, 'It fell for a long time and is still a little dizzy.'],
+  ['old_penny', 'Old Penny', 'resource', 'common', 46, 'Somebody wanted something, and this is what they had.'],
+  ['well_cress', 'Well Cress', 'resource', 'uncommon', 44, 'It grows where the light only comes round once a day.'],
+  ['unposted_wish', 'Unposted Wish', 'resource', 'uncommon', 150, 'It never got as far as the water. You can feel it through the paper.'],
+  ['cold_star', 'Cold Star', 'resource', 'legendary', 1700, 'It was hung up and never lit. It fits in one hand.'],
+  ['glimmer', 'Glimmer', 'resource', 'epic', 880, 'Light, in small pieces. It tickles.'],
   ['goblin_charm', 'Goblin Charm', 'resource', 'common', 18, 'String, teeth and confidence.'],
   ['rune_essence', 'Rune Essence', 'resource', 'common', 4, 'Blank stone that wants to be a rune.'],
   ['pure_essence', 'Pure Essence', 'resource', 'uncommon', 18, 'Quarried from the city under the sand. It hums one clear note.'],
   ['meridian_shard', 'Meridian Shard', 'token', 'divine', 0, 'The shard you woke up holding. It is always a little warm.'],
   ['slayer_mark', 'Slayer Mark', 'token', 'rare', 0, 'Paid by the Lantern Order for finished contracts. Captain Hale trades for them.'],
   ['muster_coin', 'Muster Coin', 'token', 'epic', 0, 'Struck for everybody who turned up. The quartermaster by the fire swaps them for whatever the big ones left behind.'],
+  ['wishpenny', 'Wish Penny', 'token', 'uncommon', 0, 'A penny with somebody’s wish on it, and you saw to the wish. The Wish Office will take these.'],
   ['season_token', 'Ember Token', 'token', 'epic', 0, 'Earned on the season track. Spend them on cosmetics.'],
   ['talent_star', 'Talent Star', 'token', 'mythic', 0, 'Grants one talent point when used.'],
 ]
@@ -279,6 +288,7 @@ const POTIONS: [string, string, Rarity, number, string, Partial<ItemDef>][] = [
   ['warlords_elixir', "Warlord's Elixir", 'epic', 1800, '+12% melee damage and accuracy, +8% health', { buff: { mods: { 'dmg.melee': 12, 'acc.melee': 12, 'hp.pct': 8 }, minutes: 45, text: '+12% melee damage and accuracy, +8% health' } }],
   ['archons_elixir', "Archon's Elixir", 'epic', 2100, '+12% magic and ranged damage and accuracy', { buff: { mods: { 'dmg.magic': 12, 'acc.magic': 12, 'dmg.ranged': 12, 'acc.ranged': 12 }, minutes: 45, text: '+12% magic and ranged damage and accuracy' } }],
   ['bossbane', 'Bossbane', 'legendary', 3600, '+15% damage to bosses', { buff: { mods: { 'dmg.boss': 15 }, minutes: 45, text: '+15% damage to bosses' } }],
+  ['bottled_dawn', 'Bottled Dawn', 'mythic', 8200, '+8% damage and health, 4% damage reduction', { buff: { mods: { 'dmg.all': 8, 'hp.pct': 8, dr: 4 }, minutes: 60, text: '+8% damage and health, 4% damage reduction' } }],
   ['elixir_of_eternity', 'Elixir of Eternity', 'mythic', 9000, '+12% experience, +8% double yields, +8% rare find', { buff: { mods: { 'xp.all': 12, 'double.all': 8, rare: 8 }, minutes: 90, text: '+12% experience, 8% double yields, +8% rare find' } }],
 ]
 for (const [id, name, rarity, value, desc, more] of POTIONS) add(id, name, 'potion', rarity, value, desc + '.', more)
@@ -302,6 +312,7 @@ for (const [id, name, rarity, value, xp, desc] of [
 })
 add('warren_key', 'Warren Key', 'treasure', 'uncommon', 100, 'Opens the deep door of the Goblin Warrens.', { untradeable: true })
 add('crypt_key', 'Crypt Key', 'treasure', 'rare', 400, 'Opens the Flooded Crypt. It is always damp.', { untradeable: true })
+add('drawer_key', 'Drawer Key', 'treasure', 'rare', 600, 'Opens the Refused Drawer. The label says NO.', { untradeable: true })
 add('sun_key', 'Sun Key', 'treasure', 'epic', 1500, 'Opens the Tomb of the Sun Kings.', { untradeable: true })
 add('hour_key', 'Hour Key', 'treasure', 'legendary', 5000, 'Opens the Palace of Hours, at any hour.', { untradeable: true })
 
@@ -393,6 +404,22 @@ const U: Record<string, [string, U]> = {
   comet_wheel: ['Comet Wheel', { slot: 'weapon', lv: 99, rarity: 'divine', desc: 'It goes all the way round. You just have to wait.', text: 'Always comes back. 50% chance to strike again for half damage. +12% ranged damage', eq: { style: 'ranged', kind: 'chakram', speed: 2000, noAmmo: true, acc: 185, str: 184, passive: ['bounce', 50], mods: { 'dmg.ranged': 12 } } }],
   long_count: ['The Long Count', { slot: 'weapon', lv: 99, rarity: 'divine', desc: 'One notch for every star. You add the last one yourself.', text: '45% chance that a spell costs no runes. +15% magic damage', eq: { style: 'magic', kind: 'wand', speed: 2300, acc: 180, str: 44, passive: ['spark', 45], mods: { 'dmg.magic': 15 } } }],
   uncounted_shroud: ['Shroud of the Uncounted', { slot: 'cape', lv: 98, rarity: 'mythic', desc: 'There are names sewn into the lining, in a great many hands.', text: '+8% damage, +8% dodge, +4% experience in everything', eq: { def: [34, 34, 40], mods: { 'dmg.all': 8, evade: 8, 'xp.all': 4 } } }],
+  // ------------------------------------------------------------ down the Old Well
+  bucket_helm: ['Bucket Helm', { slot: 'head', lv: 44, rarity: 'rare', desc: 'It is a bucket. It has stopped four hundred pennies, and it only rings a little.', text: '+6% health, reflects 8% of melee damage', eq: { acc: 4, str: 4, def: [32, 30, 18], mods: { 'hp.pct': 6, thorns: 8 } } }],
+  wishbone: ['Wishbone', { slot: 'ring', lv: 45, rarity: 'epic', desc: 'You got the bigger half. You never found out what the other person wanted.', text: '+12% rare find, +4% gold', eq: { mods: { rare: 12, 'gold.all': 4 } } }],
+  folded_wings: ['Folded Wings', { slot: 'cape', lv: 46, rarity: 'epic', desc: 'Forty small wishes, sewn together by the corners. They still pull a bit when the window is open.', text: '+5% dodge, gathering is 4% faster', eq: { def: [8, 14, 12], mods: { evade: 5, 'speed.gathering': 4 } } }],
+  red_tape: ['Red Tape', { slot: 'gloves', lv: 50, rarity: 'epic', desc: 'Wound twice round each hand. Nothing gets past it, and nothing gets done quickly, except by you.', text: '4% damage reduction, making things is 3% faster', eq: { def: [12, 12, 12], mods: { dr: 4, 'speed.artisan': 3 } } }],
+  loophole: ['The Loophole', { slot: 'amulet', lv: 50, rarity: 'epic', desc: 'If you hold it up and look through it, there is a way round.', text: '+7% damage, +3% dodge', eq: { mods: { 'dmg.all': 7, evade: 3 } } }],
+  letter_opener: ['The Letter Opener', { slot: 'weapon', lv: 52, rarity: 'epic', desc: 'For letters, mostly. The post has been getting worse.', text: '32% chance to strike twice', eq: { style: 'melee', kind: 'dagger', speed: 1800, acc: 68, str: 44, passive: ['twin', 32] } }],
+  seal_of_refusal: ['Seal of Refusal', { slot: 'shield', lv: 52, rarity: 'epic', desc: 'A rubber stamp the size of a door. It says NO, backwards, until you use it.', text: '7% damage reduction, +5% damage to bosses', eq: { def: [54, 48, 38], mods: { dr: 7, 'dmg.boss': 5 } } }],
+  quill_of_appeal: ['Quill of Appeal', { slot: 'weapon', lv: 52, rarity: 'epic', desc: 'Nobody had ever asked it to reconsider. It was very easily persuaded.', text: '28% chance that a spell costs no runes, +4% magic damage', eq: { style: 'magic', kind: 'wand', speed: 2400, acc: 64, str: 18, passive: ['spark', 28], mods: { 'dmg.magic': 4 } } }],
+  mornings_edge: ['Morning’s Edge', { slot: 'weapon', lv: 99, rarity: 'divine', desc: 'There had never been a morning down there. This is the sharp end of the first one.', text: '+40% damage to foes above half health. +12% melee damage', eq: { style: 'melee', kind: 'sword', speed: 2400, acc: 186, str: 208, passive: ['cleave', 40], mods: { 'dmg.melee': 12 } } }],
+  last_match: ['The Last Match', { slot: 'weapon', lv: 99, rarity: 'divine', desc: 'There was one left in the box.', text: 'Ignores 55% of armour, and leaves a hand free for a shield. +12% ranged damage', eq: { style: 'ranged', kind: 'crossbow', speed: 3000, acc: 184, str: 236, passive: ['pierce', 55], mods: { 'dmg.ranged': 12 } } }],
+  the_wick: ['The Wick', { slot: 'weapon', lv: 99, rarity: 'divine', desc: 'Everything else about the lamp was finished. This was the bit that they went back for.', text: '45% chance to set the target alight. +15% magic damage', eq: { style: 'magic', kind: 'staff', speed: 2700, twoHand: true, acc: 194, str: 56, passive: ['burn', 45], mods: { 'dmg.magic': 15 } } }],
+  want_not: ['Want-Not', { slot: 'shield', lv: 99, rarity: 'divine', desc: 'It is the lid of a very large, very empty box.', text: '8% damage reduction, +10% health, heals 2% of damage dealt', eq: { def: [118, 114, 100], mods: { dr: 8, 'hp.pct': 10, lifesteal: 2 } } }],
+  ring_of_enough: ['The Ring of Enough', { slot: 'ring', lv: 99, rarity: 'divine', desc: 'You put it on, and for a moment there is nothing else that you want.', text: '+8% damage, +8% health, everything you do is 2% faster', eq: { mods: { 'dmg.all': 8, 'hp.pct': 8, 'speed.all': 2 } } }],
+  landing_light: ['The Landing Light', { slot: 'amulet', lv: 98, rarity: 'mythic', desc: 'It is left on so that nobody has to ask.', text: '+7% experience in everything, +10% rare find, +40% regeneration', eq: { mods: { 'xp.all': 7, rare: 10, regen: 40 } } }],
+  stair_slippers: ['Stair Slippers', { slot: 'boots', lv: 96, rarity: 'mythic', desc: 'One step ahead of whatever is behind you. They are tartan.', text: '+8% dodge, +5% attack speed, +4% damage', eq: { def: [24, 24, 26], mods: { evade: 8, atkspeed: 5, 'dmg.all': 4 } } }],
   travellers_cloak: ["Traveller's Cloak", { slot: 'cape', lv: 1, rarity: 'common', desc: 'It was around your shoulders when they found you.', text: '+2% experience in everything', eq: { def: [2, 2, 2], mods: { 'xp.all': 2 } } }],
 }
 // what the four big ones leave behind: a set of armour each, that suits every way of fighting, and one weapon for each of them

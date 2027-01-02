@@ -48,7 +48,7 @@ try {
   await shot(p, 'scores-joined')
   const total = await p.evaluate(() => document.querySelector('.who small').textContent.match(/[\d,]+/)[0])
   check('the board and the hero agree on the total', (await text(p, '.mine .mark b')).replace(/,/g, '') === total.replace(/,/g, ''), [await text(p, '.mine .mark b'), total])
-  for (const t of ['This week', 'Skills', 'Deeds', 'Friends']) { await p.click(`.tabs >> text=${t}`); await p.waitForTimeout(350); check(`${t} opens`, !(await p.locator('.waiting').count()), await text(p)); check(`${t} does not scroll sideways`, await p.evaluate(() => { const m = document.getElementById('main'); return m.scrollWidth <= m.clientWidth + 1 })) }
+  for (const t of ['This week', 'Skills', 'Deeds', 'Friends']) { await p.click(`.tabs >> text=${t}`); await p.waitForTimeout(350); check(`${t} opens`, !(await p.locator('.searching').count()), await text(p)); check(`${t} does not scroll sideways`, await p.evaluate(() => { const m = document.getElementById('main'); return m.scrollWidth <= m.clientWidth + 1 })) }
   await p.click('.tabs >> text=Skills'); await p.click('.skillpick [title=Mining]'); await p.waitForTimeout(300); await shot(p, 'scores-mining')
   await p.click('text=Down 50'); await p.waitForFunction(() => document.querySelector('.board .rk')?.textContent === '51'); check('the next fifty follow on', true)
   await p.click('text=Top'); await p.waitForSelector('.podium')

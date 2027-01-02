@@ -6,6 +6,8 @@ import { fmt } from '../format'
 import { Art, artUrl, Btn, Cell, Gold, Head, Icon, Lock, Panel, rar, Sheet, Tabs } from '../kit'
 import { EquipStats, ItemSheet } from '../item'
 import { act, app, close, go, open, toast, useGame } from '../store'
+import { recalls } from '../../engine/choices'
+import { hello, waved } from './remember'
 
 const regionOf = (shop: string) => REGIONS.find((r) => r.shops.includes(shop))
 let last = 'general'
@@ -15,7 +17,7 @@ export function Shops() {
   const [tab, setTab] = useState<'shops' | 'upgrades' | 'history'>(app.arg === 'upgrades' ? 'upgrades' : 'shops')
   const [id, setId] = useState(first)
   last = id
-  const shop = SHOP[id], r = regionOf(id), shut = r && !g.s.regions[r.id], npc = NPC[shop.keeper]
+  const shop = SHOP[id], r = regionOf(id), shut = r && !g.s.regions[r.id], npc = NPC[shop.keeper], talk = recalls(g.s, shop.keeper).length ? hello(shop.keeper) : ''
   return (
     <>
       <Head region="coast" icon="items/gold" title="Shops" sub={`${SHOPS.length} counters and a good many opinions.`} right={<Gold n={g.s.gold} s={26} />} />
@@ -23,13 +25,13 @@ export function Shops() {
       {tab === 'upgrades' && <div class="upgrades">{UPGRADES.map((u) => { const n = g.s.upgrades[u.id] ?? 0, c = g.upgradeCost(u.id); return <div class="rowcard big" key={u.id}><Art k={u.icon} s={60} /><span><b>{u.name}</b><small>{u.text}</small><small>{n} of {u.costs.length} bought</small></span>{c !== undefined ? <Btn kind="gold" off={g.s.gold < c} onClick={() => act(g.buyUpgrade(u.id), 'coins')}><Gold n={c} s={18} /></Btn> : <span class="ok"><Icon n="check" s={18} />All yours</span>}</div> })}</div>}
       {tab === 'history' && <Panel title="Recent trades">{g.s.trades.length ? <div class="list">{g.s.trades.map((t, i) => <div class="rowcard" key={i}><Art k={ITEMS[t.item]?.icon ?? ''} s={36} /><span><b>{t.n > 0 ? 'Bought' : 'Sold'} {fmt(Math.abs(t.n))} {ITEMS[t.item]?.name}</b><small>{new Date(t.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><i class={t.gold >= 0 ? 'ok' : ''}>{t.gold >= 0 ? '+' : ''}{fmt(t.gold)}</i></div>)}</div> : <p class="dim">Nothing bought or sold yet.</p>}</Panel>}
       {tab === 'shops' && <>
-        <div class="keepers">{SHOPS.map((s) => { const x = regionOf(s.id), no = x && !g.s.regions[x.id]; return <button type="button" key={s.id} class={`${s.id === id ? 'on' : ''} ${no ? 'shut' : ''}`} onClick={() => setId(s.id)}><Art k={NPC[s.keeper].art} s={52} /><small>{s.name}</small></button> })}</div>
+        <div class="keepers">{SHOPS.map((s) => { const x = regionOf(s.id), no = x && !g.s.regions[x.id]; return <button type="button" key={s.id} class={`${s.id === id ? 'on' : ''} ${no ? 'shut' : ''}`} onClick={() => { waved(s.keeper); setId(s.id) }}><Art k={NPC[s.keeper].art} s={52} /><small>{s.name}</small></button> })}</div>
         <Panel title={shop.name} right={r && <small class="dim">{REGION[r.id].name}</small>}>
-          <div class="keeper" style={{ backgroundImage: artUrl(`regions/${r?.id ?? 'hearthmere'}`) }}><Art k={npc.art} s={130} /><p class="say">{shop.desc}</p></div>
+          <div class="keeper" style={{ backgroundImage: artUrl(`regions/${r?.id ?? 'hearthmere'}`) }}><Art k={npc.art} s={130} /><p class="say">{shop.desc}{talk && <small>“{talk}”</small>}</p></div>
           {shut ? <Lock>{r!.name} opens with {g.lacks(r!.req).join(', ')}</Lock> : <>
             {shop.rotating && <><h3>Today only</h3><div class="stock">{g.shelf(id).map((x) => <Line key={x.item} shop={id} item={x.item} price={x.price} left={x.left} />)}</div></>}
             {shop.stock.length > 0 && <div class="stock">{shop.stock.map((x) => <Line key={x.item} shop={id} item={x.item} price={x.price} cur={x.currency} lock={g.lacks(x.req).join(', ')} />)}</div>}</>}
-          {g.s.rules.self && !shut && <p class="dim"><Art k="rules/self" s={26} /> You are Self-Made. You can buy the few things that only a shop has, and anything that is paid for with marks, seals or tickets.</p>}
+          {g.s.rules.self && !shut && <p class="dim"><Art k="rules/self" s={26} /> You are Self-Made. You can buy the few things that only a shop has, and anything that is paid for with marks, seals, tickets or wish pennies.</p>}
         </Panel>
         <Btn onClick={() => go('bank')}>Sell from the bank</Btn></>}
     </>

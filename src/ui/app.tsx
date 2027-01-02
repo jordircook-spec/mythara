@@ -17,6 +17,7 @@ import { Skills } from './pages/skills'
 import { SkillPage } from './pages/skill'
 import { Combat } from './pages/combat'
 import { Quests } from './pages/quests'
+import { postBadge } from './pages/remember'
 import { Bank, Equipment, Satchel } from './pages/bank'
 import { Shops } from './pages/shops'
 import { RegionPage, World } from './pages/world'
@@ -109,7 +110,7 @@ const BOTTOM = ['home', 'skills', 'combat', 'bank']
 function badge(id: string): number {
   const g = app.g
   if (id === 'season') return [...g.s.daily.tasks, ...g.s.daily.weekly].filter((t) => !t.claimed && g.taskDone(t) >= t.goal).length + Array.from({ length: g.seasonTier() }, (_, i) => i + 1).filter((t) => !g.s.season.claimed.includes(t)).length
-  if (id === 'quests') return Object.keys(g.s.quests).filter((q) => g.questReady(q)).length
+  if (id === 'quests') return Object.keys(g.s.quests).filter((q) => g.questReady(q)).length + postBadge()
   if (id === 'dungeons') return g.s.expeditions.filter((_, i) => g.expeditionReady(i)).length
   if (id === 'character') return g.talentSpare() + outfitsNew(g)
   if (id === 'sky') return skyBadge()

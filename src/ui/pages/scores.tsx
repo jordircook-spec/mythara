@@ -87,7 +87,7 @@ export function Scores() {
       {mine && <div class="mine"><b class="rk">{mine.rank ? place(mine.rank) : '-'}</b><span><strong>You{mine.rank ? <> of {full(b!.all)}</> : null}</strong><small>{!mine.rank ? 'Your name is being looked at, so it is not shown for now.' : mine.ahead ? <><button type="button" class="link" onClick={() => open(() => <Rival name={mine.ahead!.name} />)}>{mine.ahead.name}</button> is {gap(board, mine, mine.ahead)} ahead</> : board === 'lastweek' ? 'You won the week.' : 'Nobody is ahead of you. Do not look down.'}</small></span><Mark b={board} score={mine.score} tie={mine.tie} />{mine.rank && !rows?.some((r) => r.you) ? <Btn kind="sm" onClick={() => setFrom(Math.max(1, mine.rank! - 10))}>Find me</Btn> : null}</div>}
       {me && b && !mine && <p class="dim centre">{board === 'week' ? 'You are on this one as soon as you have learned something this week.' : board === 'lastweek' ? 'You were not on this one.' : tab === 'hard' ? 'This board is for heroes who set out with that rule. Start one under Settings, beside the one you have.' : 'You have nothing on this board yet.'}</p>}
       {now?.soon ? <Empty icon="rules/one">These boards are not switched on yet. Whoever looks after the Hi Scores has one more thing to paste.</Empty> : now?.lost ? <div class="empty"><Art k="season/cup_3" s={72} /><p>{LOST}</p><Btn onClick={() => setAgain((x) => x + 1)}>Try again</Btn></div>
-        : !rows ? <div class="waiting" role="status"><Art k="season/cup_1" s={72} /><p>Asking the scorekeeper</p></div>
+        : !rows ? <div class="searching" role="status"><Art k="season/cup_1" s={72} /><p>Asking the scorekeeper</p></div>
         : tab === 'friends' && !me?.friends.length ? <Empty icon="season/cup_2">Nobody here yet but you. Find somebody by name and follow them, and you can race.</Empty>
         : !rows.length ? <Empty icon="season/cup_1">{from > 1 ? 'That is everybody.' : 'Nobody is on this board yet. First place is empty.'}</Empty>
         : <div class={now ? '' : 'stale'}>
@@ -141,7 +141,7 @@ export function Rival({ name }: { name: string }) {
   const [h, setH] = useState<O.Hero | null | undefined>(undefined), [lost, setLost] = useState(false), [told, setTold] = useState(0)
   useEffect(() => { let on = true; setH(undefined); O.readHero(name).then((x) => { if (on) setH(x) }, () => { if (on) setLost(true) }); return () => { on = false } }, [name])
   if (lost) return <Sheet title={name} icon="season/cup_3"><p>{LOST}</p></Sheet>
-  if (h === undefined) return <Sheet title={name} icon="season/cup_1"><div class="waiting" role="status"><p>Asking the scorekeeper</p></div></Sheet>
+  if (h === undefined) return <Sheet title={name} icon="season/cup_1"><div class="searching" role="status"><p>Asking the scorekeeper</p></div></Sheet>
   if (h === null) return <Sheet title="Nobody of that name" icon="season/cup_3"><p>There is no {name} on the Hi Scores. They may have changed their name, or not joined yet.</p></Sheet>
   const sc = h.scores ?? {}, you = me && me.name === h.name, follows = me?.friends.some((x) => x.toLowerCase() === h.name.toLowerCase())
   const line = (b: string) => { const x = sc[b] ?? [0, 0, 0], y = O.mine(g, b); const a = isSkill(b) ? seen(x[0]) : x[0], c = isSkill(b) ? seen(y[0]) : y[0]; return { a, c, rank: x[1] } }

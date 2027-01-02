@@ -1,0 +1,26 @@
+/* the Journal: people, choices and the post */
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 12px}
+.areas button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:70px;padding:7px 4px 6px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(#2b221a,#1a1511);color:var(--dim);font-weight:700;font-size:.92rem;line-height:1.1}
+.areas button.on{border-color:var(--gold);color:var(--gold2);background:linear-gradient(#46351a,#241b11)}
+.areas .dot{position:absolute;top:5px;right:6px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.person{display:grid;justify-items:center;gap:2px;padding:0 4px 9px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(#2b221a,#191410);text-align:center;line-height:1.15;overflow:hidden;align-content:start}
+.person i{display:grid;place-items:end center;width:calc(100% + 8px);height:104px;margin-bottom:5px;background:#241c15 center/cover;box-shadow:inset 0 -26px 22px -8px #1f1813,inset 0 0 0 200px #0f0d0b55;overflow:hidden}
+.person i .art{filter:drop-shadow(0 3px 5px #000a)}
+.person b{font-size:.98rem}.person small{color:var(--dim)}.person.knows{border-color:#7a6230}.person.knows small{color:var(--gold2)}
+button.talkscene{width:calc(100% + 32px);border:0;text-align:left;color:inherit;font:inherit}
+.chosen{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.chose{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 8px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(100deg,#31271c,#1a1511);text-align:left;line-height:1.25}
+.chose .art{flex:none}.chose span{display:grid;gap:2px;min-width:0}.chose small{color:var(--gold2);font-weight:700}.chose b{font-size:1.06rem}.chose em{color:var(--dim);font-style:normal}
+.recall{display:flex;align-items:flex-end;gap:8px;margin:12px 0}.recall .say{flex:1;margin:0;border-radius:14px 14px 14px 4px}.recall .say small{color:var(--gold2)}
+p.big{font-size:1.3rem;font-family:var(--serif);line-height:1.25;margin:.2em 0 .5em}
+.post .envelope u{position:absolute;top:8px;left:50%;width:56px;height:56px;margin-left:-28px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#8a4a34,#4a2019);box-shadow:0 0 0 3px #f0e0ba,0 3px 7px #0008}
+.post .envelope{padding-top:62px}.post .envelope::before{height:50px}
+.locked-choice{opacity:.62}.choice small{display:block;color:var(--dim);margin-top:3px}
+.remembers{display:flex;align-items:center;gap:7px;color:var(--gold2);font-size:.98rem}
+.endcard{padding:13px 15px;border-radius:12px;border:1px solid #7a6230;background:radial-gradient(circle at 50% 0,#46351a,#1b1611 80%);margin:0 0 12px;text-align:center}.endcard small{color:var(--gold2);letter-spacing:.06em}.endcard b{display:block;font:700 1.35rem/1.2 var(--serif);margin:2px 0 6px}.endcard p{margin:0}
+/* the way down, on the map of the kingdoms */
+.below{position:relative;margin:0 -16px 16px;aspect-ratio:16/10;background:#0b0a12 center/cover;overflow:hidden;box-shadow:inset 0 40px 40px -10px #14110e,inset 0 -30px 40px -12px #14110e}
+.below>b{position:absolute;left:14px;top:14px;font:700 1.1rem var(--serif);color:var(--gold2);text-shadow:0 2px 6px #000}
+.below>b small{display:block;font:500 .92rem var(--sans,inherit);color:#c9c2d8}
+@media(min-width:900px){.below{margin:0 -26px 20px;aspect-ratio:21/9}.people{grid-template-columns:repeat(auto-fill,minmax(134px,1fr))}.areas button{min-height:78px;font-size:1rem}}

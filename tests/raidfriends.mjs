@@ -40,7 +40,7 @@ const fits = (x) => x.p.evaluate(() => { const m = document.querySelector('#main
 const tab = (x, t) => x.p.click(`.tabs >> text=${t}`)
 const go = async (w, code, ...others) => { for (const x of others) { await tab(x, 'With friends'); await x.p.fill('#raid-code', code); await x.p.keyboard.press('Enter'); await x.p.waitForSelector('text=Waiting for') } await w.p.waitForSelector(`text=Off we go, the ${['', '', 'two', 'three'][others.length + 1]} of us`); await w.p.click('text=Off we go, the'); await Promise.all([w, ...others].map((x) => x.p.waitForSelector('.coming'))) }
 const call = async (w, who = 'Friends') => { await tab(w, 'With friends'); await w.tap('.callwho >> text=Father Stook'); await w.tap(`.whopick >> text=${who}`); await w.tap('text=Blow the horn'); await w.p.waitForSelector('.thecode'); return (await text(w, '.thecode')).trim() }
-const round = (x, n) => x.p.waitForFunction((k) => document.querySelector('.plate small')?.textContent === `Round ${k}` && document.querySelector('.coming'), n, { timeout: 25000 })
+const round = (x, n) => x.p.waitForFunction((k) => document.querySelector('.cplate small')?.textContent === `Round ${k}` && document.querySelector('.coming'), n, { timeout: 25000 })
 const move = (x, m) => x.tap(`.moves button:has(b:text-is("${m}"))`)
 const same = async (xs) => { const n = (await Promise.all(xs.map((x) => x.save()))).map((s) => s.raid.now).filter((q) => q?.room), k = Math.min(...n.map((q) => q.rounds.length)); return new Set(n.map((q) => { const r = q.rounds.slice(0, k), f = R.replay(q.setup, r); return JSON.stringify([r, f.hp, f.heroes.map((h) => h.hp)]) })).size === 1 }
 

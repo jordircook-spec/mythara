@@ -10,13 +10,14 @@ import { ACTIVITY, BY_SKILL } from '../data/activities'
 import { LEGEND } from '../data/legends'
 import { ITEMS } from '../data/items'
 import { LETTER } from '../data/letters'
+import { POST } from '../data/post'
 import { SKY } from '../data/sky'
 import { ACHIEVEMENT, PET } from '../data/meta'
 import { MONSTER } from '../data/monsters'
 import { QUEST } from '../data/quests'
 import { ARTISAN, GATHERING, SKILL } from '../data/skills'
 import { KINGDOM } from '../data/road'
-import { REGION } from '../data/world'
+import { NPC, REGION } from '../data/world'
 import { Game, type GameEvent, type Ok, type Tally } from '../engine/game'
 import { LocalStore, pack, Saver, type SaveStore, unpack } from '../engine/save'
 import { findLost, type HeroCard, keepFallen, readRoster, type Roster, saverFor, type Slot, spareSlot, writeRoster } from '../engine/roster'
@@ -128,7 +129,7 @@ export function act(r: Ok, sound = 'tap'): boolean {
 export const unlocksAt = (skill: string, level: number) => (BY_SKILL[skill] ?? []).filter((a) => a.level === level)
 
 /** what is worth feeling in the hand */
-const FELT: Partial<Record<GameEvent['type'], Buzz>> = { level: 'good', achievement: 'good', pet: 'big', secret: 'good', region: 'big', boss: 'big', constellation: 'big', letter: 'good', defeat: 'bad', work: 'big' }
+const FELT: Partial<Record<GameEvent['type'], Buzz>> = { level: 'good', achievement: 'good', pet: 'big', secret: 'good', region: 'big', boss: 'big', constellation: 'big', letter: 'good', post: 'good', defeat: 'bad', work: 'big' }
 function hear(e: GameEvent) {
   const s = app.g.s
   const felt = e.type === 'item' ? (e.rare ? 'big' : undefined) : e.type === 'quest' ? (e.what === 'done' ? 'big' : undefined) : FELT[e.type]
@@ -208,6 +209,7 @@ function hear(e: GameEvent) {
     case 'star': play('star'); if (s.settings.toasts) toast({ tone: 'plain', icon: 'items/star_fragment', text: 'A star is falling', sub: 'Catch it and it brings another', key: 'star' }); break
     case 'constellation': { const c = SKY.find((x) => x.id === e.id)!; play('quest'); note('items/star_fragment', `${c.name} is back in the sky`, 'gold'); if (app.page !== 'sky') toast({ tone: 'gold', big: true, icon: 'items/star_fragment', text: c.name, sub: c.text }); break }
     case 'letter': { const l = LETTER[e.id]; play('quest'); toast({ tone: 'gold', big: true, icon: 'items/scroll', text: 'You found a letter', sub: `From somebody called ${l.name}. It is in your handwriting.` }); note('items/scroll', `Found a letter from ${l.name}`, 'gold'); break }
+    case 'post': { const l = POST[e.id], who = NPC[l.from]; play('quest'); toast({ tone: 'gold', big: true, icon: who.art, text: 'You have a letter', sub: `From ${who.name}. It is in your Journal, under Post.` }); note(who.art, `A letter came from ${who.name}: ${l.title}`, 'gold'); break }
     case 'knock': { const v = VISITOR[e.who as VisitorId]; play('knock'); shell.buzz('good'); note(`people/v_${e.who}`, `${v.name} knocked at the door`); break }
     case 'frame': if (!app.heroes.frames.includes(e.id)) { app.heroes.frames.push(e.id); keepCard() } break
     case 'fell': app.fell = { by: e.by, all: !!s.fell?.all }; if (!app.heroes.fallen.includes(s.created)) app.heroes.fallen.push(s.created); play('death'); saveNow(); shared.copy?.(true); break

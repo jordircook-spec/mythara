@@ -1,6 +1,11 @@
 /** What has been added lately, told once on the home page to somebody who was playing before it was there. Newest first. */
 export interface News { id: string; title: string; /** only once there is a clan database */ together?: true; /** only once it has raids and wars in it */ rooms?: true; things: { icon: string; name: string; text: string; go: [string, string?] }[] }
 export const NEWS: News[] = [
+  { id: 'below', title: 'New: down the Old Well', things: [
+    { icon: 'items/wishpenny', name: 'The Wishing Well', text: 'Nine quests, two new lands, and a town where it has rained pennies for two hundred years', go: ['quests'] },
+    { icon: 'people/wilf', name: 'They remember', text: 'What you choose in a quest now matters, and people will talk to you about it afterwards', go: ['quests', 'people'] },
+    { icon: 'items/unposted_wish', name: 'Letters', text: 'Help somebody, and one day there may be a letter. There is usually something in it', go: ['quests', 'post'] },
+  ] },
   { id: 'wars', title: 'New: with your friends', rooms: true, things: [
     { icon: 'raids/horn', name: 'Raids with friends', text: 'Blow the horn, give your friends four letters, and go together', go: ['raids', 'friends'] },
     { icon: 'wars/cup_2', name: 'Clan wars', text: 'Your clan against another for a week. There is a shelf for the trophies', go: ['clan', 'war'] },

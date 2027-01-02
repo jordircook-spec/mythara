@@ -21,7 +21,7 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 <p>
   <img src="docs/readme/1-skills.jpg" width="24%" alt="Mining, with every vein showing its own mastery">
   <img src="docs/readme/2-combat.jpg" width="24%" alt="Fighting Smoulderhorn, a boss">
-  <img src="docs/readme/3-world.jpg" width="24%" alt="The map, with eighteen regions">
+  <img src="docs/readme/3-world.jpg" width="24%" alt="The map, with twenty regions">
   <img src="docs/readme/9-kingdom.jpg" width="24%" alt="A kingdom standing again after four hundred years">
 </p>
 <p>
@@ -49,6 +49,12 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
   <img src="docs/readme/24-war.jpg" width="24%" alt="Two clans at war for a week: gathering, making and fighting">
 </p>
 <p>
+  <img src="docs/readme/25-pennyfall.jpg" width="24%" alt="Pennyfall, the town at the bottom of the wishing well">
+  <img src="docs/readme/26-ask.jpg" width="24%" alt="A quest that asks you to decide, and remembers what you said">
+  <img src="docs/readme/27-letter.jpg" width="24%" alt="A letter from somebody you helped, with something folded into it">
+  <img src="docs/readme/28-below.jpg" width="24%" alt="The map, with two places down the Old Well">
+</p>
+<p>
   <img src="docs/readme/8-plan.jpg" width="24%" alt="A plan: every step to a Celestial Longsword, worked out">
   <img src="docs/readme/4-bank.jpg" width="24%" alt="A full bank">
   <img src="docs/readme/5-quest.jpg" width="24%" alt="A quest from Elder Ottoline">
@@ -63,9 +69,11 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 
   <img src="docs/readme/legends.jpg" width="100%" alt="The 39 weapons, one for each skill at level 200">
 
-- **169 quests.** Every one written by hand, and everybody has something to say. Some of it is even useful.
+- **188 quests.** Every one written by hand, and everybody has something to say. Some of it is even useful.
+- **People who remember.** Quests ask what you think, and what you say changes what happens next. Weeks later somebody will bring it up, or there will be a letter with something folded into it. No answer is the wrong one.
+- **Down the Old Well.** Everybody has thrown a penny in and made a wish. This is where they land: a town where it has rained pennies for two hundred years, and under it a stair that nobody has been to the bottom of.
 - **Raise nine kingdoms.** They were forgotten, not destroyed. Put each one back a piece at a time, 81 great works in all, and each finished kingdom gives you something for good.
-- **Real fights.** 91 creatures and 21 bosses with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself.
+- **Real fights.** 99 creatures and 23 bosses with moves to learn, melee, ranged and magic, 38 spells, 15 prayers, and food you cooked yourself.
 - **The Great Hunt.** A new beast every week, and every rank you beat makes the next one stronger. It has no top.
 - **The Fairground.** Eight games to play with your own hands, from Hook a Duck to Hens on the Roof, and a stall to spend the tickets at.
 - **A ship of your own.** Ten voyages, four parts to improve, and a log nobody else may read.
@@ -84,7 +92,7 @@ Every picture below is the real game. The hero in them, Wren, is a test hero mad
 - **Hi Scores.** Pick a player name and see your place among everybody else, overall and in every skill. It is optional. Only your player name, your hero's look, your scores and what you do for your clan are sent, and leaving deletes them.
 - **Mastery beyond the skill.** All 720 activities have their own mastery to 99, and each skill has a pool of it to spend or to keep for its bonuses.
 - **Rare drops, logged.** 892 things to find: 813 in the item log, 40 capes and the 39 weapons above. There is also a boss log, relic sets, a bestiary and 50 pets. The odds are always shown.
-- **A world to open.** 18 regions, 54 hidden places, 12 dungeons and an endless stair.
+- **A world to open.** 20 regions, 60 hidden places, 14 dungeons and an endless stair.
 - **Mend the sky.** Stars fall while your hero works. Put them back, one at a time, and finish twelve constellations. Each one is a lasting bonus.
 - **Want it? Plan it.** Choose anything you can make and the game works out every step, from the ore in the ground, then does them all.
 - **Luck that remembers.** The longer a rare drop is overdue, the likelier it gets.

@@ -136,6 +136,7 @@ wear('divers_helm', 'Diver’s Helm', 'head', 30, UC, 860, 'It fogs up when you 
 wear('glass_rose', 'Glass Rose', 'amulet', 85, E, 18000, 'It opened when you put it on.', '+8% rare find, +6% gold', { rare: 8, 'gold.all': 6 })
 wear('music_box', 'Tiny Music Box', 'amulet', 45, RA, 3600, 'It plays your tune. You did not know you had one.', 'Pets learn 25% faster, +3% experience in everything', { 'pet.xp': 25, 'xp.all': 3 })
 
+wear('penny_string', 'A String of Pennies', 'amulet', 40, UC, 1500, 'Thirty old wishes, all of them granted. They clink when you laugh.', '+5% gold, +5% experience in everything you gather', { 'gold.all': 5, 'xp.gathering': 5 })
 wear('tamers_gloves', 'Tamer’s Gloves', 'gloves', 30, UC, 720, 'Bitten in eleven places. All of them were misunderstandings.', 'Taming is 8% faster, with +6% trust', { 'speed.taming': 8, 'success.taming': 6 }, 0.07)
 wear('callers_mantle', 'Caller’s Mantle', 'cape', 68, RA, 5600, 'If you stand still in it, things come and sit down beside you.', 'Spirits stay 25% longer and hit 25% harder, +3% magic damage', { 'spirit.time': 25, 'spirit.power': 25, 'dmg.magic': 3 }, 0.13)
 
@@ -146,6 +147,7 @@ export const DRINKS: [string, string, number, Rarity, number, string, number, Mo
   ['harbour_tea', 'Harbour Tea', 18, C, 90, 'Strong enough to stand a rope up in.', 90, { 'xp.artisan': 4 }, '+4% making experience', [['tea_leaves', 3], ['milk', 1]]],
   ['clover_mead', 'Clover Mead', 26, UC, 120, 'Summer, saved for later.', 90, { 'hp.pct': 5, regen: 20 }, '+5% health, +20% regeneration', [['clover_honey', 4], ['hops', 1]]],
   ['miners_stout', 'Miner’s Stout', 35, UC, 200, 'Black as the seam and twice as filling.', 90, { 'speed.gathering': 4 }, 'Gathering is 4% faster', [['hops', 4], ['wheat', 4]]],
+  ['bear_tea', 'Farthing’s Best', 40, UC, 260, 'Too much honey. He will not be told.', 90, { 'xp.all': 3, regen: 20 }, '+3% experience in everything, +20% regeneration', [['tea_leaves', 3], ['clover_honey', 4], ['well_cress', 1]]],
   ['spiced_wine', 'Spiced Wine', 44, UC, 330, 'Everyone is braver by the second cup.', 90, { 'acc.all': 5, dr: 2 }, '+5% accuracy, 2% damage reduction', [['grapes', 4], ['spice', 1]]],
   ['heather_ale', 'Heather Ale', 52, RA, 380, 'The recipe was lost for a hundred years and then found on the back of a door.', 90, { 'speed.artisan': 5 }, 'Making things is 5% faster', [['heather_honey', 2], ['hops', 4]]],
   ['ember_brandy', 'Ember Brandy', 61, RA, 640, 'Do not breathe out near curtains.', 90, { 'dmg.all': 5 }, '+5% damage', [['grapes', 5], ['ember_honey', 2]]],
@@ -162,6 +164,7 @@ export const SCROLLS: [string, string, number, Rarity, number, string, number, M
   ['scroll_making', 'Scroll of Good Hands', 20, C, 110, 'Your thumbs know something you do not.', 25, { 'speed.artisan': 6 }, 'Making things is 6% faster', [['parchment', 2], ['ink', 2], ['moondust', 1]]],
   ['scroll_battle', 'Scroll of the First Blow', 32, UC, 190, 'It is one word long. You have to shout it.', 25, { 'dmg.all': 6, 'acc.all': 4 }, '+6% damage, +4% accuracy', [['parchment', 2], ['ink', 3], ['coral', 1]]],
   ['scroll_learning', 'Scroll of the Patient Teacher', 46, UC, 360, 'The footnotes are encouraging.', 30, { 'xp.all': 6 }, '+6% experience in everything', [['parchment', 3], ['ink', 3], ['stardust', 2]]],
+  ['scroll_wishes', 'A Wish, Filled In Properly', 52, RA, 480, 'Block capitals, black ink, and no wishing for more wishes.', 30, { rare: 8, 'speed.gathering': 3 }, '+8% rare find, gathering is 3% faster', [['parchment', 2], ['ink', 3], ['unposted_wish', 2]]],
   ['scroll_fortune', 'Scroll of the Fat Purse', 58, RA, 520, 'It is technically a contract. Do not read the back.', 30, { 'gold.all': 10 }, '+10% gold', [['vellum', 1], ['ink', 4], ['gold_ore', 2]]],
   ['scroll_mastery', 'Scroll of Again, but Better', 70, RA, 900, 'It says the same thing every time. You hear it differently.', 30, { 'mastery.all': 12 }, '+12% mastery experience', [['vellum', 2], ['star_ink', 2]]],
   ['scroll_plenty', 'Scroll of Plenty', 82, E, 1500, 'There were two of these when you put it down.', 30, { 'double.all': 7 }, '+7% double yields', [['vellum', 3], ['star_ink', 3], ['royal_jelly', 1]]],

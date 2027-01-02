@@ -23,7 +23,7 @@ export function War({ c, w }: { c: O.Clan; w: O.WarRoom }) {
 }
 const Side = ({ s, house }: { s: O.WarSide; house?: boolean }) => <div class="wside"><ClanBadge badge={s[1]} colour={s[2]} s={74} /><b>{s[0]}</b><small>{house ? 'A house clan' : `${s[3]} ${s[3] === 1 ? 'member' : 'members'} about`}</small></div>
 function Fronts({ w }: { w: O.War }) {
-  return <div class="fronts">{FRONTS.map((f, i) => { const [a, b] = w.fronts[i], sum = a + b, over = w.won !== null; return <div class={`front ${a > b ? 'ahead' : a < b ? 'behind' : ''}`} key={f.name}>
+  return <div class="fronts">{FRONTS.map((f, i) => { const [a, b] = w.fronts[i], sum = a + b, over = w.won !== null; return <div class={`warfront ${a > b ? 'ahead' : a < b ? 'behind' : ''}`} key={f.name}>
     <Art k={f.icon} s={54} /><div><header><b>{f.name}</b><small>{sum === 0 ? (over ? 'Nobody came' : 'Nothing yet') : a > b ? (over ? 'Won' : 'You are ahead') : a < b ? (over ? 'Lost' : 'They are ahead') : 'Level'}</small></header>
       <div class="tug" role="img" aria-label={`${f.name}: us ${full(a)}, them ${full(b)}`}><i style={{ width: `${sum ? Math.max(4, Math.min(96, (a / sum) * 100)) : 50}%` }} /><span>{full(a)}</span><span>{full(b)}</span></div>
       {!over && <small class="dim">{f.text}</small>}</div></div> })}</div>

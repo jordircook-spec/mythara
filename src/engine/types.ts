@@ -18,6 +18,7 @@ export type SkillReq = Partial<Record<SkillId, number>>
 export interface Requirement {
   /** met when any one of these is met */
   any?: Requirement[]
+  all?: Requirement[]
   skills?: SkillReq
   combat?: number
   total?: number
@@ -260,6 +261,8 @@ export interface Region {
   shops: string[]
   secrets: Secret[]
   colour: string
+  /** down the well: drawn on the map underneath the map */
+  below?: true
 }
 export interface Secret {
   id: string
@@ -310,9 +313,13 @@ export interface Expedition {
 
 // ---------------------------------------------------------------- quests
 export type QuestKind = 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert' | 'Grandmaster'
-export type Objective =
-  | { do: 'talk'; npc: string; lines: string[] }
-  | { do: 'choice'; npc: string; lines: string[]; options: { text: string; reply: string; flag?: string; right?: boolean }[] }
+/** a line anybody hears, or one that is only said when a choice was made: see `holds` in choices.ts */
+export type Line = string | [when: string, ...text: string[]]
+export interface Option { text: string; reply: string; flag?: string; right?: boolean; /** only offered when this holds */ when?: string; /** what the hero must have or be */ needs?: Requirement; /** gold handed over */ gold?: number; /** things handed over */ takes?: Qty[]; /** things handed back */ gives?: Qty[] }
+/** every step may carry a `when`: it is skipped by anyone whose choices went the other way */
+export type Objective = { when?: string } & (
+  | { do: 'talk'; npc: string; lines: Line[] }
+  | { do: 'choice'; npc: string; lines: Line[]; options: Option[] }
   | { do: 'puzzle'; npc?: string; text: string; options: string[]; answer: number[]; hint: string }
   | { do: 'bring'; item: string; n: number; text?: string }
   | { do: 'act'; activity?: string; skill?: SkillId; n: number; text: string }
@@ -323,11 +330,14 @@ export type Objective =
   | { do: 'wear'; tag: string; text: string }
   /** anything Game.measure can count, met once the total is high enough */
   | { do: 'stat'; stat: string; n: number; text: string; page: string }
+)
+/** a way for a quest to end. The first whose `when` holds is the one that is told */
+export interface Ending { when: string; name: string; outro: string; gold?: number; items?: Qty[] }
 export interface Quest {
   id: string
   name: string
   kind: QuestKind
-  line: 'main' | 'side' | 'skill' | 'faction' | 'hidden' | 'boss'
+  line: 'main' | 'well' | 'side' | 'skill' | 'faction' | 'hidden' | 'boss'
   region: string
   giver: string
   minutes: number
@@ -336,6 +346,7 @@ export interface Quest {
   steps: Objective[]
   reward: { gold?: number; xp?: [SkillId, number][]; items?: Qty[]; mods?: Mods; modText?: string; flag?: string; title?: string; pet?: string }
   outro: string
+  ends?: Ending[]
 }
 
 // ---------------------------------------------------------------- meta

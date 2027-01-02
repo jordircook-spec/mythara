@@ -170,6 +170,8 @@ export interface Save {
   /** sold the moment it is found */
   junk: Record<string, 1>
   letters: Record<string, number>
+  /** letters from people who remember what you did: when each came, which are opened, and when the next may come */
+  post: { next: number; got: Record<string, number>; read: Record<string, 1> }
   /** what the player wrote on the last blank page */
   page: string
   plan: { item: string; n: number; tries: number } | null
@@ -225,7 +227,7 @@ export function newSave(name: string, now: number, seed = (now ^ (Math.random() 
     auto: { special: true, retreat: true, repeat: true, potion: false, meal: false, contract: false, moves: true }, buffs: [], hearth: { pct: 0, left: 0 }, task: null, queue: [], fight: null, plots: {}, expeditions: [], survey: {}, secrets: {}, flags: {}, regions: { hearthmere: 1 },
     upgrades: {}, rooms: {}, trophies: [], talents: {}, stars: 0, pets: {}, petOut: [], quests: {}, questsDone: {}, contract: null, contractsRow: 0, log: { travellers_cloak: 1, meridian_shard: 1, shrimp: 12, bronze_arrow: 40, wisp_rune: 60, gale_rune: 60 },
     kills: {}, best: {}, achieved: {}, stats: {}, daily: { day: '', tasks: [], week: '', weekly: [] }, season: { id: 'embers', xp: 0, claimed: [], tokens: 0, frames: ['plain'], banners: ['hearthmere'], titles: [] }, shop: { day: '', bought: {} }, trades: [],
-    settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false, visitors: true }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, page: '', plan: null, guide: { at: -1, all: 1, open: {}, fresh: [] },
+    settings: { sound: 0.6, music: 0.35, motion: true, numbers: 'short', confirmSell: true, big: false, toasts: true, buzz: true, remind: false, visitors: true }, oil: 0, seen: {}, sky: { t: 0, found: 0, lit: 0, fell: -1 }, dry: {}, junk: {}, letters: {}, post: { next: 0, got: {}, read: {} }, page: '', plan: null, guide: { at: -1, all: 1, open: {}, fresh: [] },
     table: { sockets: {}, ranks: {} }, harbour: { name: 'Unsinkable II', ship: {}, out: null, been: {}, curios: {}, log: [] }, fair: { goes: {}, best: {}, medals: {} }, guilds: { rep: {}, done: {}, jobs: {} },
     road: { works: {}, given: {}, sent: 0 }, almanac: { key: '', tasks: [], stamps: {} }, hunt: { best: 0, week: '', top: 0, paid: 0, from: 1 },
   }

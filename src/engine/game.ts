@@ -13,8 +13,10 @@ import { MONSTER, MONSTERS, BOSSES } from '../data/monsters'
 import { QUEST, QUESTS } from '../data/quests'
 import { SKY, SKY_STARS, STAR_EVERY, STAR_FLIGHT, skyAt } from '../data/sky'
 import { LETTERS, LETTER_AT, LETTER_STARS } from '../data/letters'
+import { MARK } from '../data/choices'
+import { choiceMods, decided, endOf, holds, postCheck } from './choices'
 import { Rng, hash } from './rng'
-import type { Activity, Drop, ItemDef, Mods, Objective, Quest, Requirement, SkillId, Slot, Style } from './types'
+import type { Activity, Drop, ItemDef, Mods, Objective, Option, Quest, Requirement, SkillId, Slot, Style } from './types'
 import { newSave, type Save, type Task, type DailyTask, OIL_EACH, OIL_MAX, OIL_PCT } from './state'
 import { levelFor, masteryFor, masteryLevelFor, MAX_LEVEL, TOP_LEVEL, xpFor } from './xp'
 import * as combat from './combat'
@@ -56,6 +58,7 @@ export type GameEvent =
   | { type: 'star' }
   | { type: 'constellation'; id: string }
   | { type: 'letter'; id: string }
+  | { type: 'post'; id: string }
   | { type: 'foe'; id: string }
   | { type: 'knock'; who: string }
   | { type: 'frame'; id: string }
@@ -251,6 +254,7 @@ export class Game {
     doorMods(this, add)
     arenaMods(this, add)
     pathMods(this, add)
+    choiceMods(this, add)
     tableMods(this, add, m['sigil.power'] ?? 0)
     return (this.bag = m)
   }
@@ -313,6 +317,7 @@ export class Game {
   meets(r?: Requirement): boolean {
     if (!r) return true
     if (r.any && !r.any.some((x) => this.meets(x))) return false
+    if (r.all && !r.all.every((x) => this.meets(x))) return false
     if (r.skills) for (const k in r.skills) if (this.ever(k as SkillId) < r.skills[k as SkillId]!) return false
     if (r.combat && this.combatLevel(true) < r.combat) return false
     if (r.total && this.total() < r.total) return false
@@ -331,7 +336,8 @@ export class Game {
     if (!r || this.meets(r)) return []
     const out: string[] = []
     if (r.any && !r.any.some((x) => this.meets(x))) out.push(r.any.filter((x) => !(x.combat && x.combat > 200)).map((x) => describe(x)).join(' or '))
-    const rest = { ...r, any: undefined }
+    for (const x of r.all ?? []) out.push(...this.lacks(x))
+    const rest = { ...r, any: undefined, all: undefined }
     for (const [k, v] of Object.entries(rest)) {
       if (!v) continue
       if (k === 'skills') { for (const sk in r.skills) if (this.ever(sk as SkillId) < r.skills![sk as SkillId]!) out.push(`${SKILL[sk as SkillId].name} ${r.skills![sk as SkillId]}`) }
@@ -1165,11 +1171,27 @@ export class Game {
     }
   }
   questReady(id: string) { const o = this.objective(id); if (!o) return false; if (o.do === 'talk' || o.do === 'choice' || o.do === 'puzzle') return true; const [a, b] = this.questProgress(id); return a >= b }
+  /** whether an answer can be given: some want a skill, some want paying for */
+  mayPick(c: Option): Ok {
+    if (!holds(this.s, c.when)) return no('That is not for you to say')
+    if (!this.meets(c.needs)) return no(`Needs ${this.lacks(c.needs).join(', ')}`)
+    if (c.gold && this.s.gold < c.gold) return no(`Costs ${c.gold.toLocaleString('en-GB')} gold`)
+    const x = c.takes?.find(([i, n]) => !this.has(i, n))
+    return x ? no(`Needs ${x[1]} ${ITEMS[x[0]].name}`) : yes
+  }
   /** finishes the current step: talking, handing things over, or answering */
   completeStep(id: string, choice?: number, answer?: number[]): Ok {
     const o = this.objective(id), q = this.s.quests[id]
     if (!o || !this.questReady(id)) return no('Not finished yet')
-    if (o.do === 'choice') { const c = o.options[choice ?? 0]; if (c.right === false) return no(c.reply); if (c.flag) { q.flags.push(c.flag); this.s.flags[c.flag] = 1 } }
+    if (o.do === 'choice') {
+      const c = o.options[choice ?? 0], can = this.mayPick(c)
+      if (!can.ok) return can
+      if (c.right === false) return no(c.reply)
+      if (c.gold) this.gold(-c.gold)
+      for (const [i, n] of c.takes ?? []) this.take(i, n)
+      for (const [i, n] of c.gives ?? []) this.give(i, n, ITEMS[i].rarity !== 'common')
+      if (c.flag) { q.flags.push(c.flag); this.s.flags[c.flag] = 1; if (MARK[c.flag]) this.stat('decisions'); this.dirty() }
+    }
     if (o.do === 'puzzle' && JSON.stringify(answer) !== JSON.stringify(o.answer)) return no('That is not it')
     if (o.do === 'bring') this.take(o.item, o.n)
     this.advanceQuest(id)
@@ -1178,7 +1200,8 @@ export class Game {
   }
   private advanceQuest(id: string) {
     const q = this.s.quests[id]
-    q.step++
+    // steps that belong to a way not taken are walked past
+    do { q.step++ } while (q.step < QUEST[id].steps.length && !holds(this.s, QUEST[id].steps[q.step].when))
     q.n = 0
     const end = q.step >= QUEST[id].steps.length, news = `${QUEST[id].name}: the next step is ready`
     if (this.tally) this.tally.ready = [...this.tally.ready.filter((x) => x !== news), end ? `Quest finished: ${QUEST[id].name}` : news]
@@ -1198,6 +1221,9 @@ export class Game {
     if (r.gold) this.gold(r.gold)
     for (const [k, n] of r.xp ?? []) this.addXp(k, n)
     for (const [i, n] of r.items ?? []) this.give(i, n, ITEMS[i].rarity !== 'common')
+    const x = endOf(this.s, q)
+    if (x?.gold) this.gold(x.gold)
+    for (const [i, n] of x?.items ?? []) this.give(i, n, ITEMS[i].rarity !== 'common')
     if (r.flag) this.s.flags[r.flag] = 1
     if (r.title) this.s.season.titles = [...new Set([...this.s.season.titles, r.title])]
     if (r.pet) this.findPet(r.pet)
@@ -1309,6 +1335,7 @@ export class Game {
       case 'pets': return Object.keys(s.pets).length
       case 'lit': return Math.min(SKY_STARS, s.sky.lit)
       case 'letters': return Object.keys(s.letters).length
+      case 'choices': return decided(s).length
       case 'works': return worksTotal(this)
       case 'kingdoms': return kingdomsWhole(this)
       case 'pages': return pagesDone(this)
@@ -1331,6 +1358,7 @@ export class Game {
   check() {
     this.letters()
     this.settleAll()
+    postCheck(this)
     rulesCheck(this)
     outfitCheck(this)
     for (const a of ACHIEVEMENTS) {

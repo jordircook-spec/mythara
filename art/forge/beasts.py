@@ -1860,6 +1860,8 @@ def npcs():
     D.update(yet_more(person, animal, mask))
     from .callers import npcs as callers
     D.update(callers(person, animal, mask))
+    from .below import npcs as down_there
+    D.update(down_there(person, animal, mask))
     return D
 
 

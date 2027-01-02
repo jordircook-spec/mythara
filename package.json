@@ -31,6 +31,7 @@
     "test:raidfriends": "vite build && node tests/raidfriends.mjs",
     "test:wars": "node tests/wars.mjs",
     "test:warpage": "vite build && node tests/warpage.mjs",
+    "test:journal": "vite build && node tests/journal.mjs",
     "test:homescreen": "npm run build && node tests/homescreen.mjs",
     "test:together": "vite build && node tests/together.mjs",
     "typecheck": "tsc --noEmit",

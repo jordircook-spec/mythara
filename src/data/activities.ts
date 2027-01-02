@@ -29,6 +29,7 @@ for (const [id, name, lv, s, region, desc] of TREES)
 
 const ROCKS: [string, string, number, number, string][] = [
   ['copper_ore', 'Copper Vein', 1, 3, 'copperfang'], ['tin_ore', 'Tin Vein', 1, 3, 'copperfang'], ['rune_essence', 'Essence Quarry', 6, 2.4, 'copperfang'], ['iron_ore', 'Iron Vein', 10, 3.6, 'copperfang'], ['silver_ore', 'Silver Vein', 18, 4.2, 'copperfang'], ['coal', 'Coal Seam', 24, 4.2, 'barrows'],
+  ['old_penny', 'The Drift', 35, 4.8, 'pennyfall'], ['cold_star', 'Stars Nobody Lit', 97, 19, 'lowdark'],
   ['mithril_ore', 'Mithril Vein', 32, 5.4, 'highlands'], ['gold_ore', 'Gold Vein', 37, 5.4, 'sunscar'], ['adamantite_ore', 'Adamantite Vein', 43, 6.6, 'highlands'], ['pure_essence', 'Singing Quarry', 48, 3.6, 'sunscar'], ['runite_ore', 'Runite Vein', 55, 9, 'frostveil'], ['dragonstone_ore', 'Dragonstone Seam', 65, 11, 'cinderforge'],
   ['ancient_ore', 'Buried Avenue', 75, 13, 'shattered'], ['celestial_ore', 'Fallen Star', 84, 15, 'skyreach'], ['void_crystal', 'Void Crystal Growth', 92, 18, 'rift'],
 ]
@@ -37,6 +38,7 @@ for (const [id, name, lv, s, region] of ROCKS)
 
 const WATERS: [string, string, number, number, string, string][] = [
   ['shrimp', 'Miller’s Weir', 1, 3, 'hearthmere', 'Shallow, slow and full of shrimp.'], ['sardine', 'Harbour Wall', 8, 3.6, 'coast', 'Fish with your legs over the edge like everyone else.'], ['trout', 'Whisperwood Beck', 18, 4.5, 'whisperwood', 'Quiet water. The trout hear you coming.'], ['salmon', 'Drowned Causeway', 28, 5.4, 'barrows', 'They swim up through what used to be a gate.'],
+  ['coinfish', 'The Splash Pool', 43, 7, 'pennyfall', 'Keep your hat on. It is still raining.'], ['lampfish', 'The Lowest Water', 98, 18.4, 'lowdark', 'There is one light in it, and it is swimming.'],
   ['lobster', 'Lobster Pots', 38, 6.6, 'coast', 'Tilda lends you hers.'], ['swordfish', 'Outer Banks', 49, 7.8, 'coast', 'Bring a longer line.'], ['shark', 'Wreck of the Marrowbone', 61, 9.6, 'coast', 'They live in the hold now.'], ['anglerfish', 'Gloomdeep Lake', 72, 11.4, 'gloomdeep', 'Follow the light. No, the other light.'],
   ['elderfin', 'Sky Cistern', 83, 13.8, 'skyreach', 'A lake with no bottom, because it is hanging in the air.'], ['abyssmaw', 'The Tear', 93, 16.8, 'rift', 'You are not sure what the line is going down into.'],
 ]
@@ -46,9 +48,10 @@ for (const [id, name, lv, s, region, desc] of WATERS)
 const FORAGE: [string, string, number, number, string, string, string][] = [
   ['berries', 'Hedgerows', 1, 3, 'hearthmere', 'Mind the thorns.', 'potato_seed'], ['flax', 'Flax Fields', 9, 3, 'hearthmere', 'Blue for a week, useful all year.', 'wheat_seed'], ['mushroom', 'Fallen Logs', 12, 4.2, 'whisperwood', 'If it is red with white spots, leave it for someone you dislike.', 'dawnleaf_seed'], ['honeycomb', 'Wild Hives', 30, 5.4, 'whisperwood', 'Move slowly. Hum.', 'silverthyme_seed'],
   ['silk_cocoon', 'Silk Hollow', 41, 6.6, 'gallowmoor', 'The moths left long ago. Probably.', 'emberwort_seed'], ['glowcap', 'Glowcap Terraces', 54, 8.4, 'gloomdeep', 'The only garden in the kingdoms that lights itself.', 'frostsage_seed'], ['moonpetal', 'Moonlit Clearings', 67, 10.2, 'verdant', 'They open when you look away.', 'nightbloom_seed'], ['starbloom', 'Hanging Meadows', 80, 12.6, 'skyreach', 'Reach up. Then further up.', 'dragonmoss_seed'], ['voidlotus', 'Edge of the Tear', 92, 15.6, 'rift', 'Do not step where the reflections are.', 'soulvine_seed'],
+  ['well_cress', 'The Damp Wall', 36, 6, 'pennyfall', 'It gets an hour of daylight, at noon, straight down the well.', 'silverthyme_seed'], ['glimmer', 'What the Lampeaters Dropped', 97, 17, 'lowdark', 'Cup your hands. It is ticklish, and so are you.', 'soulvine_seed'],
 ]
 FORAGE.forEach(([id, name, lv, s, region, desc, seed], i) =>
-  act('foraging', id, name, lv, s, { region, desc, outputs: [[id, 1, lv < 20 ? 3 : 2]], special: 'seeds', drops: [d(seed, 26, 1, 2), ...(id === 'honeycomb' ? [d('pumpkin_seed', 30, 1, 3)] : []), ...(id === 'flax' ? [d('hops_seed', 22, 1, 3)] : []), ...(id === 'silk_cocoon' ? [d('grapes_seed', 30, 1, 3)] : []), ...(i < 7 ? [d(['oak_sapling', 'apple_sapling', 'willow_sapling', 'maple_sapling', 'sunfruit_sapling', 'yew_sapling', 'magic_sapling'][i], 160, 1, 1, true)] : [d('starfruit_sapling', 190)])] }))
+  act('foraging', id, name, lv, s, { region, desc, outputs: [[id, 1, lv < 20 ? 3 : 2]], special: 'seeds', drops: [d(seed, 26, 1, 2), ...(id === 'honeycomb' ? [d('pumpkin_seed', 30, 1, 3)] : []), ...(id === 'flax' ? [d('hops_seed', 22, 1, 3)] : []), ...(id === 'silk_cocoon' ? [d('grapes_seed', 30, 1, 3)] : []), ...(i < 7 ? [d(['oak_sapling', 'apple_sapling', 'willow_sapling', 'maple_sapling', 'sunfruit_sapling', 'yew_sapling', 'magic_sapling'][i], 160, 1, 1, true)] : [d(lv < 60 ? 'willow_sapling' : 'starfruit_sapling', 190)])] }))
 
 const GAME: [string, string, number, number, string, string, [string, number, number?][], Drop[], string][] = [
   ['rabbit', 'Vale Rabbit', 1, 4, 'hearthmere', 'Quick, but not especially bright.', [['raw_meat', 1], ['pelt_leather', 1]], [d('bones', 2)], 'pets/hunt_rabbit'],
@@ -75,6 +78,7 @@ const MARKS: [string, string, number, number, string, string, string, [number, n
   ['dockhand', 'Dockhand', 13, 3, 'coast', 'Big pockets. Big fists.', 'monsters/corsair', [10, 26], [d('raw_sardine', 4, 1, 3), d('shrimp', 6, 2, 4), d('treasure_map_1', 260)]],
   ['merchant', 'Travelling Merchant', 26, 3, 'copperfang', 'He counts it every night. He will notice.', 'items/gold', [28, 64], [d('silver_ore', 9), d('rough_sapphire', 40), d('linen', 8, 1, 2)]],
   ['graverobber', 'Barrow Robber', 38, 3, 'barrows', 'It is only stealing it on.', 'items/relic_1', [54, 120], [d('big_bones', 5), d('rough_emerald', 40), d('crypt_key', 220)]],
+  ['fountain', 'The Fountain', 45, 3, 'pennyfall', 'Nobody is looking. The fountain is looking.', 'items/wishpenny', [78, 172], [d('old_penny', 3, 1, 4), d('wishpenny', 16), d('gold_ring', 40), d('drawer_key', 260)]],
   ['bandit', 'Moor Bandit', 50, 3, 'gallowmoor', 'Professional courtesy does not apply.', 'monsters/moor_bandit', [95, 210], [d('coal', 4, 2, 5), d('rough_ruby', 50), d('treasure_map_2', 200)]],
   ['jarlsman', 'Jarl’s Quartermaster', 63, 3, 'frostveil', 'Keys on the left. Dagger on the right.', 'items/mithril_battleaxe', [170, 340], [d('mithril_bar', 9), d('rough_diamond', 90), d('salmon', 5, 2, 4)]],
   ['priest', 'Sun Priest', 76, 3, 'sunscar', 'Blessed are the light-fingered.', 'monsters/sun_priest', [290, 560], [d('gold_bar', 7), d('sun_key', 240), d('treasure_map_3', 260)]],
@@ -87,6 +91,7 @@ for (const [id, name, lv, s, region, desc, icon, gold, drops] of MARKS)
 export const SURVEYS: [string, string, number, number][] = [
   ['hearthmere', 'Winnow Vale', 1, 6], ['whisperwood', 'Whisperwood', 6, 7], ['copperfang', 'Copperfang Hills', 12, 7], ['coast', 'Saltmarrow Coast', 18, 8], ['barrows', 'The Drowned Barrows', 26, 8], ['gallowmoor', 'Gallowmoor', 34, 9], ['highlands', 'Cairnbrow Highlands', 41, 9], ['sunscar', 'Sunscar Expanse', 48, 10], ['frostveil', 'Hushwinter Reach', 55, 10],
   ['brasswork', 'The Brasswork', 45, 10], ['sunkenreach', 'The Sunken Reach', 70, 12], ['farfall', 'Farfall', 97, 15],
+  ['pennyfall', 'Pennyfall', 37, 9], ['lowdark', 'The Low Dark', 98, 16],
   ['verdant', 'The Verdant Maw', 61, 11], ['gloomdeep', 'Gloomdeep', 67, 11], ['cinderforge', 'Cinderforge Caldera', 73, 12], ['shattered', 'The Shattered City', 80, 12], ['skyreach', 'Skyreach Isles', 87, 13], ['rift', 'The Abyssal Rift', 94, 14],
 ]
 for (const [id, name, lv, s] of SURVEYS)
@@ -99,11 +104,11 @@ WOODS.forEach((w, i) => {
   const lv = [1, 14, 27, 41, 55, 69, 79, 88, 96][i]
   act('firemaking', w.id, `Burn ${w.name} Logs`, lv, [2.4, 2.8, 3.2, 3.8, 4.6, 5.6, 6.6, 6.6, 8.4][i], { icon: `items/${w.id}_logs`, inputs: [[`${w.id}_logs`, 1]], outputs: [['ash', 1]], drops: [d('charcoal', [6, 5, 4, 4, 3, 3, 2, 2, 2][i], 1, 1, false), ...(i >= 5 ? [d('ember_core', 160)] : [])], special: `hearth:${2 + i * 0.5}`, desc: `Feeds your Hearthfire: +${2 + i * 0.5}% experience in everything while it lasts.`, rate: 2.1 })
 })
-const CATCH: [string, number, number][] = [['shrimp', 1, 2.4], ['sardine', 8, 2.4], ['trout', 18, 2.8], ['salmon', 28, 3], ['lobster', 38, 3.4], ['swordfish', 49, 3.8], ['shark', 61, 4.4], ['anglerfish', 72, 5], ['elderfin', 83, 5.6], ['abyssmaw', 93, 6.4]]
+const CATCH: [string, number, number][] = [['shrimp', 1, 2.4], ['sardine', 8, 2.4], ['trout', 18, 2.8], ['salmon', 28, 3], ['lobster', 38, 3.4], ['coinfish', 43, 3.6], ['swordfish', 49, 3.8], ['shark', 61, 4.4], ['anglerfish', 72, 5], ['elderfin', 83, 5.6], ['abyssmaw', 93, 6.4], ['lampfish', 98, 6.4]]
 for (const [id, lv, s] of CATCH) act('cooking', id, ITEMS[id].name, lv, s, { group: 'Grill', inputs: [[`raw_${id}`, 1]], outputs: [[id, 1]], success: [68, 1.2], fail: { item: 'ash', text: 'Burnt.' }, rate: 1.8 })
 act('cooking', 'roast_meat', 'Roast Meat', 3, 2.4, { group: 'Grill', inputs: [['raw_meat', 1]], outputs: [['roast_meat', 1]], success: [70, 1.2], fail: { item: 'ash', text: 'Burnt.' }, rate: 1.7 })
 const DISHES: [string, number, number, Qty[], [string, number]?][] = [
-  ['bread', 5, 3, [['wheat', 2]]], ['berry_pie', 14, 4, [['berries', 6], ['wheat', 2]]], ['mushroom_stew', 23, 4.6, [['mushroom', 3], ['potato', 3]]], ['vegetable_soup', 33, 5.2, [['carrot', 3], ['cabbage', 2], ['tomato', 2]]], ['hunters_pie', 42, 6, [['raw_meat', 5], ['wheat', 3], ['mushroom', 3]]], ['fish_stew', 50, 6.6, [['raw_salmon', 2], ['raw_lobster', 1], ['potato', 4]]], ['honey_cake', 57, 7.2, [['honeycomb', 4], ['wheat', 4], ['strawberry', 2]]],
+  ['bread', 5, 3, [['wheat', 2]]], ['berry_pie', 14, 4, [['berries', 6], ['wheat', 2]]], ['mushroom_stew', 23, 4.6, [['mushroom', 3], ['potato', 3]]], ['vegetable_soup', 33, 5.2, [['carrot', 3], ['cabbage', 2], ['tomato', 2]]], ['cress_sandwich', 40, 4.4, [['bread', 1], ['well_cress', 2]]], ['hunters_pie', 42, 6, [['raw_meat', 5], ['wheat', 3], ['mushroom', 3]]], ['fish_stew', 50, 6.6, [['raw_salmon', 2], ['raw_lobster', 1], ['potato', 4]]], ['honey_cake', 57, 7.2, [['honeycomb', 4], ['wheat', 4], ['strawberry', 2]]],
   ['sunfruit_tart', 65, 8, [['sunfruit', 2], ['wheat', 4], ['honeycomb', 2]]], ['dragonfire_curry', 74, 9, [['tomato', 6], ['emberwort', 2], ['raw_swordfish', 2], ['pumpkin', 2]]], ['starfruit_cake', 81, 10, [['starfruit', 2], ['honeycomb', 4], ['wheat', 6]]], ['void_broth', 88, 11, [['voidlotus', 1], ['glowcap', 4], ['raw_abyssmaw', 1]]],
   ['heroes_feast', 85, 14, [['raw_shark', 2], ['raw_meat', 8], ['melon', 2], ['bread', 4], ['dragonmoss', 1]], ['cooking.dragonfire_curry', 40]], ['eternal_feast', 95, 18, [['raw_elderfin', 2], ['starfruit', 3], ['voidlotus', 2], ['heroes_feast', 1], ['star_fragment', 1]], ['cooking.heroes_feast', 50]],
 ]
@@ -165,13 +170,15 @@ for (const g of GEMS) {
   act('crafting', `${g.id}_ring`, `${g.name} Ring`, Math.min(99, g.level + 5), 4 + g.level * 0.04, { group: 'Jewellery', inputs: [['gold_ring', 1], [g.id, 1]], outputs: [[`${g.id}_ring`, 1]], rate: 2.2 })
   act('crafting', `${g.id}_amulet`, `${g.name} Amulet`, Math.min(99, g.level + 9), 4.4 + g.level * 0.04, { group: 'Jewellery', inputs: [['gold_amulet', 1], [g.id, 1]], outputs: [[`${g.id}_amulet`, 1]], rate: 2.3 })
 }
+act('crafting', 'penny_string', 'A String of Pennies', 40, 8, { group: 'Jewellery', inputs: [['old_penny', 30], ['bowstring', 2]], outputs: [['penny_string', 1]], rate: 2.2 })
+act('crafting', 'star_lamps', 'Lamps for the Landing', 97, 13, { group: 'Commissions', inputs: [['cold_star', 1], ['glimmer', 1]], gold: [4100, 5200], icon: 'items/glimmer', desc: 'They are for people who would rather have a light on. That turns out to be everybody.', rate: 2.2 })
 act('crafting', 'moonsilk_mantle', 'Moonsilk Mantle', 62, 20, { group: 'Secret patterns', inputs: [['silk', 20], ['moonpetal', 10], ['diamond', 1]], outputs: [['moonsilk_mantle', 1]], req: { mastery: ['crafting.silk', 60] }, rate: 2.4 })
 
 // ---------------------------------------------------------------- herblore
 const BREWS: [string, number, number, Qty[], [string, number]?][] = [
   ['attack_potion', 3, 3, [['dawnleaf', 2], ['berries', 3]]], ['healing_draught', 9, 3.2, [['dawnleaf', 2], ['honeycomb', 1]]], ['strength_potion', 15, 3.4, [['bitterroot', 2], ['beast_fang', 1]]], ['antivenom', 20, 3.4, [['bitterroot', 2], ['slime_gel', 1]]], ['defence_potion', 26, 3.8, [['silverthyme', 2], ['iron_ore', 2]]], ['gatherers_tonic', 32, 4, [['silverthyme', 2], ['mushroom', 3]]], ['ranged_potion', 38, 4.2, [['emberwort', 2], ['feather', 30]]], ['magic_potion', 42, 4.2, [['emberwort', 2], ['ectoplasm', 1]]],
   ['prayer_potion', 47, 4.6, [['frostsage', 2], ['big_bones', 1]]], ['haste_potion', 53, 4.8, [['frostsage', 2], ['glowcap', 2]]], ['emberward', 58, 5, [['nightbloom', 1], ['frost_core', 1]]], ['scholars_elixir', 63, 5.6, [['nightbloom', 2], ['moonpetal', 1]]], ['slayers_brew', 68, 5.8, [['nightbloom', 2], ['troll_heart', 1]]], ['luck_potion', 74, 6.4, [['dragonmoss', 2], ['starbloom', 1]]], ['warlords_elixir', 80, 7, [['dragonmoss', 2], ['demon_horn', 1], ['dragon_scale', 1]]], ['archons_elixir', 84, 7.4, [['soulvine', 1], ['storm_core', 1], ['star_fragment', 1]]],
-  ['bossbane', 91, 9, [['soulvine', 2], ['void_shard', 1], ['venom_vial', 2]]], ['elixir_of_eternity', 97, 14, [['soulvine', 3], ['voidlotus', 2], ['star_fragment', 2], ['scholars_elixir', 1]], ['herblore.luck_potion', 60]],
+  ['bottled_dawn', 98, 15, [['glimmer', 3], ['cold_star', 1], ['soulvine', 2]]], ['bossbane', 91, 9, [['soulvine', 2], ['void_shard', 1], ['venom_vial', 2]]], ['elixir_of_eternity', 97, 14, [['soulvine', 3], ['voidlotus', 2], ['star_fragment', 2], ['scholars_elixir', 1]], ['herblore.luck_potion', 60]],
 ]
 for (const [id, lv, s, inputs, m] of BREWS) act('herblore', id, ITEMS[id].name, lv, s, { group: m ? 'Secret recipes' : lv < 45 ? 'Tonics' : 'Elixirs', desc: ITEMS[id].desc, inputs: [['vial', 1], ...inputs], outputs: [[id, 1]], req: m ? { mastery: m } : undefined, rate: 2.3 })
 act('herblore', 'compost', 'Compost', 1, 2.4, { group: 'Garden', inputs: [['ash', 2], ['berries', 2]], outputs: [['compost', 2]], rate: 1.5 })

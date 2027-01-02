@@ -39,8 +39,8 @@ try {
   const a = await device('phone', pack(hero())); await a.open('#options')
   await a.p.waitForSelector('text=Keep your hero online'); await a.shot('settings-off')
   check('nothing goes online until it is asked for', (await row()) === '')
-  await a.p.click('text=Make my code'); await a.p.waitForSelector('.thecode'); await a.shot('code')
-  const code = (await a.p.locator('.thecode').innerText()).replace(/\s+/g, ' ').trim()
+  await a.p.click('text=Make my code'); await a.p.waitForSelector('.vcode'); await a.shot('code')
+  const code = (await a.p.locator('.vcode').innerText()).replace(/\s+/g, ' ').trim()
   check('a code of one word and twelve letters', /^[A-Z]+ [A-Z0-9]{4} [A-Z0-9]{4} [A-Z0-9]{4}$/.test(code), code)
   check('the first copy is there', (await row()) === '1', await row())
   await a.p.click('text=I have written it down'); await a.p.waitForSelector('text=Show my code'); check('Settings says so', await a.says('was copied just now')); await a.shot('settings-on')
@@ -77,7 +77,7 @@ try {
     (async () => { const x = await device('nobody there', pack(hero()), { to: 'http://127.0.0.1:9' }); await x.open('#options'); await x.p.waitForTimeout(500); check('with no signal the game says nothing about it', !(await x.says('Keep your hero online')) && await x.says('Copy a long save code')); await x.c.close() })(),
     (async () => { const x = await device('old database', pack(hero())); await x.p.route(/rpc\/read_backup/, (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{"code":"PGRST202"}' })); await x.open('#options'); await x.p.waitForTimeout(500); check('nor before the database has been given it', !(await x.says('Keep your hero online'))); await x.p.fill('#save-in', 'BADGER 7K4M 93QX TR3W'); await x.p.click('text=Load it'); await x.p.waitForSelector('text=not switched on yet'); check('and a short code is told why', true); await x.c.close() })(),
     (async () => { const s = hero(); delete s.flags.vault_tip; const x = await device('tip', pack(s)); await x.open(); await x.p.waitForSelector('text=Do not lose'); await x.shot('tip'); await x.p.locator('.panel', { hasText: 'Do not lose' }).locator('text=Not now').click(); await x.open(); await x.p.waitForTimeout(700); check('the tip on the home page goes away when told, for good', !(await x.says('Do not lose'))); await x.c.close() })(),
-    (async () => { const s = hero(); s.rules = { one: 1 }; const x = await device('one life', pack(s)); await x.open('#options'); await x.p.click('text=Make my code'); await x.p.waitForSelector('.thecode'); check('a hard hero can be kept too', true); await x.c.close() })(),
+    (async () => { const s = hero(); s.rules = { one: 1 }; const x = await device('one life', pack(s)); await x.open('#options'); await x.p.click('text=Make my code'); await x.p.waitForSelector('.vcode'); check('a hard hero can be kept too', true); await x.c.close() })(),
   ])
 } finally { await Promise.all([b.close(), web.close(), api.stop()]); await db.stop() }
 console.log(failed ? `${failed} failed` : 'All good')

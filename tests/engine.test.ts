@@ -15,11 +15,9 @@ import { exportSave, importSave, LocalStore, pack, repair, Saver, unpack, type S
 import { credit } from '../src/engine/time'
 import { levelFor, masteryFor, masteryLevelFor, TOP_LEVEL, xpFor } from '../src/engine/xp'
 import { LEGEND, LEGENDS } from '../src/data/legends'
-import { GAMES } from '../src/data/fair'
-import { KINGDOMS } from '../src/data/road'
 import { BADGES, HALL, HALL_ROOM } from '../src/data/clans'
 import { counters, giantFoe, giantNow, giantOf, loadsOf, openShared, payLoads, waiting } from '../src/engine/clan'
-import { arm, fresh, maxed } from './heroes'
+import { arm, fresh, maxed, reach } from './heroes'
 
 
 describe('databases', () => {
@@ -222,17 +220,6 @@ describe('combat', () => {
     expect(bad).toEqual([])
   })
 })
-/** brings a counter up to where a quest wants it, the way the game itself would hold it */
-const reach = (g: Game, stat: string, n: number) => {
-  if (stat === 'works' || stat === 'kingdoms') for (const k of KINGDOMS) g.s.road.works[k.id] = k.works.length
-  else if (stat === 'pages') g.s.almanac.stamps.midwinter = [2026]
-  else if (stat === 'medalsNow') for (const x of GAMES) g.s.fair.medals[x.id] = 3
-  else if (stat === 'huntbest') g.s.hunt.best = n
-  else if (stat === 'letters') for (const x of LETTERS) g.s.letters[x.id] = 1
-  else g.s.stats[stat] = Math.max(g.s.stats[stat] ?? 0, n)
-  expect(g.measure(stat), stat).toBeGreaterThanOrEqual(n)
-  g.check()
-}
 describe('quests', () => {
   it('can all be finished from start to end', () => {
     const g = maxed()

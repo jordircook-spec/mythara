@@ -43,7 +43,7 @@ function nearly() {
 export function Home() {
   const g = app.g, s = g.s, t = s.task
   const active = QUESTS.filter((q) => g.questState(q.id) === 'active')
-  const q = active.find((x) => x.id === s.tracked) ?? active[0] ?? QUESTS.find((x) => g.questState(x.id) === 'open' && x.line === 'main') ?? QUESTS.find((x) => g.questState(x.id) === 'open')
+  const q = active.find((x) => x.id === s.tracked) ?? active[0] ?? QUESTS.find((x) => g.questState(x.id) === 'open' && x.line === 'main') ?? QUESTS.find((x) => g.questState(x.id) === 'open' && x.line === 'well') ?? QUESTS.find((x) => g.questState(x.id) === 'open')
   const o = q && g.objective(q.id), qp = q && g.questState(q.id) === 'active' ? g.questProgress(q.id) : null
   const a = t?.kind === 'skill' ? ACTIVITY[t.id] : null
   const crops = PLOTS.map((p) => g.plotState(p.id)).filter(Boolean), ripe = crops.filter((c) => c!.ready).length

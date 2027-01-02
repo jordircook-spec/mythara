@@ -1,4 +1,5 @@
 /** Pets, the house, talents, achievements, daily tasks and the season. */
+import { CHOICES } from './choices'
 import { SKY_STARS } from './sky'
 import type { Achievement, Mods, Pet, Qty, Room, SkillId, Talent } from '../engine/types'
 import { SKILLS } from './skills'
@@ -65,6 +66,8 @@ export const PETS: Pet[] = [
   pet('noctua', 'Noctua', 'legendary', 'pet_star_owl', { dungeon: 'endless' }, 'Reach floor 50 of the Endless Stair', { 'xp.combat': 1.2 }, 'She has been waiting on that step for some time.', [['Owlet', 1], ['Star Owl', 20], ['Night Herself', 40]]),
   pet('latch', 'Latch', 'epic', 'pet_doorcat', { visitors: 40 }, 'After 40 good visits at your door', { 'gold.all': 0.8, rare: 0.6 }, 'So that is who has been letting them all in.', [['Doorstep Cat', 1], ['House Cat', 20], ['Head of the House', 40]]),
   pet('thunder', 'Old Thunder', 'legendary', 'pet_tortoise', { arena: true }, 'Win the Last Lantern Cup', { 'hp.pct': 0.5, 'xp.all': 0.4 }, 'Undefeated. He has not finished his first bout yet.', [['The Challenger', 1], ['The Champion', 20], ['The Mountain', 40]]),
+  pet('clause', 'Clause', 'epic', 'pet_clause', { quest: 'well_4' }, 'Quest: The Small Print', { 'gold.all': 0.6, 'xp.artisan': 0.8 }, 'It has read you, and it accepts.', [['A Clause', 1], ['A Paragraph', 20], ['The Whole Agreement', 40]]),
+  pet('some', 'Some', 'mythic', 'pet_want', { monster: 'the_want' }, 'Rare from The Want', { 'double.all': 0.4, rare: 0.6 }, 'There was a bit left over. It would like some, please. It does not mind what.', [['A Small Want', 1], ['A Large Want', 20], ['Plenty', 40]], 220),
   pet('sol', 'Sol', 'mythic', 'pet_phoenix', { season: true }, 'Tier 30 of the season track', { 'xp.all': 0.7, 'speed.all': 0.3 }, 'Went out once. Did not care for it.', [['Cinderling', 1], ['Firebird', 20], ['Phoenix', 40]]),
 ]
 export const PET = Object.fromEntries(PETS.map((p) => [p.id, p])) as Record<string, Pet>
@@ -194,6 +197,9 @@ ladder('pet', 'pets', 'Collection', 'pets/pet_ember_fox', (n) => `Befriend ${n} 
 ladder('gold', 'goldEarned', 'Legacy', 'items/gold', (n) => `Earn ${n} gold in all`, [[1000, 'Pocket Money', 5], [100000, 'Comfortable', 10], [5000000, 'Wealthy', 30, 'the Wealthy'], [250000000, 'The Fourth Jarl', 100, 'the Opulent']])
 ladder('quest', 'quests', 'Legacy', 'items/tome_of_ancients', (n) => `Complete ${n} quest${n === '1' ? '' : 's'}`, [[1, 'A Favour', 5], [10, 'Known to Be Helpful', 20], [25, 'Pillar of the Realm', 60, 'the Helpful'], [60, 'Everybody’s Friend', 100, 'Everybody’s Friend'], [120, 'They Named a Bench After You', 180, 'Who Has a Bench'], [QUESTS.length, 'Nothing Left to Ask', 400, 'Who Helped Everyone']])
 a('act2', 'The Uncounted', 'Finish the second story', 'Legacy', 'items/star_fragment', 'quest:act2_10', 1, 200, 'the Counted')
+a('well', 'All the Way Down', 'Finish the story of the Old Well', 'Legacy', 'items/cold_star', 'quest:well_9', 1, 200, 'the Well Known')
+ladder('chose', 'choices', 'Legacy', 'items/wishpenny', (n) => `Make ${n} decision${n === '1' ? '' : 's'} that somebody remembers`, [[1, 'They Will Remember That', 5], [10, 'You Get a Name for It', 30], [CHOICES.length, 'Everybody Has a Story About You', 150, 'the Remembered']])
+ladder('post', 'post', 'Legacy', 'items/unposted_wish', (n) => `Open ${n} letter${n === '1' ? '' : 's'} from people you helped`, [[1, 'A Proper Letter', 5], [8, 'Pen Friends', 30], [20, 'There Is Always Something in the Box', 120, 'the Well Posted']])
 a('main', 'The Meridian', 'Finish the main story', 'Legacy', 'items/meridian_shard', 'quest:main_12', 1, 150, 'the Echo')
 ladder('house', 'rooms', 'Legacy', 'rooms/hearth', (n) => `Build or improve rooms ${n} times`, [[1, 'A Roof', 5], [15, 'Home Improvement', 25], [50, 'Finished, Finally', 120, 'the Settled']])
 ladder('daily', 'dailies', 'Legacy', 'items/season_token', (n) => `Finish ${n} daily tasks`, [[1, 'Today’s Work', 5], [30, 'Regular', 15], [200, 'Dependable', 50, 'the Dependable']])

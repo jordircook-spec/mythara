@@ -20,7 +20,7 @@ export function useShared() {
 /** the page before anything has been heard, or when nobody is answering */
 export const Asking = () => T.lost
   ? <div class="empty"><Art k="season/cup_3" s={72} /><p>Nobody is answering just now. Everything you do is still counted on this device, and is sent as soon as they are back.</p><Btn onClick={() => void sync(true)}>Try again</Btn></div>
-  : <div class="waiting" role="status"><Art k="items/scroll" s={72} /><p>Sending a bird</p></div>
+  : <div class="searching" role="status"><Art k="items/scroll" s={72} /><p>Sending a bird</p></div>
 /** a page that stopped hearing says so, and keeps what it last knew */
 export const Stale = () => (T.lost && T.state ? <p class="lockline"><Icon n="clock" s={15} />Nobody is answering just now, so this is how things were a little while ago. Your work is still being counted.</p> : null)
 

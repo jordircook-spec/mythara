@@ -129,7 +129,7 @@ function Letters({ a, end }: { a: Extract<D.Ask, { letters: string }>; end: (l: 
   const word = got.map((i) => a.letters[i]).join('')
   return <>
     <div class="nameplate" aria-label={`So far: ${word}`}>{[...a.name].map((_, i) => <b key={i} class={i < got.length ? 'on' : ''}>{got[i] === undefined ? '' : a.letters[got[i]]}</b>)}</div>
-    <div class="letters">{[...a.letters].map((x, i) => <button type="button" key={i} disabled={got.includes(i)} onClick={() => put(i)}>{x}</button>)}</div>
+    <div class="scrabble">{[...a.letters].map((x, i) => <button type="button" key={i} disabled={got.includes(i)} onClick={() => put(i)}>{x}</button>)}</div>
     <div class="row centre"><Btn off={got.length < 2} onClick={() => setGot(got.slice(0, -1))}>Take one back</Btn><Btn kind="gold" off={got.length < a.name.length} onClick={() => end(D.named(app.g, word))}>Is that you?</Btn></div>
     <p class="dim">Somebody’s name, with the letters in the wrong order. They are quite sure about the first one.</p></>
 }

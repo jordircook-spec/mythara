@@ -1,5 +1,9 @@
 /** two characters to test with: one who has just arrived, and one who can do anything */
+import { expect } from 'vitest'
+import { GAMES } from '../src/data/fair'
+import { LETTERS } from '../src/data/letters'
 import { MONSTERS } from '../src/data/monsters'
+import { KINGDOMS } from '../src/data/road'
 import { QUESTS } from '../src/data/quests'
 import { SKILL_IDS } from '../src/data/skills'
 import { DUNGEONS } from '../src/data/world'
@@ -29,4 +33,15 @@ export const arm = (g: Game) => {
   for (const id of ['celestial_sword', 'celestial_shield', 'celestial_helm', 'celestial_platebody', 'celestial_platelegs', 'celestial_gauntlets', 'celestial_boots']) { g.putBack(id, 1); g.equip(id) }
   g.putBack('abyssmaw', 9000); g.setFood(0, 'abyssmaw')
   return g
+}
+/** brings a counter up to where a quest wants it, the way the game itself would hold it */
+export const reach = (g: Game, stat: string, n: number) => {
+  if (stat === 'works' || stat === 'kingdoms') for (const k of KINGDOMS) g.s.road.works[k.id] = k.works.length
+  else if (stat === 'pages') g.s.almanac.stamps.midwinter = [2026]
+  else if (stat === 'medalsNow') for (const x of GAMES) g.s.fair.medals[x.id] = 3
+  else if (stat === 'huntbest') g.s.hunt.best = n
+  else if (stat === 'letters') for (const x of LETTERS) g.s.letters[x.id] = 1
+  else g.s.stats[stat] = Math.max(g.s.stats[stat] ?? 0, n)
+  expect(g.measure(stat), stat).toBeGreaterThanOrEqual(n)
+  g.check()
 }

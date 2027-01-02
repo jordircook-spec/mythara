@@ -12,12 +12,14 @@ import { QuestSheet } from './quests'
 
 export function World() {
   const g = app.g, s = g.s
+  const pin = (r: (typeof REGIONS)[number]) => <button type="button" key={r.id} class={`pin ${s.regions[r.id] ? '' : 'shut'}`} style={{ left: `${r.at[0]}%`, top: `${r.at[1]}%`, '--c': r.colour }} onClick={() => go('region', r.id)} aria-label={r.name}><i style={{ backgroundImage: artUrl(`regions/${r.id}`) }}>{!s.regions[r.id] && <Icon n="lock" s={18} />}</i><span>{r.name}</span></button>
   return (
     <>
       <Head region="skyreach" icon="items/treasure_map_2" title="The Kingdoms" sub={`${Object.keys(s.regions).length} of ${REGIONS.length} regions open. ${s.stats.secrets ?? 0} of ${REGIONS.length * 3} hidden places found.`} />
       <div class={`map ${hasArt('world/map') ? '' : 'plainmap'}`} style={{ backgroundImage: artUrl('world/map') }}>
-        {REGIONS.map((r) => <button type="button" key={r.id} class={`pin ${s.regions[r.id] ? '' : 'shut'}`} style={{ left: `${r.at[0]}%`, top: `${r.at[1]}%`, '--c': r.colour }} onClick={() => go('region', r.id)} aria-label={r.name}><i style={{ backgroundImage: artUrl(`regions/${r.id}`) }}>{!s.regions[r.id] && <Icon n="lock" s={18} />}</i><span>{r.name}</span></button>)}
+        {REGIONS.filter((r) => !r.below).map(pin)}
       </div>
+      {(s.regions.pennyfall || g.questState('well_1') !== 'locked') && <div class="below" style={{ backgroundImage: artUrl('world/below') }}><b>Down the Old Well<small>It starts under Winnow Vale, and it keeps going</small></b>{REGIONS.filter((r) => r.below).map(pin)}</div>}
       <div class="places">{REGIONS.map((r) => { const ok = s.regions[r.id]; return <button type="button" key={r.id} class={`place ${ok ? '' : 'shut'}`} onClick={() => go('region', r.id)}><div class="pic" style={{ backgroundImage: artUrl(`regions/${r.id}`) }}><b>{r.name}</b><small>{r.tag}</small></div><span><em class={`d-${r.difficulty}`}>{r.difficulty}</em>{ok ? <>Level {r.level}+ · surveyed {Math.floor(g.surveyPct(r.id))}%</> : <><Icon n="lock" s={14} />{g.lacks(r.req).join(', ')}</>}</span></button> })}</div>
     </>
   )

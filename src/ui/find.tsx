@@ -7,13 +7,15 @@ import { MONSTERS } from '../data/monsters'
 import { QUESTS } from '../data/quests'
 import { SKILLS } from '../data/skills'
 import { PRAYERS, SPELLS } from '../data/magic'
-import { DUNGEONS, REGION, REGIONS, SHOPS } from '../data/world'
+import { DUNGEONS, NPC, REGION, REGIONS, SHOPS } from '../data/world'
+import { met } from '../engine/choices'
 import { Art, Sheet } from './kit'
 import { app, go, open, shortcut, useGame } from './store'
 import { ItemSheet, TYPE_NAME } from './item'
 import { MonsterSheet } from './pages/combat'
 import { QuestSheet } from './pages/quests'
 import { ActivitySheet } from './pages/skill'
+import { Person } from './pages/remember'
 
 interface Hit { key: string; name: string; what: string; icon: string; go: () => void; w: number }
 let index: Hit[] | null = null
@@ -28,6 +30,7 @@ function build(): Hit[] {
   for (const r of REGIONS) add('region', r.id, r.name, 'Region', `regions/${r.id}`, () => go('region', r.id), 4)
   for (const d of DUNGEONS) add('dungeon', d.id, d.name, `Dungeon, level ${d.level}`, 'items/crypt_key', () => go('dungeons'), 4)
   for (const m of MONSTERS) add('monster', m.id, m.name, `${m.boss ? 'Boss' : 'Monster'}, level ${m.level}, ${REGION[m.region].name}`, m.art, sheet(() => <MonsterSheet m={m} />), m.boss ? 4 : 3)
+  for (const p of Object.values(NPC)) add('person', p.id, p.name, p.role, p.art, () => open(() => <Person id={p.id} />), 3)
   for (const q of QUESTS) add('quest', q.id, q.name, 'Quest', `people/${q.giver}`, sheet(() => <QuestSheet q={q} />), 3)
   for (const s of SHOPS) add('shop', s.id, s.name, 'Shop', 'items/gold', () => go('shops', s.id), 3)
   for (const i of Object.values(ITEMS)) add('item', i.id, i.name, TYPE_NAME[i.type], i.icon, sheet(() => <ItemSheet id={i.id} />), 2)
@@ -43,10 +46,12 @@ export function find(q: string): Hit[] {
   const words = plain(q).trim().split(/\s+/).filter(Boolean)
   if (!words.length) return []
   const g = app.g, out: { h: Hit; s: number }[] = []
+  let known: Set<string> | undefined
   for (const h of index) {
     const n = plain(h.name), all = `${n} ${plain(h.what)}`
     if (!words.every((w) => all.includes(w))) continue
-    // secrets stay secret
+    // secrets stay secret, and so do people you have not met
+    if (h.key.startsWith('person/') && !(known ??= new Set(met(g))).has(h.key.slice(7))) continue
     if (h.key.startsWith('monster/')) { const m = MONSTERS.find((x) => x.id === h.key.slice(8))!; if (m.boss?.secret && !g.s.kills[m.id]) continue }
     if (h.key.startsWith('quest/')) { const x = QUESTS.find((y) => y.id === h.key.slice(6))!; if (x.line === 'hidden' && g.questState(x.id) === 'locked') continue }
     const whole = words.join(' ')

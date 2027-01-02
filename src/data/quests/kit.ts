@@ -1,8 +1,12 @@
 /** Short words for writing quests with. */
-import type { Mods, Objective, Quest, Requirement, SkillId } from '../../engine/types'
+import type { Ending, Line, Mods, Objective, Option, Quest, Requirement, SkillId } from '../../engine/types'
 
-export const talk = (npc: string, ...lines: string[]): Objective => ({ do: 'talk', npc, lines })
-export const ask = (npc: string, lines: string[], options: { text: string; reply: string; flag?: string; right?: boolean }[]): Objective => ({ do: 'choice', npc, lines, options })
+export const talk = (npc: string, ...lines: Line[]): Objective => ({ do: 'talk', npc, lines })
+export const ask = (npc: string, lines: Line[], options: Option[]): Objective => ({ do: 'choice', npc, lines, options })
+/** an answer people will remember */
+export const opt = (text: string, reply: string, flag: string, more: Partial<Option> = {}): Option => ({ text, reply, flag, ...more })
+/** a step that only belongs to one way of going about it */
+export const when = (cond: string, step: Objective): Objective => ({ ...step, when: cond })
 export const bring = (item: string, n: number, text?: string): Objective => ({ do: 'bring', item, n, text })
 export const kill = (monster: string, n: number, text?: string): Objective => ({ do: 'kill', monster, n, text })
 export const hunt = (family: string, n: number, text: string): Objective => ({ do: 'kill', family, n, text })
@@ -17,5 +21,5 @@ export const count = (stat: string, n: number, text: string, page: string): Obje
 type Extra = { mods?: Mods; modText?: string; title?: string; flag?: string; pet?: string }
 const pairs = (s: string) => (s ? s.split(' ').map((x) => { const [a, n] = x.split(':'); return [a, Number(n ?? 1)] as [string, number] }) : [])
 export const pay = (gold: number, xp: string, items = '', extra: Extra = {}): Quest['reward'] => ({ gold, xp: pairs(xp) as [SkillId, number][], ...(items && { items: pairs(items) }), ...extra })
-export const quest = (id: string, name: string, kind: Quest['kind'], line: Quest['line'], region: string, giver: string, minutes: number, req: Requirement | undefined, blurb: string, steps: Objective[], reward: Quest['reward'], outro: string): Quest =>
-  ({ id, name, kind, line, region, giver, minutes, blurb, ...(req && { req }), steps, reward, outro })
+export const quest = (id: string, name: string, kind: Quest['kind'], line: Quest['line'], region: string, giver: string, minutes: number, req: Requirement | undefined, blurb: string, steps: Objective[], reward: Quest['reward'], outro: string, ends?: Ending[]): Quest =>
+  ({ id, name, kind, line, region, giver, minutes, blurb, ...(req && { req }), steps, reward, outro, ...(ends && { ends }) })

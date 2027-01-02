@@ -26,7 +26,7 @@ function Code() {
   if (!v) return null
   return <Sheet title={`${g.s.name}’s code`} icon="items/casket_2" foot={<Btn kind="gold" onClick={() => { g.s.flags.code_seen = 1; saveNow(); close() }}>I have written it down</Btn>}>
     <p>This code brings {g.s.name} back on any phone, tablet or computer. Write it on paper, or take a picture of it.</p>
-    <div class="thecode" aria-label="Your private code">{v.code.split(' ').map((x) => <b key={x}>{x}</b>)}</div>
+    <div class="vcode" aria-label="Your private code">{v.code.split(' ').map((x) => <b key={x}>{x}</b>)}</div>
     <div class="row centre"><Copy what={() => v.code} label="Copy it" done="Copied" small /></div>
     <p><b>Keep it to yourself.</b> Anybody who has it can play as {g.s.name}. If you lose it, nobody can look it up for you, not even us.</p>
     <h3>Using it on another device</h3><p>Open the game there. On the first page press <b>I have a code</b> and type it in. If you already have a hero there, it is under <b>Settings</b>, <b>Load a code</b>.</p>

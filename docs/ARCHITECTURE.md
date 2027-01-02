@@ -69,6 +69,8 @@ An `id` is permanent and never shown: saves and picture files are filed under it
 
 ## Raids
 
+`src/data/choices.ts` is what quests ask and what came of each answer: one entry for each flag, with who decides, a lasting bonus, and what people say about it later. Lines, steps and endings in `src/data/quests/` carry a `when`, a few flag or quest names that must all hold, and `src/engine/choices.ts` reads them. `choiceTrouble()` there finds a flag nobody sets, an ending nobody can reach, or a choice filed under the wrong quest, and is part of `npm run validate`. `src/data/post.ts` is the letters, each with the choice that sends it.
+
 `src/data/raids.ts` is the raids: bosses, what each of their moves does and what answers it, and the villagers. `src/engine/raid.ts` plays a fight out of a setup and a list of rounds and nothing else: no clock and no random numbers but those that come from the setup's seed. So a fight is saved as its choices, and four phones that hold the same choices hold the same fight. `RAID_RULES` is a number that goes with every setup: raise it when a change would make an old fight come out differently. `src/engine/muster.ts` puts a party together, pays out, and keeps the raid in the save. `server/raids.sql` is only a room that passes the choices round, and `src/ui/raidroom.ts` asks it for news while a page is looking.
 
 ## Clan wars
